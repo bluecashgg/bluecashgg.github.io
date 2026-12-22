@@ -4482,7 +4482,7 @@ P.events=async function(){
  var own=[];
  try{if(oficial()){var r=await api('/rest/v1/player_extras?select=fichas&bc_number=eq.'+me.bc_number);
   own=arr(arr(r.d)[0]&&arr(r.d)[0].fichas)}}catch(e){}
- return '<div class="bc-view bc-stack">'+bcBanner('events')
+ return '<div class="bc-view bc-stack">'+hero('EVENTOS & PREMIAÇÕES','Fichas limitadas de Natal e Ano Novo: só jogador oficial coleta, dentro do prazo.')
  +'<section><span class="bc-kicker">COLETA LIMITADA</span>'
  +'<h2 style="margin:6px 0 4px;font-size:28px">Fichas de Natal e Ano Novo</h2>'
  +'<p class="so" style="margin:0 0 16px;line-height:1.6">Toque numa ficha para ver a prévia com marca d\'água. A coleta é só para jogador oficial, dentro do prazo — quem não coletar até 05/01/2027, perdeu.</p>'
