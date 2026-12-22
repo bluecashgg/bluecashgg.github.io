@@ -4435,4 +4435,92 @@ P.criadores = async()=>{
 
 </script>
 
+
+<script>
+/* ===== EVENTOS: fichas Natal/Ano Novo (lançamento 22/12/2026, só esta aba) =====
+   Coleta validada no servidor: RPC coletar_ficha_evento (janela, jogador
+   oficial, uma por jogador). Preview com marca d'água via drawFicha wm. */
+(function(){
+var EVS=[
+ {id:'ficha-natal-2026',nome:'Ficha Natal — Edição Limitada',tpl:'natal',img:'ficha-template-natal.webp',
+  inicio:'2026-12-25T00:00:00-03:00',fim:'2027-01-05T23:59:59-03:00',prazo:'25/12/2026 a 05/01/2027'},
+ {id:'ficha-ano-novo-2027',nome:'Ficha Ano Novo — Réveillon 2027',tpl:'anonovo',img:'ficha-template-anonovo.webp',
+  inicio:'2027-01-01T00:00:00-03:00',fim:'2027-01-05T23:59:59-03:00',prazo:'01/01/2027 às 00h a 05/01/2027'}
+];
+EVS.forEach(function(ev){try{SHOPT[ev.id]=ev.tpl}catch(e){}});
+function oficial(){return !!(typeof me!=='undefined'&&me&&me.bc_number!=null&&!me.banned)}
+function fase(ev,own){var t=Date.now();
+ if(own.indexOf(ev.id)>=0)return 'coletado';
+ if(t<Date.parse(ev.inicio))return 'antes';
+ if(t>Date.parse(ev.fim))return 'expirado';
+ return 'aberto'}
+function foot(ev,own){var f=fase(ev,own);
+ if(f==='coletado')return '<button type="button" class="bc-btn" disabled>RECOMPENSA JÁ COLETADA</button>'
+  +'<button type="button" class="bc-btn pri" data-ev-equip="'+ev.id+'" style="margin-left:8px">EQUIPAR NO PERFIL</button>'
+  +'<div class="so" style="margin-top:8px;font-size:12.5px">Já está na sua coleção. Equipar ou não, você decide no perfil.</div>';
+ if(f==='expirado')return '<button type="button" class="bc-btn" disabled>PRAZO ENCERRADO</button>'
+  +'<div class="so" style="margin-top:8px;font-size:12.5px">A coleta fechou em 05/01/2027. Quem não coletou, perdeu.</div>';
+ if(f==='antes')return '<button type="button" class="bc-btn" disabled>COLETA AINDA NÃO ABRIU</button>'
+  +'<div class="so" style="margin-top:8px;font-size:12.5px">Abre em '+esc(ev.prazo.split(' a ')[0])+' (horário de Brasília), só para jogador oficial.</div>';
+ if(!oficial())return '<button type="button" class="bc-btn" disabled>SÓ JOGADOR OFICIAL COLETA</button>'
+  +'<div class="so" style="margin-top:8px;font-size:12.5px">Entre com o Discord de jogador aprovado (registro BC). Editor, aspirante e visitante não coletam.</div>';
+ return '<button type="button" class="bc-btn pri" data-ev-coletar="'+ev.id+'" style="font-size:17px;padding:14px 28px">COLETAR RECOMPENSA</button>'
+  +'<div class="so" style="margin-top:8px;font-size:12.5px">Uma por jogador oficial. Coletou, cai direto na sua coleção.</div>'}
+function card(ev,own){var f=fase(ev,own);
+ var rot={antes:'EM BREVE',aberto:'COLETA ABERTA',coletado:'COLETADA',expirado:'ENCERRADA'}[f];
+ return '<article class="bc-panel" style="overflow:hidden;padding:0">'
+ +'<div style="position:relative;cursor:pointer" data-ev-preview="'+ev.id+'" title="Ver prévia da ficha">'
+ +'<img src="'+ev.img+'" alt="'+esc(ev.nome)+'" loading="lazy" style="width:100%;display:block">'
+ +'<span style="position:absolute;top:12px;left:12px;background:linear-gradient(90deg,#FFB800,#FFD34D);color:#04102E;font:800 11px Consolas,monospace;letter-spacing:1px;padding:6px 12px;border-radius:20px">LIMITADA 2026 • VERSÃO ÚNICA</span>'
+ +'<span style="position:absolute;top:12px;right:12px;background:#05060FCC;color:#fff;font:700 11px Consolas,monospace;padding:6px 12px;border-radius:20px">'+rot+'</span>'
+ +'<span style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#05060FCC;color:#fff;font:700 11px Consolas,monospace;padding:6px 14px;border-radius:20px;white-space:nowrap">TOQUE NA FICHA PRA VER A PRÉVIA</span></div>'
+ +'<div style="padding:18px"><div class="so" style="font:700 11px Consolas,monospace;letter-spacing:2px">COLETA • '+esc(ev.prazo)+'</div>'
+ +'<h3 style="margin:6px 0;font-size:24px">'+esc(ev.nome)+'</h3>'
+ +'<p class="so" style="margin:0 0 14px;line-height:1.6"><b style="color:#fff">Só jogador oficial aprovado da BLUE CASH coleta</b>, uma vez só, dentro do prazo. <b style="color:#fff">Perdeu o prazo, não coleta mais.</b></p>'
+ +foot(ev,own)+'</div></article>'}
+P.events=async function(){
+ var own=[];
+ try{if(oficial()){var r=await api('/rest/v1/player_extras?select=fichas&bc_number=eq.'+me.bc_number);
+  own=arr(arr(r.d)[0]&&arr(r.d)[0].fichas)}}catch(e){}
+ return '<div class="bc-view bc-stack">'+bcBanner('events')
+ +'<section><span class="bc-kicker">COLETA LIMITADA</span>'
+ +'<h2 style="margin:6px 0 4px;font-size:28px">Fichas de Natal e Ano Novo</h2>'
+ +'<p class="so" style="margin:0 0 16px;line-height:1.6">Toque numa ficha para ver a prévia com marca d\'água. A coleta é só para jogador oficial, dentro do prazo — quem não coletar até 05/01/2027, perdeu.</p>'
+ +'<div style="display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">'
+ +EVS.map(function(ev){return card(ev,own)}).join('')+'</div></section></div>'};
+async function preview(id){var ev=EVS.filter(function(x){return x.id===id})[0];if(!ev)return;
+ var own=[];try{if(oficial()){var r=await api('/rest/v1/player_extras?select=fichas&bc_number=eq.'+me.bc_number);
+  own=arr(arr(r.d)[0]&&arr(r.d)[0].fichas)}}catch(e){}
+ modal('<div style="text-align:center"><span class="bc-kicker gold">LIMITADA 2026 • VERSÃO ÚNICA</span>'
+ +'<h2 style="margin:10px 0 4px">'+esc(ev.nome)+'</h2>'
+ +'<div class="so" style="font:700 11px Consolas,monospace;letter-spacing:2px">COLETA • '+esc(ev.prazo)+'</div>'
+ +'<div id="ev-prev" style="margin:14px auto;max-width:460px"><div class="so" style="padding:30px">Montando a prévia…</div></div>'
+ +'<p class="so" style="margin:0 auto 14px;max-width:460px;line-height:1.6">Prévia de exemplo com <b style="color:#fff">marca d\'água BLUE CASH</b> — nada foi equipado. <b style="color:#fff">Só jogador oficial aprovado coleta</b>, uma vez só, dentro do prazo.</p>'
+ +'<div style="max-width:460px;margin:0 auto">'+foot(ev,own)+'</div>'
+ +'<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div></div>');
+ var base={bc_number:oficial()?me.bc_number:0,nick:oficial()?(me.display_name||'SEU NOME'):'SEU NOME',age:18,status:'BLUE CASH',function:'Monstro',speed:1,sensi:1,movement:1,positioning:1,defense:1,photo_url:'',ficha_escolhida:''};
+ try{var cv=await drawFicha(base,{tpl:ev.tpl,wm:true});
+  cv.style.cssText='width:100%;border-radius:12px;display:block;pointer-events:none';
+  var h=document.getElementById('ev-prev');if(h){h.innerHTML='';h.appendChild(cv)}}
+ catch(e){var h2=document.getElementById('ev-prev');if(h2)h2.innerHTML='<img src="'+ev.img+'" alt="" style="width:100%;border-radius:12px">'}}
+document.addEventListener('click',async function(e){
+ var pv=e.target.closest&&e.target.closest('[data-ev-preview]');
+ if(pv){preview(pv.dataset.evPreview);return}
+ var eq=e.target.closest&&e.target.closest('[data-ev-equip]');
+ if(eq){eq.disabled=true;eq.textContent='EQUIPANDO…';
+  var r=await api('/rest/v1/rpc/set_my_prefs',{m:'POST',json:{p_age:null,p_specialty:null,p_ficha:eq.dataset.evEquip,p_photo:null}});
+  if(r.ok){toast('Ficha equipada no seu perfil!');closeM();show()}
+  else{toast((r.d&&r.d.message)||'O servidor recusou equipar.');eq.disabled=false;eq.textContent='EQUIPAR NO PERFIL'}
+  return}
+ var b=e.target.closest&&e.target.closest('[data-ev-coletar]');
+ if(!b||b.dataset.busy)return;
+ var ev=EVS.filter(function(x){return x.id===b.dataset.evColetar})[0];if(!ev)return;
+ if(fase(ev,[])!=='aberto'||!oficial()){toast('Coleta indisponível para você agora.');show();return}
+ b.dataset.busy='1';b.disabled=true;b.textContent='COLETANDO…';
+ var r2=await api('/rest/v1/rpc/coletar_ficha_evento',{m:'POST',json:{p_ficha:ev.id}});
+ if(r2.ok){closeM();toast(ev.nome+' coletada! Caiu na sua coleção.');show()}
+ else{toast((r2.d&&r2.d.message)||'O servidor recusou a coleta.');b.disabled=false;b.dataset.busy='';b.textContent='COLETAR RECOMPENSA'}
+});
+})();
+</script>
 </body></html>
