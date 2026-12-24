@@ -8165,7 +8165,7 @@ document.addEventListener('click',function(e){
 .bc-l4-media{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1/1;background:#05060f}
 .bc-l4-media.banner{aspect-ratio:1600/420}
 .bc-l4-media>img.main{width:100%;height:100%;object-fit:cover;display:block}
-.bc-l4-media img.entrada-gif{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.bc-l4-media img.entrada-gif,.bc-l4-media img.entrada-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .bc-l4-foto{position:absolute;left:57.1%;top:8%;width:36.3%;height:36.3%;object-fit:cover;z-index:2;clip-path:polygon(3% 0,97% 0,100% 3%,100% 97%,97% 100%,3% 100%,0 97%,0 3%)}
 .bc-l4-seal{position:absolute;left:10px;top:10px;z-index:5;padding:5px 12px;border-radius:999px;font:900 11px var(--font-mono);letter-spacing:.08em;color:#10131f;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .bc-l4-name{font:800 18px var(--font-display);margin:12px 0 2px}
@@ -8284,7 +8284,7 @@ function card(it,mode,cat){
  }else if(cat==='entrada'){
   media='<div class="bc-l4-media"><img class="main" src="ficha-template.webp" alt="Sua ficha atual">'
    +(foto?'<img class="bc-l4-foto" src="'+esc(foto)+'" alt="Sua foto">':'')
-   +'<img class="entrada-gif" loading="lazy" src="'+it.img+'" alt="'+esc(it.n)+' em loop sobre a ficha">'+seal(it.r,1)+'</div>';
+   +'<img class="entrada-poster" loading="lazy" decoding="async" data-entrada-src="'+esc(it.img)+'" src="'+esc(/\.webp$/i.test(it.img)?it.img.replace(/\.webp$/i,'-poster.webp'):it.img)+'" alt="'+esc(it.n)+' — toque em Testar para ver a entrada">'+seal(it.r,1)+'</div>';
  }else{
   media='<div class="bc-l4-media'+(cat==='banner'?' banner':'')+'"><img class="main" src="'+it.img+'" alt="'+esc(it.n)+'" loading="lazy"'+(typeof it.flame==='string'?' data-flame="'+it.flame+'"':'')+'>'
    +(cat==='ficha'&&foto?'<img class="bc-l4-foto" src="'+esc(foto)+'" alt="Sua foto">':'')
@@ -8823,4 +8823,4 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js"></script><script src="assets/fix24e.js?v=restam-fix1"></script></body></html>
+<script src="assets/loja-fix24c.js?v=entrada-fix1"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js"></script><script src="assets/fix24e.js?v=entrada-fix1"></script><script src="assets/moldura-foto-fix.js?v=void1"></script></body></html>
