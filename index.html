@@ -1101,7 +1101,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pft]');if(
 P.player=async(bc,opt={})=>{await loadRpl();await SEAP;const[a,b,c,d,e]=await Promise.all([api('/rest/v1/players_public?select=*&bc_number=eq.'+bc),api('/rest/v1/player_points?select=*&bc_number=eq.'+bc),api('/rest/v1/player_extras?select=*&bc_number=eq.'+bc),api('/rest/v1/player_prefs_pub?select=*&bc_number=eq.'+bc),me?api('/rest/v1/players_age?select=bc_number,age&bc_number=eq.'+bc):Promise.resolve({ok:false,d:[]})]);
 const from=PFROM&&PFB[PFROM]?PFROM:'rank',back=opt.own?'':`<button class="btn" data-go="${from}">← ${PFB[from]}</button>`,p0=arr(a.d)[0];if(!p0)return`<div class="pf-top">${back}</div><div class="card"><b>Jogador não encontrado.</b></div>`;
 const pr=d&&d.ok?arr(d.d)[0]:null,p={...p0};const ageRow=e&&e.ok?arr(e.d)[0]:null;if(ageRow&&ageRow.age){p.age=ageRow.age;if(me&&Number(me.bc_number)===Number(bc))me.age=ageRow.age}if(pr){if(pr.age&&!p.age)p.age=pr.age;if(pr.specialty)p.function=pr.specialty;if(pr.photo_url)p.photo_url=photoUrl(pr.photo_url);p.ficha_escolhida=pr.ficha_escolhida||''}
-const pt=b.ok?arr(b.d)[0]:null,ex=c.ok?arr(c.d)[0]:null,tit=arr(ex&&ex.titles),aw=arr(ex&&ex.awards),own=arr(ex&&ex.specialties).map(x=>String(x).toUpperCase()),cur=String(p.function||'').toUpperCase(),fch=arr(ex&&ex.fichas),mine=me&&me.bc_number!=null&&Number(me.bc_number)===Number(bc);
+const pt=b.ok?arr(b.d)[0]:null;if(pt&&me&&Number(me.bc_number)===Number(bc)){window.__bcMeStats=pt;me.points=pt.points;me.rank=pt.rank;me.week_points=pt.week_points;me.games=pt.games}const ex=c.ok?arr(c.d)[0]:null,tit=arr(ex&&ex.titles),aw=arr(ex&&ex.awards),own=arr(ex&&ex.specialties).map(x=>String(x).toUpperCase()),cur=String(p.function||'').toUpperCase(),fch=arr(ex&&ex.fichas),mine=me&&me.bc_number!=null&&Number(me.bc_number)===Number(bc);
 const chips=Object.entries(SPEC).filter(([k,v])=>cur===k||(v.rare&&own.includes(k))).map(([k,v])=>{const on=cur===k,has=!v.rare||own.includes(k)||on,st=v.rare&&!has?'lock':on?'on':'';return`<div class="spc ${st}" style="--c:${v.c}"><b>${esc(v.n)}</b><small>${v.rare?(has?'RARA':'RARA • INDISPONÍVEL'):'PADRÃO'}${on?' • ATUAL':''}</small></div>`}).join('');
 const other=cur&&!SPEC[cur]?`<div class="spc on" style="--c:#C77DFF"><b>${esc(p.function)}</b><small>ATUAL</small></div>`:'';
 const sp=SPEC[cur]||{c:'#C77DFF'},tn=t=>`<div class="ttl k-${esc(t.k||'outro')}"><b>${esc(t.n)}</b><small>${esc(t.s||'')}${t.d?' • '+esc(t.d):''}</small></div>`;
@@ -4148,7 +4148,7 @@ const OLD_P={matches:P.matches,lines:P.lines};
     try{const _ag=arr((await api('/rest/v1/players_age?select=bc_number,age&bc_number=eq.'+me.bc_number)).d)[0];if(_ag&&_ag.age)me.age=_ag.age}catch(e){}
     const prof = await P.player(me.bc_number, {own:true});
     return `<div class="bc-view bc-stack">${prof}
-      <section class="bc-panel" id="bc-pf-editar"><style>#bc-pf-editar-toggle{position:absolute;opacity:0;pointer-events:none}#bc-pf-editar>label{display:flex;width:100%;box-sizing:border-box;justify-content:space-between;cursor:pointer}#bc-pf-editar>label::after{content:'▸'}#bc-pf-editar-toggle:checked~label::after{content:'▾'}#bc-pf-editar-body{display:none;margin-top:12px}#bc-pf-editar-toggle:checked~#bc-pf-editar-body{display:block!important}</style><input type="checkbox" id="bc-pf-editar-toggle"><label class="bc-btn" for="bc-pf-editar-toggle">EDITAR MINHA CONTA — foto, bio e ID do Free Fire</label><div id="bc-pf-editar-body">${simpleHtml}</div></section>
+      <section class="bc-panel" id="bc-pf-editar"><div class="bc-btn" style="display:flex;width:100%;box-sizing:border-box;justify-content:center;cursor:default">EDITAR MINHA CONTA — foto, bio e ID do Free Fire</div><div id="bc-pf-editar-body" style="display:block!important;margin-top:12px">${simpleHtml}</div></section>
     </div>`;
   };
   P.perfil = P.me;
@@ -8822,5 +8822,5 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=stats1"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js?v=espacos-raiz1"></script><script src="assets/fix24e.js?v=pontos-banners1"></script><script src="assets/moldura-foto-fix.js?v=frame-chama1"></script><script src="assets/conta-test-fix.js?v=conta4"></script>
+<script src="assets/loja-fix24c.js?v=stats2"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js?v=espacos-raiz1"></script><script src="assets/fix24e.js?v=pontos-banners1"></script><script src="assets/moldura-foto-fix.js?v=frame-chama1"></script><script src="assets/conta-test-fix.js?v=conta5"></script>
 </body></html>
