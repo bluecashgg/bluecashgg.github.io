@@ -145,11 +145,11 @@
     '.bc-fb-av{width:76px;height:76px;flex:none;border-radius:50%;overflow:hidden;background:#0b1e5b;border:3px solid rgba(56,225,255,.65)}' +
     '.bc-fb-av img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.bc-fb-av.exemplo img{object-fit:contain;padding:16%;box-sizing:border-box}' +
-    '.bc-fb-name{font:800 24px var(--font-display,Archivo,sans-serif);line-height:1.05;color:#fff;word-break:break-word}' +
+    '.bc-fb-name{font:800 clamp(18px,5vw,24px) var(--font-display,Archivo,sans-serif);line-height:1.05;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.bc-fb-sub{font:700 11px var(--font-mono,monospace);letter-spacing:.14em;color:#38E1FF;margin-top:4px}' +
     '.bc-fb-ficha{margin:12px 16px 16px;line-height:0;border-radius:12px;overflow:hidden}' +
     '.bc-fb-ficha img{width:100%;display:block}' +
-    '.bc-fb-wm{position:absolute;inset:-40%;pointer-events:none;transform:rotate(-24deg);background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'150\'%3E%3Ctext x=\'8\' y=\'82\' font-family=\'Arial Black,Arial\' font-size=\'34\' font-weight=\'900\' fill=\'rgba(255,255,255,0.15)\' stroke=\'rgba(0,0,0,0.35)\' stroke-width=\'1\'%3EBLUE CASH%3C/text%3E%3C/svg%3E");background-repeat:repeat}' +
+    '.bc-fb-wm{position:absolute;right:10px;bottom:34px;pointer-events:none;font:900 13px var(--font-display,Archivo,sans-serif);letter-spacing:.12em;color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000}' +
     '.bc-fb-strip{position:absolute;left:0;right:0;bottom:0;background:rgba(3,5,15,.85);color:#fff;font:700 11px var(--font-mono,monospace);letter-spacing:.12em;text-align:center;padding:6px 4px;pointer-events:none}' +
     '.bc-fb-ev-banner{margin:10px 0 2px;border-radius:12px;overflow:hidden;line-height:0;border:1px solid rgba(255,210,90,.45)}' +
     '.bc-fb-ev-banner img{width:100%;aspect-ratio:1600/420;object-fit:cover;display:block}' +
@@ -163,6 +163,7 @@
       name: (m && m.display_name) || 'SEU NICK',
       photo: (m && (m.avatar_url || m.photo_url)) || 'logo.png',
       bc: (m && m.bc_number != null) ? ('BC-' + String(m.bc_number).padStart(3, '0')) : 'BC-000',
+      pontos: (m && m.points != null) ? m.points : null,
       exemplo: !m
     };
   }
@@ -179,7 +180,7 @@
       + '<div style="min-width:0"><div class="bc-fb-name">' + esc(u.name) + '</div>'
       + '<div class="bc-fb-sub">' + esc(u.bc) + ' • JOGADOR BLUE CASH' + '</div></div></div>'
       + '<div class="bc-fb-ficha"><img src="ficha-template.webp" alt="" draggable="false"></div>'
-      + '<div class="bc-fb-wm" aria-hidden="true"></div>'
+      + '<div class="bc-fb-wm" aria-hidden="true">BLUE CASH</div>'
       + '<div class="bc-fb-strip">© BLUE CASH • PRÉ-VISUALIZAÇÃO • NADA FOI EQUIPADO</div>'
       + '</div>'
       + '<p class="so" style="margin:12px auto 14px;max-width:480px;line-height:1.6">É assim que o banner fica <b style="color:#fff">no topo do seu perfil</b>'
