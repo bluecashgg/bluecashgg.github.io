@@ -104,7 +104,7 @@ function injectCss(){
  'button.bc-sem-saldo,button.bc-sem-saldo:disabled{background:#2a3042!important;color:#8b93a7!important;border-color:#454d63!important;box-shadow:none!important;opacity:.75!important;cursor:not-allowed!important;filter:grayscale(.7)}',
  '.pf-tabs,.bc-l2-tabs,.bc-l4-tabs{display:flex;flex-wrap:wrap!important;overflow-x:visible!important;max-width:100%}',
  '.bc-empty-cat{grid-column:1/-1;text-align:center;padding:34px 18px}',
- '#bc-pf-editar>label{cursor:pointer}'
+ '#bc-pf-editar-body{display:block!important}'
  ].join('\n');document.head.appendChild(s);
 }
 function fixAge(){

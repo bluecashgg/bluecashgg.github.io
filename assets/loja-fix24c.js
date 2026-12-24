@@ -23,6 +23,8 @@ function ensureStats(){
 }
 function meInfo(){
  var m=null;try{m=(typeof me!=='undefined'&&me)?me:null}catch(e){}
+ var st=window.__bcMeStats||null;
+ if(!st){var cells=document.querySelectorAll('.pf-head .pf-st > div b');if(cells.length>=4){var vals=[].map.call(cells,function(c){return c.textContent.trim()});if(vals.some(function(v){return v&&v!=='—'}))st={points:vals[0],rank:String(vals[1]).replace('#',''),week_points:vals[2],games:vals[3]}}}
  return{
   nick:(m&&(m.nick||m.display_name))||'SEU NICK',
   photo:(m&&(m.photo_url||m.avatar_url))||'',
@@ -30,10 +32,10 @@ function meInfo(){
   status:(m&&m.status)||'BLUE CASH',
   age:(m&&m.age)||'',
   esp:ls('bc_especialidade_equip')||((m&&m.function)||''),
-  pontos:(m&&m.points!=null)?m.points:(window.SHOP_PTS!=null?window.SHOP_PTS:'—'),
-  posicao:(m&&(m.rank||m.position))?('#'+(m.rank||m.position)):'—',
-  semana:(m&&m.week_points!=null)?m.week_points:'—',
-  partidas:(m&&m.games!=null)?m.games:'—',
+  pontos:(st&&st.points!=null&&st.points!=='')?st.points:((m&&m.points!=null)?m.points:(window.SHOP_PTS!=null?window.SHOP_PTS:'—')),
+  posicao:(st&&st.rank)?('#'+st.rank):((m&&(m.rank||m.position))?('#'+(m.rank||m.position)):'—'),
+  semana:(st&&st.week_points!=null&&st.week_points!=='')?st.week_points:((m&&m.week_points!=null)?m.week_points:'—'),
+  partidas:(st&&st.games!=null&&st.games!=='')?st.games:((m&&m.games!=null)?m.games:'—'),
   exemplo:!m
  };
 }
