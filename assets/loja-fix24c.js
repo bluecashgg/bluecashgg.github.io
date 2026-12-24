@@ -8,6 +8,19 @@
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function ls(k){try{return localStorage.getItem(k)||''}catch(e){return''}}
+var _stats=null,_statsPromise=null;
+function ensureStats(){
+ var m=null;try{m=(typeof me!=='undefined'&&me)?me:null}catch(e){}
+ if(!m||m.bc_number==null||typeof api!=='function')return Promise.resolve(null);
+ if(_stats&&_stats.bc_number===m.bc_number)return Promise.resolve(_stats);
+ if(_statsPromise)return _statsPromise;
+ _statsPromise=api('/rest/v1/player_points?select=*&bc_number=eq.'+m.bc_number).then(function(r){
+  var row=r&&r.ok&&Array.isArray(r.d)?r.d[0]:null;
+  if(row){_stats=row;m.points=row.points;m.rank=row.rank;m.week_points=row.week_points;m.games=row.games}
+  return _stats;
+ }).catch(function(){return null}).finally(function(){_statsPromise=null});
+ return _statsPromise;
+}
 function meInfo(){
  var m=null;try{m=(typeof me!=='undefined'&&me)?me:null}catch(e){}
  return{
@@ -203,7 +216,7 @@ function perfilPublicoHTML(opts){
   +'</div><div class="bc-f24-wm" aria-hidden="true">BLUE CASH</div></div>'
   +'<div class="bc-f24-strip">PRÉVIA DO PERFIL PÚBLICO • É ASSIM QUE OS OUTROS VEEM • NADA FOI EQUIPADO</div>';
 }
-function testarPerfil(f){
+async function testarPerfil(f){await ensureStats();
  if(typeof modal!=='function')return;
  var it=f.it,isBanner=f.cat==='banner';
  var html=perfilPublicoHTML(isBanner?{bannerImg:it.img}:{frameImg:it.img});
@@ -321,6 +334,6 @@ function run(){
 }
 new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(run,60)})
  .observe(document.body,{childList:true,subtree:true});
-run();setTimeout(run,400);
+run();setTimeout(run,400);ensureStats();setTimeout(ensureStats,1500);
 window.BC_LOJA_FIX24C={buscar:buscar,perfilPublicoHTML:perfilPublicoHTML,run:run};
 })();

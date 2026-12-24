@@ -104,7 +104,7 @@ function injectCss(){
  'button.bc-sem-saldo,button.bc-sem-saldo:disabled{background:#2a3042!important;color:#8b93a7!important;border-color:#454d63!important;box-shadow:none!important;opacity:.75!important;cursor:not-allowed!important;filter:grayscale(.7)}',
  '.pf-tabs,.bc-l2-tabs,.bc-l4-tabs{display:flex;flex-wrap:wrap!important;overflow-x:visible!important;max-width:100%}',
  '.bc-empty-cat{grid-column:1/-1;text-align:center;padding:34px 18px}',
- '#bc-pf-editar>summary{cursor:pointer;padding:6px 2px}'
+ '#bc-pf-editar>label{cursor:pointer}'
  ].join('\n');document.head.appendChild(s);
 }
 function fixAge(){
@@ -188,8 +188,6 @@ function fixSpaces(){
 }
 function run(){injectCss();syncPoints();fixBanners();fixPass();fixPassText();fixEntradas();fixCosmeticos();fixEmptyShop();fixAge();fixRanking();fixSpaces();dedupe();fixHollow()}
 document.addEventListener('click',function(e){
- var ed=e.target.closest('#bc-pf-editar>button,[aria-controls="bc-pf-editar-body"]');
- if(ed){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var body=document.getElementById('bc-pf-editar-body');if(body){var abrir=body.hidden;body.hidden=!abrir;body.style.display=abrir?'block':'none';ed.setAttribute('aria-expanded',abrir?'true':'false');var sp=ed.querySelector('span');if(sp)sp.textContent=abrir?'▾':'▸'}return}
  var locked=e.target.closest('[data-bc-banner-locked]');if(locked){e.preventDefault();e.stopPropagation();location.hash='#loja';if(typeof show==='function')show();return}
  var b=e.target.closest('button');if(b&&b.disabled&&/^Resgatar$/i.test(b.textContent.trim())){e.preventDefault();e.stopPropagation();if(typeof toast==='function')toast(b.title||'Pontos insuficientes.')}
 },true);
