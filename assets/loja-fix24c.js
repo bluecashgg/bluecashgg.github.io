@@ -59,9 +59,8 @@ css.textContent=[
  '.bc-f24-count{font:700 11px var(--font-mono,monospace);letter-spacing:.1em;color:var(--so,#9fb0cf)}',
  '.bc-f24-empty{grid-column:1/-1;text-align:center;padding:34px 18px}',
  /* entrada: animação por cima da ficha+foto (abaixo do selo), aparecendo */
- '.bc-l4-media img.entrada-gif{z-index:4;opacity:1}',
+ '.bc-l4-media img.entrada-gif,.bc-l4-media img.entrada-poster{z-index:4;opacity:1;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}',
  '.bc-l4-media img{color:transparent}',
- '.bc-l4-media:has(img.entrada-gif){cursor:pointer}',
  '.bc-l4-testwrap img.ov{z-index:4;transition:opacity .45s ease}',
  '.bc-l4-testwrap img.ov.f24-fade{opacity:0}',
  /* especialidade: caixa exata da ficha padrão (centro 28,5%/51,4%, larg. 44,7%) */
@@ -108,9 +107,9 @@ function cardHTML(f){
    +(foto?'<img class="foto" loading="lazy" decoding="async" src="'+esc(foto)+'" alt="Sua foto">':'<div class="foto" style="position:absolute;inset:0;background:#0b1e5b;border-radius:14px"></div>')
    +'<img class="frame" loading="lazy" decoding="async" fetchpriority="low" src="'+esc(it.img)+'" alt=""></div>'+seal(it)+'</div>';
  }else if(cat==='entrada'){
-  media='<div class="bc-l4-media" data-fx23="1" title="Toque pra ver a entrada de novo"><img class="main" loading="lazy" decoding="async" src="ficha-template.webp" alt="Sua ficha atual">'
+  media='<div class="bc-l4-media"><img class="main" loading="lazy" decoding="async" src="ficha-template.webp" alt="Sua ficha atual">'
    +(foto?'<img class="bc-l4-foto" loading="lazy" decoding="async" src="'+esc(foto)+'" alt="Sua foto">':'')
-   +'<img class="entrada-gif" loading="lazy" decoding="async" fetchpriority="low" src="'+esc(it.img)+'" alt="'+esc(it.n)+' em loop sobre a ficha">'+seal(it)+'</div>';
+   +'<img class="entrada-poster" loading="lazy" decoding="async" data-entrada-src="'+esc(it.img)+'" src="'+esc(/\.webp$/i.test(it.img)?it.img.replace(/\.webp$/i,'-poster.webp'):it.img)+'" alt="'+esc(it.n)+' — toque em Testar para ver a entrada">'+seal(it)+'</div>';
  }else{
   media='<div class="bc-l4-media'+(cat==='banner'?' banner':'')+'"><img class="main" loading="lazy" decoding="async" fetchpriority="low" src="'+esc(it.img)+'" alt="'+esc(it.n)+'"'+(typeof it.flame==='string'?' data-flame="'+esc(it.flame)+'"':'')+'>'
    +(cat==='ficha'&&foto?'<img class="bc-l4-foto" loading="lazy" decoding="async" src="'+esc(foto)+'" alt="Sua foto">':'')
@@ -214,6 +213,22 @@ function testarPerfil(f){
   +'<button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div></div>');
 }
 
+/* pré-carrega a entrada em segundo plano (sem rodar na tela):
+   quando clicar em Testar, já está em cache e começa na hora, do início. */
+var _entPre={};
+function preloadEntrada(src){
+ if(!src||_entPre[src])return;_entPre[src]=1;
+ var im=new Image();im.decoding='async';try{im.fetchPriority='low'}catch(e){}
+ im.src=src;
+}
+function preloadEntradasVisiveis(){
+ document.querySelectorAll('img[data-entrada-src]').forEach(function(im){preloadEntrada(im.dataset.entradaSrc)});
+}
+window.addEventListener('pointerover',function(e){
+ var tb=e.target.closest&&e.target.closest('[data-l4test]');if(!tb)return;
+ var f=findItem(tb.dataset.l4test);if(f&&f.cat==='entrada')preloadEntrada(f.it.img);
+},true);
+
 /* ---------- testar entrada: animação aparecendo sobre a ficha, uma vez ---------- */
 function testarEntrada(f){
  if(typeof modal!=='function')return;
@@ -230,14 +245,23 @@ function testarEntrada(f){
     :'<button type="button" class="bc-btn gold" data-l4buy="'+esc(it.id)+'">'+(f.mode==='pontos'?(it.p==='GRÁTIS'?'Coletar':'Resgatar'):'Comprar • '+esc(it.p||''))+'</button>')
   +'<button type="button" class="bc-btn cy" data-f24-replay="1">Ver de novo</button>'
   +'<button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div></div>');
- var wrap=document.querySelector('[data-f24-entrada]'),ov=wrap&&wrap.querySelector('img.ov');
+ var wrap=document.querySelector('[data-f24-entrada]');
  var timer=null;
  function play(){
-  if(!ov)return;
+  if(!wrap)return;
   clearTimeout(timer);
-  ov.classList.remove('f24-fade');ov.style.display='';
-  ov.src=it.img+(it.img.indexOf('?')>=0?'&':'?')+'r='+Date.now();
-  timer=setTimeout(function(){ov.classList.add('f24-fade')},2200);
+  var old=wrap.querySelector('img.ov');
+  var ov=document.createElement('img');
+  ov.className='ov';ov.alt='';ov.draggable=false;ov.decoding='async';
+  try{ov.fetchPriority='high'}catch(e){}
+  var dur=/glitch/i.test(it.img)?950:1900;
+  ov.onload=function(){
+   /* relógio só começa quando a animação aparece: começo-meio-fim inteiros */
+   clearTimeout(timer);
+   timer=setTimeout(function(){ov.classList.add('f24-fade')},dur);
+  };
+  ov.src=it.img; /* mesma URL do pré-carregamento: cache, sem baixar de novo */
+  if(old)old.replaceWith(ov);else wrap.appendChild(ov);
  }
  play();
  var rb=document.querySelector('[data-f24-replay]');
@@ -276,22 +300,14 @@ window.addEventListener('click',function(e){
    return;
   }
  }
- /* tocar na entrada do card: animação aparece de novo */
- var media=e.target.closest&&e.target.closest('.bc-l4-media');
- if(media&&!e.target.closest('button')){
-  var gif=media.querySelector('img.entrada-gif');
-  if(gif){
-   var src=gif.dataset.src||gif.getAttribute('src');
-   if(src){delete gif.dataset.src;gif.src=src.split('?')[0]+'?r='+Date.now()}
-  }
- }
+ /* entrada no card é pôster parado: só roda ao clicar em Testar */
 },true);
 
 /* ---------- observer: busca + lazy + preview limpa ---------- */
 var _t=null;
 function run(){
  try{
-  injectSearch();lazyScan(document);
+  injectSearch();lazyScan(document);preloadEntradasVisiveis();
   document.querySelectorAll('#modc img').forEach(function(im){im.loading='eager'});
   /* preview pública: nenhuma moldura equipada antiga por cima da testada */
   document.querySelectorAll('[data-f24-preview] .bc-em-frame-ov,[data-f24-preview] .bc-n23-frame-ov').forEach(function(n){n.remove()});

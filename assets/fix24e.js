@@ -427,20 +427,18 @@ function auraTestar(){
 var ENTRADA_MS=1900,ENTRADA_PAUSA=2600;
 function entradaCycle(img){/* asset ja tem pausa transparente no loop: sem esconder/repetir por cima */}
 function entradas(){
- document.querySelectorAll('.bc-l4-media img.entrada-gif').forEach(entradaCycle);
- document.querySelectorAll('[data-f24-entrada] img.ov').forEach(function(ov){
-  /* o play() da loja-fix24c troca o src no replay: rearma o fade curto */
-  if(ov.dataset.f24dOv)return;ov.dataset.f24dOv='1';
-  var timer=null;
-  function arm(){
-   clearTimeout(timer);ov.classList.remove('bc-f24d-entrada-off');
-   timer=setTimeout(function(){ov.classList.add('bc-f24d-entrada-off')},/glitch/.test(ov.getAttribute('src')||'')?950:ENTRADA_MS);
-  }
-  new MutationObserver(function(muts){
-   if(muts.some(function(m){return m.attributeName==='src'}))arm();
-  }).observe(ov,{attributes:true,attributeFilter:['src']});
-  arm();
+ /* card de entrada: pôster parado, nunca animação rodando antes do Testar.
+    O arquivo animado só pré-carrega em segundo plano p/ o teste ser imediato. */
+ document.querySelectorAll('.bc-l4-media img.entrada-gif').forEach(function(img){
+  var src=img.getAttribute('src')||'';
+  if(!src||/-poster\.webp$/i.test(src))return;
+  img.dataset.entradaSrc=src;
+  img.classList.remove('entrada-gif');img.classList.add('entrada-poster');
+  if(/\.webp$/i.test(src))img.src=src.replace(/\.webp$/i,'-poster.webp');
+  var pre=new Image();pre.decoding='async';try{pre.fetchPriority='low'}catch(e){}pre.src=src;
  });
+ /* testar: quem controla começo/fim é o play() da loja-fix24c (timer no onload);
+    sem observer aqui p/ não apagar a animação antes da hora. */
 }
 
 /* ================= estoque + hierarquia + equipar no card ================= */
