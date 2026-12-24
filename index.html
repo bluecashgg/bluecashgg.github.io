@@ -4145,6 +4145,7 @@ const OLD_P={matches:P.matches,lines:P.lines};
         ${simpleHtml}
       </div>`;
     }
+    try{const _ag=arr((await api('/rest/v1/players_age?select=bc_number,age&bc_number=eq.'+me.bc_number)).d)[0];if(_ag&&_ag.age)me.age=_ag.age}catch(e){}
     const prof = await P.player(me.bc_number, {own:true});
     return `<div class="bc-view bc-stack">${prof}
       <section class="bc-panel" id="bc-pf-editar"><button type="button" class="bc-btn" style="width:100%;justify-content:space-between" aria-expanded="false" aria-controls="bc-pf-editar-body" onclick="var b=document.getElementById('bc-pf-editar-body');var aberto=b.hidden;b.hidden=!aberto;this.setAttribute('aria-expanded',aberto?'true':'false');this.querySelector('span').textContent=aberto?'▾':'▸'">EDITAR MINHA CONTA — foto, bio e ID do Free Fire <span aria-hidden="true">▸</span></button><div id="bc-pf-editar-body" hidden style="margin-top:12px">${simpleHtml}</div></section>
@@ -8821,5 +8822,5 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=entrada-fix1"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js?v=espacos-raiz1"></script><script src="assets/fix24e.js?v=pontos-banners1"></script><script src="assets/moldura-foto-fix.js?v=frame-chama1"></script><script src="assets/conta-test-fix.js?v=conta2"></script>
+<script src="assets/loja-fix24c.js?v=modal2"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js?v=espacos-raiz1"></script><script src="assets/fix24e.js?v=pontos-banners1"></script><script src="assets/moldura-foto-fix.js?v=frame-chama1"></script><script src="assets/conta-test-fix.js?v=conta3"></script>
 </body></html>
