@@ -4857,16 +4857,17 @@ async function r3OwnedBanners(bc){
  return owned;
 }
 var R3_BNAME={'banner-origem':'A Origem','banner-cristal-real':'Cristal Real','banner-cofre-dourado':'Cofre Dourado','banner-forja':'Forja em Chamas','banner-arena-s1':'Arena S1'};
-async function r3FillVitrine(bc,mine){
+async function r3FillVitrine(bc,mine,tentativa){
  var owned=await r3OwnedBanners(bc);
  var col=document.querySelector('[data-r3-bcol="'+bc+'"]');
+ if(!col&&(tentativa||0)<8){setTimeout(function(){r3FillVitrine(bc,mine,(tentativa||0)+1)},180);return}
  if(col){
   col.innerHTML=owned.map(function(id){
    return '<div class="bc-panel bc-banner-card"><img src="banners/perfil/'+id+'.webp" alt="Banner '+esc2(R3_BNAME[id]||id)+'" loading="lazy">'
    +'<div class="bd"><b style="font-size:17px">'+esc2(R3_BNAME[id]||id)+'</b>'
    +(mine?'<div style="margin-top:9px"><button type="button" class="bc-btn cy" data-usebanner="'+id+'">Usar no meu perfil</button></div>':'<div class="so" style="font-size:12.5px;margin-top:4px">Na coleção deste jogador</div>')
    +'</div></div>';
-  }).join('')||'<div class="so">Nenhum banner ainda.</div>';
+  }).join('')||'<div class="bc-panel" style="text-align:center;padding:18px;grid-column:1/-1"><img src="banners/perfil/banner-origem.webp" alt="" loading="lazy" style="width:100%;max-width:560px;aspect-ratio:1600/420;object-fit:cover;border-radius:12px;filter:grayscale(.85) brightness(.55);opacity:.75;display:block;margin:0 auto 14px"><b style="font-size:18px">Nenhum banner ainda.</b><div class="so" style="margin-top:6px;line-height:1.55">Quando este jogador conquistar um banner na Loja, no BLUE PASS ou em um evento, ele aparece aqui — conquistado, guardado pra sempre.</div></div>';
  }
  /* rodada 4: recentes removidos */
 }
@@ -7474,6 +7475,7 @@ setTimeout(bcTardeConferirAba,3200);
 
 /* ================= PERFIL FÁCIL DE ENTENDER ================= */
 var ROTULOS={geral:'1 · Visão geral',titulos:'2 · Títulos e prêmios',ficha:'3 · Minhas fichas',banner:'4 · Meus banners',cosm:'5 · Entradas e Molduras',conta:'6 · Minha conta'};
+var ROTULOS_PUBLICO={geral:'1 · Visão geral',titulos:'2 · Títulos e prêmios',ficha:'3 · Fichas',banner:'4 · Banners',cosm:'5 · Entradas e Molduras',conta:'6 · Conta'};
 function guiaHTML(proprio,logado){
  var passos=proprio?[
   ['Quem é você','Seu nick, número BC, especialidade e pontos.','#bc-pf-quem'],
@@ -7542,17 +7544,24 @@ function organizarPerfil(){
  if(tabs){
    tabs.id='bc-pf-colecao';
    tabs.setAttribute('aria-label','Partes do perfil');
+   var rotulos=proprio?ROTULOS:ROTULOS_PUBLICO;
    tabs.querySelectorAll('[data-pft]').forEach(function(b){
      var k=b.dataset.pft;
-     if(ROTULOS[k])b.textContent=ROTULOS[k];
+     if(rotulos[k])b.textContent=rotulos[k];
    });
  }
- var titulos={geral:['Quem é você na org','Especialidade atual e os últimos títulos conquistados.'],
+ var titulos=proprio?{geral:['Quem é você na org','Especialidade atual e os últimos títulos conquistados.'],
    titulos:['Títulos e premiações','Tudo que já foi conquistado, guardado pra sempre.'],
    ficha:['Minhas fichas','Só as fichas que você tem. Toque numa para ampliar; a marcada está em uso.'],
    banner:['Meus banners','O banner aparece no topo do perfil. Adquiriu, fica aqui pra trocar quando quiser.'],
    cosm:['Entradas e Molduras','Equipe sua entrada e sua moldura. Testar mostra no seu perfil de verdade.'],
-   conta:['Minha conta','Status, bio, ID do Free Fire e dados da conta.']};
+   conta:['Minha conta','Status, bio, ID do Free Fire e dados da conta.']}
+  :{geral:['Quem é esse jogador','Especialidade atual e os últimos títulos conquistados.'],
+   titulos:['Títulos e premiações','Tudo que já foi conquistado, guardado pra sempre.'],
+   ficha:['Fichas','Só as fichas que este jogador tem. Toque numa para ampliar; a marcada está em uso.'],
+   banner:['Banners','Os banners que este jogador já conquistou, guardados pra sempre.'],
+   cosm:['Entradas e Molduras','Entradas e molduras deste jogador.'],
+   conta:['Conta','Status e dados da conta.']};
  view.querySelectorAll('.pf-pane').forEach(function(pane){
    var t=titulos[pane.dataset.pf];
    if(!t||pane.querySelector('.bc-pf-sec-h'))return;
@@ -7563,7 +7572,7 @@ function organizarPerfil(){
  /* cosméticos equipados e edição vão pro fim, depois da coleção */
  var cos=document.getElementById('bc-cosmeticos-panel');
  if(pf&&tabs&&cos&&!tabs.querySelector('[data-pft="cosm"]')){
-   var bt=document.createElement('button');bt.dataset.pft='cosm';bt.textContent=ROTULOS.cosm;
+   var bt=document.createElement('button');bt.dataset.pft='cosm';bt.textContent=(proprio?ROTULOS:ROTULOS_PUBLICO).cosm;
    var bc=tabs.querySelector('[data-pft="conta"]');if(bc)tabs.insertBefore(bt,bc);else tabs.appendChild(bt);
    var pane=document.createElement('div');pane.className='pf-pane';pane.dataset.pf='cosm';
    pane.innerHTML='<h3 class="bc-pf-sec-h">Entradas e Molduras</h3><p class="bc-pf-sec-sub">Equipe sua entrada e sua moldura. Testar mostra no seu perfil de verdade.</p>';
