@@ -62,9 +62,7 @@ function fixPass(){
  document.querySelectorAll('p,.so,div').forEach(function(el){
   if(el.children.length===0&&/Você está no\s*Nv\./i.test(el.textContent))el.textContent=el.textContent.replace(/Nv\.\s*\d+/i,'Nv. '+level);
  });
- if(/pass/i.test(location.hash)&&!document.querySelector('.bc-pass-120')){
-  var host=document.querySelector('.r3-pass-scroll,#r3-pass-scroll,.bc-view');if(host){var p=document.createElement('p');p.className='so bc-pass-120';p.textContent=started?'A cada 120 pontos você sobe 1 nível no BLUE PASS.':'Você está no Nv. 0. As coletas abrem em 01/01/2027; a partir daí, a cada 120 pontos você sobe 1 nível.';host.parentNode.insertBefore(p,host)}
- }
+ document.querySelectorAll('.bc-pass-120').forEach(function(el){el.remove()});
 }
 function fixEntradas(){
  var pane=document.querySelector('.pf-pane[data-pf="cosm"]');if(!pane)return;
