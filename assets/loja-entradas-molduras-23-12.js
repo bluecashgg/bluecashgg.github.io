@@ -257,7 +257,7 @@ function syncFrames(){
   var cur=host.querySelector('.bc-em-frame-ov,.bc-n23-frame-ov');
   if(!img){if(cur)cur.remove();return}
   if(!cur){cur=document.createElement('img');cur.className='bc-em-frame-ov';cur.alt='';host.appendChild(cur)}
-  cur.style.left='55.8%';cur.style.top='6.7%';cur.style.width='38.9%';cur.style.height='38.9%';
+  /* posição: janela individual de cada ficha (fix24e/moldura-foto-fix), nunca caixa genérica */
   if(cur.getAttribute('src')!==img)cur.src=img;
  });
  /* entrada/moldura na loja: carregar sem travar a pagina */
