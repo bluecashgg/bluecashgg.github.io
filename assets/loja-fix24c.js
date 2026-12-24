@@ -17,6 +17,10 @@ function meInfo(){
   status:(m&&m.status)||'BLUE CASH',
   age:(m&&m.age)||'',
   esp:ls('bc_especialidade_equip')||((m&&m.function)||''),
+  pontos:(m&&m.points!=null)?m.points:(window.SHOP_PTS!=null?window.SHOP_PTS:'—'),
+  posicao:(m&&(m.rank||m.position))?('#'+(m.rank||m.position)):'—',
+  semana:(m&&m.week_points!=null)?m.week_points:'—',
+  partidas:(m&&m.games!=null)?m.games:'—',
   exemplo:!m
  };
 }
@@ -71,7 +75,9 @@ css.textContent=[
  '.bc-f24-profile .plav{position:relative}',
  '.bc-f24-frame-ov{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:4;pointer-events:none;background:transparent}',
  '.bc-f24-strip{margin-top:10px;text-align:center;font:700 10.5px var(--font-mono,monospace);letter-spacing:.12em;color:var(--so,#9fb0cf)}',
- '.bc-f24-wm{position:absolute;inset:0;pointer-events:none;z-index:8;display:grid;place-items:center;font:900 30px var(--font-display,sans-serif);color:rgba(255,255,255,.22);transform:rotate(-16deg);letter-spacing:.12em}'
+ '.bc-f24-wm{position:absolute;right:10px;bottom:34px;pointer-events:none;z-index:8;font:900 13px var(--font-display,sans-serif);color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000;letter-spacing:.12em}',
+ '.bc-f24-profile .pf-id h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
+ '.bc-f24-profile .pf-id{min-width:0}'
 ].join('\n');
 document.head.appendChild(css);
 
@@ -192,7 +198,7 @@ function perfilPublicoHTML(opts){
   +'<h1>'+esc(u.nick)+'</h1>'
   +'<div class="pf-ch">'+(u.esp?'<span class="plsp" style="--c:#38E1FF">'+esc(u.esp)+'</span>':'')
   +(u.age?'<span class="pf-age">'+esc(u.age)+' anos</span>':'')+'</div></div>'
-  +'<div class="pf-st"><div class="hi"><b>—</b><small>PONTOS</small></div><div><b>—</b><small>POSIÇÃO</small></div><div><b>—</b><small>SEMANA</small></div><div><b>—</b><small>PARTIDAS</small></div></div></div>'
+  +'<div class="pf-st"><div class="hi"><b>'+esc(u.pontos)+'</b><small>PONTOS</small></div><div><b>'+esc(u.posicao)+'</b><small>POSIÇÃO</small></div><div><b>'+esc(u.semana)+'</b><small>SEMANA</small></div><div><b>'+esc(u.partidas)+'</b><small>PARTIDAS</small></div></div></div>'
   +'<div class="pf-tabs"><button type="button" class="on">VISÃO GERAL</button><button type="button">TÍTULOS</button><button type="button">FICHAS</button></div>'
   +'</div><div class="bc-f24-wm" aria-hidden="true">BLUE CASH</div></div>'
   +'<div class="bc-f24-strip">PRÉVIA DO PERFIL PÚBLICO • É ASSIM QUE OS OUTROS VEEM • NADA FOI EQUIPADO</div>';

@@ -113,6 +113,7 @@ function fixAge(){
   var lab=(inp.closest('label,div')||{}).textContent||'';
   if((inp.id&&/age|idade/i.test(inp.id))||(/idade/i.test(lab)&&inp.type!=='hidden'&&!inp.value))inp.value=playerAge;
  });
+ document.querySelectorAll('.pf-head .pf-ch').forEach(function(ch){if(!ch.querySelector('.pf-age')){var sp=document.createElement('span');sp.className='pf-age';sp.textContent=playerAge+' anos';ch.appendChild(sp)}});
  document.querySelectorAll('.pf-head,.pf-pane,#plficha,.bc-f24d-info').forEach(function(el){
   el.querySelectorAll('*').forEach(function(n){
    if(n.children.length===0&&/IDADE\s*:\s*(—|-)?\s*$/i.test(n.textContent))n.textContent='IDADE: '+playerAge;
@@ -187,12 +188,12 @@ function fixSpaces(){
 }
 function run(){injectCss();syncPoints();fixBanners();fixPass();fixPassText();fixEntradas();fixCosmeticos();fixEmptyShop();fixAge();fixRanking();fixSpaces();dedupe();fixHollow()}
 document.addEventListener('click',function(e){
- var sum=e.target.closest('#bc-pf-editar>summary,details.bc-panel>summary');
- if(sum&&/EDITAR MINHA CONTA/i.test(sum.textContent)){e.preventDefault();var det=sum.parentElement;det.open=!det.open;sum.setAttribute('aria-expanded',det.open?'true':'false');return}
+ var ed=e.target.closest('#bc-pf-editar>button,[aria-controls="bc-pf-editar-body"]');
+ if(ed){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var body=document.getElementById('bc-pf-editar-body');if(body){var abrir=body.hidden;body.hidden=!abrir;body.style.display=abrir?'block':'none';ed.setAttribute('aria-expanded',abrir?'true':'false');var sp=ed.querySelector('span');if(sp)sp.textContent=abrir?'▾':'▸'}return}
  var locked=e.target.closest('[data-bc-banner-locked]');if(locked){e.preventDefault();e.stopPropagation();location.hash='#loja';if(typeof show==='function')show();return}
  var b=e.target.closest('button');if(b&&b.disabled&&/^Resgatar$/i.test(b.textContent.trim())){e.preventDefault();e.stopPropagation();if(typeof toast==='function')toast(b.title||'Pontos insuficientes.')}
 },true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var mod=document.getElementById('mod');if(mod&&mod.classList.contains('on')&&typeof closeM==='function'){e.preventDefault();closeM()}}},true);
 new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(run,80)}).observe(document.body,{childList:true,subtree:true});
-loadState();setTimeout(loadState,1200);
+loadState();setTimeout(loadState,1200);var _ageTry=0;var _ageIv=setInterval(function(){_ageTry++;if(playerAge||_ageTry>15){clearInterval(_ageIv);return}loadState()},2000);
 })();
