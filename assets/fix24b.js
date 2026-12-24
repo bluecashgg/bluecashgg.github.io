@@ -14,16 +14,15 @@ var PADRAO=[
  {id:'f-hollow',n:'Ficha Hollow Knight Ultimate',p:'R$ 15,00',r:'lock',img:'ficha-template-hallow.webp',flame:'preto',d:'O cavaleiro do vazio numa ficha escura e elegante, com a sua foto e os seus atributos.'},
  {id:'f-kuromi-dark',n:'Ficha Kuromi Dark',p:'R$ 15,00',r:'rara',img:'ficha-template-kuromi.webp',flame:'roxo',d:'Kuromi em versão dark, roxo profundo e presença pesada na ficha.'}];
 if(cat.premium)cat.premium.ficha=PADRAO.slice();
-/* --- loja de pontos: maioria desativada, ativa depois pelo app --- */
+/* --- loja de pontos: listar os banners reais do catálogo GFX --- */
 var appCfg=ls('bc_app_loja_config',{});
 window.BC_DESATIVADOS=[];
 if(cat.pontos&&cat.pontos.banner){
- var manter=['pb-arena','pb-chama','pb-arena-s1'];
  cat.pontos.banner=cat.pontos.banner.filter(function(it){
   var cfg=appCfg[it.id];
   if(cfg){if(cfg.ativo){it.p=cfg.preco||it.p;it.n=cfg.nome||it.n;it.d=cfg.descricao||it.d;return true}
    window.BC_DESATIVADOS.push(it);return false}
-  if(manter.indexOf(it.id)>=0)return true;
+  if(/^banner-pontos-/.test(it.id)&&/^assets\/catalogo-gfx\/banners\//.test(it.img||''))return true;
   window.BC_DESATIVADOS.push(it);return false});
  ss('bc_desativados_app',window.BC_DESATIVADOS.map(function(it){
   return{id:it.id,nome:it.n,preco:it.p,descricao:it.d,img:it.img,ativo:false}}));

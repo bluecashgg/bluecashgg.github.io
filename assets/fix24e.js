@@ -144,13 +144,13 @@ if(window.BC_GFX_CATALOG&&window.BC_GFX_CATALOG.premium){
  window.BC_GFX_CATALOG.premium.entrada.forEach(function(it){if(ENTRADA_PRECO[it.id])it.p=ENTRADA_PRECO[it.id]});
  if(window.BC_GFX_CATALOG.pontos)window.BC_GFX_CATALOG.pontos.entrada=[];
 }
-/* pontos banner: a fix24b queria manter 3, mas os ids pb-* não batem com
-   os banner-pontos-* do merge e a categoria zerava; restaura os 3 mantidos */
-if(cat.pontos&&!(cat.pontos.banner||[]).length){
- cat.pontos.banner=[
-  {id:'pb-arena',n:'Banner Arena Azul',p:'1.200 PTS',r:'rara',img:'banners/perfil/banner-arena-azul-pontos.webp',d:'Azul de arena no topo do perfil, clima de confronto.'},
-  {id:'pb-chama',n:'Banner Chama Roxa',p:'2.000 PTS',r:'epica',img:'banners/perfil/banner-chama-roxa-pontos.webp',d:'Roxo intenso no topo do perfil, presença que não passa batido.'},
-  {id:'pb-arena-s1',n:'Banner Arena S1',p:'3.000 PTS',r:'lendaria',img:'banners/perfil/banner-arena-s1.webp',d:'Arena da Temporada 1 no seu perfil, marco de quem estava desde o início.'}];
+/* pontos banner: usa os 50 banners reais do catálogo GFX; nunca os
+   3 antigos pb-* (brancos/quebrados) como fallback. */
+if(cat.pontos){
+ var bannersPontos=(window.BC_GFX_CATALOG&&window.BC_GFX_CATALOG.pontos&&window.BC_GFX_CATALOG.pontos.banner)||[];
+ if(bannersPontos.length)cat.pontos.banner=bannersPontos.filter(function(it){
+  return /^banner-pontos-/.test(it.id)&&/^assets\/catalogo-gfx\/banners\//.test(it.img||'');
+ });
 }
 lsSet('bc_desativados_app',desativados);
 /* especialidades: toda uma tem 2ª cor p/ aura própria */

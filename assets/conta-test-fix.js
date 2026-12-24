@@ -1,0 +1,101 @@
+/* BLUE CASH — correções conta de teste 24/12: fonte única de pontos,
+   posse de banners, passe, entradas, duplicações, Hollow e modal. */
+(function(){'use strict';
+var balance=null,ownedBanners=null,timer=null;
+function arr(v){return Array.isArray(v)?v:[]}
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function meObj(){try{return typeof me!=='undefined'&&me?me:null}catch(e){return null}}
+function catalogItems(){var out=[],cat=window.BC_LOJA4_CAT||{};Object.keys(cat).forEach(function(m){Object.keys(cat[m]||{}).forEach(function(c){arr(cat[m][c]).forEach(function(it){out.push(it)})})});return out}
+function bannerItem(id){var key=norm(id);return catalogItems().filter(function(it){return norm(it.id)===key||norm(it.id).replace(/^banner-(v2|pontos)-/,'banner-')===key||key.indexOf(norm(it.id))>=0})[0]}
+var PROFILE_BANNERS={'banner-origem':'banners/perfil/banner-origem.webp','banner-cristal-real':'banners/perfil/banner-cristal-real.webp','banner-cofre-dourado':'banners/perfil/banner-cofre-dourado.webp','banner-forja':'banners/perfil/banner-forja.webp','banner-arena-s1':'banners/perfil/banner-arena-s1.webp','banner-ego-azul':'banners/perfil/arquivados-futuros-passes/banner-ego-azul.webp','banner-valkyria':'banners/perfil/arquivados-futuros-passes/banner-valkyria.webp'};
+function bannerSrc(id,current){if(PROFILE_BANNERS[id])return PROFILE_BANNERS[id];var it=bannerItem(id);if(it&&it.img)return it.img;return current||''}
+async function loadState(){
+ var m=meObj();balance=m&&m.points!=null?Number(m.points)||0:0;
+ ownedBanners=new Set();
+ arr(ls('bc_my_banners',[])).forEach(function(x){ownedBanners.add(String(x&&x.id||x))});
+ arr(ls('bc_owned',[])).forEach(function(x){var id=String(x&&x.id||x);if(/banner/i.test(id))ownedBanners.add(id)});
+ if(m&&m.bc_number!=null&&typeof api==='function'){
+  try{var r=await api('/rest/v1/player_points?select=points&bc_number=eq.'+m.bc_number);if(r.ok&&arr(r.d)[0])balance=Number(arr(r.d)[0].points)||0}catch(e){}
+  try{var e=await api('/rest/v1/player_extras?select=banners&bc_number=eq.'+m.bc_number);if(e.ok&&arr(e.d)[0])arr(arr(e.d)[0].banners).forEach(function(x){ownedBanners.add(String(x&&x.id||x))})}catch(e){}
+ }
+ window.SHOP_PTS=balance;if(m)m.points=balance;
+ run();
+}
+function syncPoints(){
+ if(balance==null)return;
+ document.querySelectorAll('.bc-pmenu-hd small,.pf-head .so,#bc-nv-perfil .so,.bc-l4-note,.bc-shop-note').forEach(function(el){
+  if(/\b(pts|pontos)\b/i.test(el.textContent))el.textContent=el.textContent.replace(/\d[\d.]*\s*(pts|pontos)/i,balance+' $1');
+ });
+ document.querySelectorAll('button').forEach(function(b){
+  if(!/^Resgatar$/i.test(b.textContent.trim()))return;
+  var card=b.closest('.bc-l4-card,.bc-panel,.card')||b.parentElement;
+  var txt=card?card.textContent:'',match=txt.match(/([\d.]+)\s*(?:PTS|pontos)/i),cost=match?Number(match[1].replace(/\./g,'')):0;
+  var no=cost>balance;b.disabled=no;b.classList.toggle('bc-sem-saldo',no);
+  b.title=no?'Pontos insuficientes: você tem '+balance+' e este item custa '+cost+'.':'';
+  b.setAttribute('aria-disabled',no?'true':'false');
+ });
+}
+function fixBanners(){
+ document.querySelectorAll('.bc-banner-card').forEach(function(card){
+  var btn=card.querySelector('[data-usebanner]'),img=card.querySelector('img');
+  var id=btn?btn.dataset.usebanner:'';
+  if(img&&id){var src=bannerSrc(id,img.getAttribute('src'));if(src&&img.getAttribute('src')!==src)img.src=src;
+   img.onerror=function(){var it=bannerItem(id);if(it&&it.img&&img.src.indexOf(it.img)<0)img.src=it.img;else card.style.display='none'};}
+  if(btn&&ownedBanners&&!ownedBanners.has(id)){
+   btn.disabled=true;btn.textContent='Adquirir na Loja';btn.removeAttribute('data-usebanner');btn.dataset.bcBannerLocked=id;
+   btn.title='Só dá para usar depois de adquirir este banner.';
+  }
+ });
+}
+function fixPass(){
+ var started=Date.now()>=new Date('2027-01-01T00:00:00-03:00').getTime();
+ var level=started?Math.min(20,1+Math.floor((balance||0)/120)):0;
+ document.querySelectorAll('.r3-pass-lv,.bc-pass-lv,[class*="pass-lv"]').forEach(function(cell,i){
+  var lv=Number((cell.textContent.match(/Nv\.?\s*(\d+)/i)||[])[1])||(i%20)+1;
+  cell.querySelectorAll('button').forEach(function(b){
+   if(/coletar/i.test(b.textContent)){var locked=!started||lv>level;b.disabled=locked;b.title=locked?(!started?'Coletas abrem em 01/01/2027.':'Alcance o nível '+lv+' para coletar.'):'';
+    if(locked)b.textContent='COLETAR';}
+  });
+ });
+ document.querySelectorAll('p,.so,div').forEach(function(el){
+  if(el.children.length===0&&/Você está no\s*Nv\./i.test(el.textContent))el.textContent=el.textContent.replace(/Nv\.\s*\d+/i,'Nv. '+level);
+ });
+ if(/pass/i.test(location.hash)&&!document.querySelector('.bc-pass-120')){
+  var host=document.querySelector('.r3-pass-scroll,#r3-pass-scroll,.bc-view');if(host){var p=document.createElement('p');p.className='so bc-pass-120';p.textContent=started?'A cada 120 pontos você sobe 1 nível no BLUE PASS.':'Você está no Nv. 0. As coletas abrem em 01/01/2027; a partir daí, a cada 120 pontos você sobe 1 nível.';host.parentNode.insertBefore(p,host)}
+ }
+}
+function fixEntradas(){
+ var pane=document.querySelector('.pf-pane[data-pf="cosm"]');if(!pane)return;
+ var owned=arr(ls('bc_owned',[])).filter(function(x){return /entrada|glitch|hello-kitty-dark/i.test(String(x&&x.id||x))});
+ if(!pane.querySelector('.bc-entradas-empty,.bc-entrada-owned')&&!/Entrada Glitch|Hello Kitty Dark|Nenhuma entrada/i.test(pane.textContent)){
+  var box=document.createElement('div');box.className='bc-panel '+(owned.length?'bc-entrada-owned':'bc-entradas-empty');
+  box.innerHTML=owned.length?'<b>Suas entradas</b><div class="so">'+owned.map(function(x){return String(x&&x.n||x&&x.id||x)}).join(' · ')+'</div>':'<b>Nenhuma entrada ainda.</b><div class="so">Quando você adquirir uma entrada na Loja ou no BLUE PASS, ela aparece aqui para equipar.</div>';
+  pane.appendChild(box);
+ }
+}
+function dedupe(){
+ var seen={};
+ document.querySelectorAll('.bc-l4-card,.bc-banner-card,.bc-esp-card').forEach(function(card){
+  var buy=card.querySelector('[data-l4buy],[data-usebanner],[data-bc-esp-buy],[data-bc-esp-equip]');
+  var key=(buy&&(buy.dataset.l4buy||buy.dataset.usebanner||buy.dataset.bcEspBuy||buy.dataset.bcEspEquip))||norm((card.querySelector('b,h3,h4')||{}).textContent);
+  if(!key)return;if(seen[key])card.remove();else seen[key]=1;
+ });
+ ['[data-pft]','.pf-pane[data-pf]'].forEach(function(sel){var s={};document.querySelectorAll(sel).forEach(function(el){var k=el.dataset.pft||el.dataset.pf;if(s[k])el.remove();else s[k]=1})});
+}
+function fixHollow(){
+ document.querySelectorAll('.bc-l4-card,.bc-panel,.card').forEach(function(card){
+  if(!/Hollow Knight Ultimate/i.test(card.textContent))return;
+  card.querySelectorAll('button').forEach(function(b){if(/comprar|equipar/i.test(b.textContent)){b.disabled=false;b.removeAttribute('aria-disabled')}});
+  var badges=card.querySelectorAll('.bc-rar,.bc-pill,[class*="rar"]');badges.forEach(function(x,i){if(i&&/lock/i.test(x.textContent))x.remove()});
+ });
+}
+function run(){syncPoints();fixBanners();fixPass();fixEntradas();dedupe();fixHollow()}
+document.addEventListener('click',function(e){
+ var locked=e.target.closest('[data-bc-banner-locked]');if(locked){e.preventDefault();e.stopPropagation();location.hash='#loja';if(typeof show==='function')show();return}
+ var b=e.target.closest('button');if(b&&b.disabled&&/^Resgatar$/i.test(b.textContent.trim())){e.preventDefault();e.stopPropagation();if(typeof toast==='function')toast(b.title||'Pontos insuficientes.')}
+},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var mod=document.getElementById('mod');if(mod&&mod.classList.contains('on')&&typeof closeM==='function'){e.preventDefault();closeM()}}},true);
+new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(run,80)}).observe(document.body,{childList:true,subtree:true});
+loadState();setTimeout(loadState,1200);
+})();
