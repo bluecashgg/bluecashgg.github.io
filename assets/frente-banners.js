@@ -101,7 +101,7 @@
 
   /* ---------- loja visível (BC_LOJA4_CAT): banners premium completos ---------- */
   var LOJA_BANNERS = [
-    { id: 'b-hello', n: 'Banner Hello Kitty Pink Animado', p: 'R$ 9,90', r: 'limitada', gif: 1, img: 'assets/catalogo-gfx/banners/hello-kitty-pink-animado.webp', d: DESC['banner-v2-hello-kitty-pink'] },
+    { id: 'b-hello', n: 'Banner Hello Kitty Pink Animado', p: 'R$ 9,90', r: 'limitada', gif: 1, img: 'assets/catalogo-gfx/banners/hello-kitty-pink-animado.webp?v=hk-fluido1', d: DESC['banner-v2-hello-kitty-pink'] },
     { id: 'b-kuromi', n: 'Banner Kuromi Chaos Animado', p: 'R$ 8,90', r: 'rara', gif: 1, img: 'assets/catalogo-gfx/banners/kuromi-chaos-animado.webp', d: DESC['banner-v2-kuromi-chaos'] },
     { id: 'b-2b', n: 'Banner 2B YoRHa', p: 'R$ 9,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/2b-yorha.webp', d: DESC['banner-v2-2b-yorha'] },
     { id: 'b-zero-two', n: 'Banner Zero Two 002', p: 'R$ 9,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/zero-two-002.webp', d: DESC['banner-v2-zero-two-002'] },
