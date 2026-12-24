@@ -6148,7 +6148,7 @@ function decorate(){
   panel.innerHTML=''
    +'<div class="bc-cosmeticos"><b style="align-self:center">Entrada:</b>'
    +entOpts.map(function(e){return '<button type="button" class="bc-btn'+(equippedEntrada()===e.id?' on':'')+'" data-bcl2equip-entrada="'+e.id+'">'+esc(e.name.replace('Entrada ',''))+'</button>'}).join('')
-   +'<button type="button" class="bc-btn cy" data-bcl2preview="'+equippedEntrada()+'">Testar</button></div>'
+   +'</div>'
    +'<div class="bc-cosmeticos"><b style="align-self:center">Moldura:</b>'
    +'<button type="button" class="bc-btn'+(!mId?' on':'')+'" data-bcl2equip-moldura="">Nenhuma</button>'
    +molOpts.map(function(m){return '<button type="button" class="bc-btn'+(mId===m.id?' on':'')+'" data-bcl2equip-moldura="'+m.id+'"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+m.col+';vertical-align:-1px;margin-right:6px"></span>'+esc(m.name.replace('Moldura ',''))+'</button>'}).join('')
@@ -7507,9 +7507,9 @@ function organizarPerfil(){
  var pf=view.querySelector('.pf');
  var ehMe=(typeof tab!=='undefined'&&(tab==='me'||tab==='perfil'));
  if(!pf&&!ehMe)return;
- if(view.dataset.bcTardePf&&(!document.getElementById('bc-cosmeticos-panel')||view.querySelector('[data-pft="cosm"]')))return;
  view.dataset.bcTardePf='1';
- var proprio=!!view.querySelector('#pfEdit')||ehMe&&!!pf;
+ var rotaPublica=(typeof tab!=='undefined'&&/^(player\/|p-\d+$)/.test(tab));
+ var proprio=!rotaPublica&&ehMe&&!!pf;
  var logado=!!pf;
  /* banner de topo do perfil fica colado no cabeçalho, sem vão nem sobra */
  var pfBn=view.querySelector('#pfBn');
@@ -7554,7 +7554,7 @@ function organizarPerfil(){
    titulos:['Títulos e premiações','Tudo que já foi conquistado, guardado pra sempre.'],
    ficha:['Minhas fichas','Só as fichas que você tem. Toque numa para ampliar; a marcada está em uso.'],
    banner:['Meus banners','O banner aparece no topo do perfil. Adquiriu, fica aqui pra trocar quando quiser.'],
-   cosm:['Entradas e Molduras','Equipe sua entrada e sua moldura. Testar mostra no seu perfil de verdade.'],
+   cosm:['Entradas e Molduras','Equipe sua entrada e sua moldura.'],
    conta:['Minha conta','Status, bio, ID do Free Fire e dados da conta.']}
   :{geral:['Quem é esse jogador','Especialidade atual e os últimos títulos conquistados.'],
    titulos:['Títulos e premiações','Tudo que já foi conquistado, guardado pra sempre.'],
@@ -7564,18 +7564,33 @@ function organizarPerfil(){
    conta:['Conta','Status e dados da conta.']};
  view.querySelectorAll('.pf-pane').forEach(function(pane){
    var t=titulos[pane.dataset.pf];
-   if(!t||pane.querySelector('.bc-pf-sec-h'))return;
+   if(!t)return;
+   var existente=pane.querySelector('.bc-pf-sec-h');
+   if(existente){existente.textContent=t[0];var subE=pane.querySelector('.bc-pf-sec-sub');if(subE)subE.textContent=t[1];return}
    var h=document.createElement('div');
    h.innerHTML='<h3 class="bc-pf-sec-h">'+escT(t[0])+'</h3><p class="bc-pf-sec-sub">'+escT(t[1])+'</p>';
    pane.insertBefore(h,pane.firstChild);
  });
+ /* banners: pane sempre existe e vazio nunca fica em branco */
+ var paneBanner=view.querySelector('.pf-pane[data-pf="banner"]');
+ if(pf&&tabs&&tabs.querySelector('[data-pft="banner"]')&&!paneBanner){
+   paneBanner=document.createElement('div');paneBanner.className='pf-pane';paneBanner.dataset.pf='banner';
+   paneBanner.innerHTML='<h3 class="bc-pf-sec-h">Banners</h3><p class="bc-pf-sec-sub">Os banners que este jogador já conquistou, guardados pra sempre.</p><div class="r3-bcol"></div>';
+   pf.appendChild(paneBanner);
+ }
+ if(paneBanner){
+   var colB=paneBanner.querySelector('.r3-bcol');
+   if(colB&&!colB.querySelector('.bc-banner-card')&&!/Nenhum banner ainda/.test(colB.textContent)&&!/Carregando banners/.test(colB.textContent)){
+     colB.innerHTML='<div class="bc-panel" style="text-align:center;padding:18px;grid-column:1/-1"><img src="banners/perfil/banner-origem.webp" alt="" loading="lazy" style="width:100%;max-width:560px;aspect-ratio:1600/420;object-fit:cover;border-radius:12px;filter:grayscale(.85) brightness(.55);opacity:.75;display:block;margin:0 auto 14px"><b style="font-size:18px">Nenhum banner ainda.</b><div class="so" style="margin-top:6px;line-height:1.55">Quando '+(proprio?'você conquistar':'este jogador conquistar')+' um banner na Loja, no BLUE PASS ou em um evento, ele aparece aqui — conquistado, guardado pra sempre.</div></div>';
+   }
+ }
  /* cosméticos equipados e edição vão pro fim, depois da coleção */
  var cos=document.getElementById('bc-cosmeticos-panel');
  if(pf&&tabs&&cos&&!tabs.querySelector('[data-pft="cosm"]')){
    var bt=document.createElement('button');bt.dataset.pft='cosm';bt.textContent=(proprio?ROTULOS:ROTULOS_PUBLICO).cosm;
    var bc=tabs.querySelector('[data-pft="conta"]');if(bc)tabs.insertBefore(bt,bc);else tabs.appendChild(bt);
    var pane=document.createElement('div');pane.className='pf-pane';pane.dataset.pf='cosm';
-   pane.innerHTML='<h3 class="bc-pf-sec-h">Entradas e Molduras</h3><p class="bc-pf-sec-sub">Equipe sua entrada e sua moldura. Testar mostra no seu perfil de verdade.</p>';
+   pane.innerHTML='<h3 class="bc-pf-sec-h">Entradas e Molduras</h3><p class="bc-pf-sec-sub">Equipe sua entrada e sua moldura.</p>';
    var pc=pf.querySelector('.pf-pane[data-pf="conta"]');if(pc)pf.insertBefore(pane,pc);else pf.appendChild(pane);
    cos.classList.remove('card');pane.appendChild(cos);
  }
