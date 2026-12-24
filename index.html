@@ -1118,18 +1118,13 @@ return`<div class="pf"><div class="pf-top">${back}</div><div id="pfBn"></div>
 <div class="pf-tabs"><button data-pft="geral" class="on">VISÃO GERAL</button><button data-pft="titulos">TÍTULOS${tit.length+aw.length?' ('+(tit.length+aw.length)+')':''}</button><button data-pft="ficha">FICHAS (${col.filter(c=>c.k).length})</button>${mine?'<button data-pft="banner">BANNER</button>':''}${opt.conta?'<button data-pft="conta">MINHA CONTA</button>':''}</div>
 <div class="pf-pane on" data-pf="geral"><div class="lbl">ESPECIALIDADES</div><div class="spcs">${chips}${other}</div><div class="lbl" style="margin-top:20px">ÚLTIMOS TÍTULOS</div>${tit.length?`<div class="ttls">${tit.slice(-3).reverse().map(tn).join('')}</div>`:'<div class="so">Nenhum título ainda. Eles aparecem aqui quando forem conquistados.</div>'}</div>
 <div class="pf-pane" data-pf="titulos">${tit.length?`<div class="ttls">${tit.map(tn).join('')}</div>`:'<div class="so">Nenhum título ainda. Eles aparecem aqui quando forem conquistados em temporadas e campeonatos.</div>'}${aw.length?`<div class="lbl" style="margin-top:18px">PREMIAÇÕES</div><div class="ttls">${aw.map(t=>`<div class="ttl k-premio"><b>${esc(t.n)}</b><small>${esc(t.v||'')}${t.d?' • '+esc(t.d):''}</small></div>`).join('')}</div>`:''}</div>
-<div class="pf-pane" data-pf="ficha"><div class="so" style="margin-bottom:12px">Só as fichas que este jogador tem. Toque para ampliar.</div><div id="plcol" class="bc-fcol"><div class="so">Montando as fichas…</div></div><div class="so" style="margin-top:12px">Quer mais? Veja a <a href="#loja" data-go="loja" style="color:var(--cy)">Loja</a>.</div></div>${mine?'<div class="pf-pane" data-pf="banner"><div class="lbl">BANNER DO PERFIL</div><p class="so" style="margin:0 0 10px">Aparece no topo do seu perfil (não afeta as fichas). Aceita imagem ou GIF animado.</p><div id="pfBnPrev"></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="pfBnUp">ENVIAR BANNER</button><button class="btn" id="pfBnRm">REMOVER</button></div></div>':''}${opt.conta?`<div class="pf-pane" data-pf="conta">${opt.conta}</div>`:''}</div>`};
+<div class="pf-pane" data-pf="ficha"><div class="so" style="margin-bottom:12px">Só as fichas que este jogador tem. Toque para ampliar.</div><div id="plcol" class="bc-fcol"><div class="so">Montando as fichas…</div></div><div class="so" style="margin-top:12px">Quer mais? Veja a <a href="#loja" data-go="loja" style="color:var(--cy)">Loja</a>.</div></div>${mine?'<div class="pf-pane" data-pf="banner"><div class="lbl">BANNER DO PERFIL</div><p class="so" style="margin:0 0 10px">Aparece no topo do seu perfil (não afeta as fichas). Use somente um banner oficial da sua coleção, da Loja ou do BLUE PASS.</p><div id="pfBnPrev"></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" id="pfBnRm">REMOVER</button></div></div>':''}${opt.conta?`<div class="pf-pane" data-pf="conta">${opt.conta}</div>`:''}</div>`};
 
 /* ---- edição do PRÓPRIO perfil: idade, foto da ficha, especialidade e ficha escolhida (validado no servidor) ---- */
 async function upPhoto(file){const pay=JSON.parse(atob(S.a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))),did=(pay.user_metadata||{}).provider_id;if(!did)throw new Error('Não achei seu Discord na sessão. Saia e entre de novo.');
 if(file.type==='image/gif'){if(file.size>4*1024*1024)throw new Error('O GIF é grande demais (máximo 4 MB).');const gp=did+'/foto-'+Date.now()+'.gif',gr=await fetch(U+'/storage/v1/object/ficha-fotos/'+gp,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+S.a,'Content-Type':'image/gif','x-upsert':'true'},body:file});if(!gr.ok)throw new Error('Não consegui enviar o GIF ('+gr.status+').');return gp}
 const bm=await createImageBitmap(file),cv=document.createElement('canvas');cv.width=cv.height=640;const cx=cv.getContext('2d'),sc=Math.max(640/bm.width,640/bm.height);cx.drawImage(bm,(640-bm.width*sc)/2,(640-bm.height*sc)/2,bm.width*sc,bm.height*sc);
 const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88)),path=did+'/foto-'+Date.now()+'.jpg',r=await fetch(U+'/storage/v1/object/ficha-fotos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+S.a,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});if(!r.ok)throw new Error('Não consegui enviar a foto ('+r.status+').');return path}
-async function upBanner(file){const pay=JSON.parse(atob(S.a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))),did=(pay.user_metadata||{}).provider_id;if(!did)throw new Error('Não achei seu Discord na sessão. Saia e entre de novo.');
-let blob=file,ext='gif',ct='image/gif';
-if(file.type==='image/gif'){if(file.size>6*1024*1024)throw new Error('O GIF é grande demais (máximo 6 MB).')}
-else{const bm=await createImageBitmap(file),cv=document.createElement('canvas');cv.width=1600;cv.height=420;const cx=cv.getContext('2d'),sc=Math.max(1600/bm.width,420/bm.height);cx.drawImage(bm,(1600-bm.width*sc)/2,(420-bm.height*sc)/2,bm.width*sc,bm.height*sc);blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));ext='jpg';ct='image/jpeg'}
-const path=did+'/banner-'+Date.now()+'.'+ext,r=await fetch(U+'/storage/v1/object/ficha-fotos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+S.a,'Content-Type':ct,'x-upsert':'true'},body:blob});if(!r.ok)throw new Error('Não consegui enviar o banner ('+r.status+').');return path}
 function editPerfil(p,ex,fch,names){const own=arr(ex&&ex.specialties).map(x=>String(x).toUpperCase()),opts=['Monstro','Fantasma','Relâmpago',...Object.values(SPEC).filter(v=>v.rare&&own.includes(v.n.toUpperCase())).map(v=>v.n)],n=Number(p.bc_number),exc=n===0||n===67;
 const fo=[['','Manter como está'],...(FSN?[]:[['padrao','Padrão BLUE CASH (azul)']]),...(exc&&!FSN?[['propria','Minha ficha exclusiva (BC-'+String(n).padStart(3,'0')+')']]:[]),...fch.map(id=>[id,names[id]||id])];
 modal(`<div class="nts"><div class="nts-k">MEU PERFIL</div><h2>Editar minha ficha</h2><div class="so" style="margin-bottom:12px">Só você pode mudar estes dados. O servidor confere se a especialidade e a ficha são suas.${FSN?' <b style="color:var(--cy)">Ficha sazonal ativa:</b> durante o evento só dá para trocar por outra ficha que você tenha.':''}</div>
@@ -4458,8 +4453,7 @@ window.bcBannerWire = async (p, mine)=>{
   draw(url);
   if(!mine) return;
   const save = async path=>{ const r = await api('/rest/v1/rpc/set_my_banner',{m:'POST',json:{p_path:path}}); if(!r.ok) throw new Error('rpc'); };
-  const up = document.getElementById('pfBnUp'), rm = document.getElementById('pfBnRm');
-  if(up) up.onclick = ()=>{ const f = document.createElement('input'); f.type='file'; f.accept='image/*'; f.onchange = async()=>{ const file = f.files[0]; if(!file) return; try{ toast('Enviando banner…'); const path = await upBanner(file); await save(path); draw(photoUrl(path)); toast('Banner atualizado!'); }catch(e){ toast(e.message==='rpc' ? 'Não foi possível salvar o banner agora.' : (e.message||'Falha ao enviar.')); } }; f.click(); };
+  const rm = document.getElementById('pfBnRm');
   if(rm) rm.onclick = async()=>{ try{ await save(''); draw(''); toast('Banner removido.'); }catch(e){ toast('Não foi possível remover agora.'); } };
 };
 
@@ -4720,7 +4714,7 @@ window.bcBannerWire=async function(p,mine){
   var pane=document.querySelector('[data-pf="banner"]');
   if(pane&&!pane.querySelector('.bc-banner-gallery')){
     var d=document.createElement('div');d.className='bc-banner-gallery';
-    d.innerHTML='<div class="lbl" style="margin-top:18px">BANNERS OFICIAIS BLUE CASH</div><p class="so" style="margin:0 0 10px">Escolha um banner pronto ou envie o seu acima.</p>'+bannerCards(true);
+    d.innerHTML='<div class="lbl" style="margin-top:18px">BANNERS OFICIAIS BLUE CASH</div><p class="so" style="margin:0 0 10px">Escolha um banner oficial para usar no seu perfil. Novos banners ficam na Loja e no BLUE PASS.</p>'+bannerCards(true);
     pane.appendChild(d);
   }
 };
@@ -5693,7 +5687,7 @@ window.bcGifGate=function(kind){
   +'<h2 style="margin:8px 0 6px">'+kind+' animado é item premium</h2>'
   +'<img src="assets/gif/ficha-hello-kitty-animada.gif" alt="Exemplo de ficha animada em GIF" loading="lazy" style="width:100%;max-width:300px;aspect-ratio:1/1;object-fit:cover;border-radius:14px;display:block;margin:0 auto">'
   +'<p class="so" style="margin:12px auto 14px;max-width:460px;line-height:1.6">Imagem normal continua <b style="color:#fff">grátis</b>. '
-  +'O <b style="color:#fff">GIF animado</b> (foto de perfil, foto da ficha e banner) desbloqueia como <b style="color:#fff">recompensa premium do BLUE PASS</b> ou comprando na <b style="color:#fff">Loja</b>. '
+  +'O <b style="color:#fff">GIF animado</b> (foto de perfil e foto da ficha) desbloqueia como <b style="color:#fff">recompensa premium do BLUE PASS</b> ou comprando na <b style="color:#fff">Loja</b>. '
   +'Compra pelo Pix oficial da BLUE CASH.</p>'
   +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
   +'<button type="button" class="bc-btn gold" data-bcgif-go="pass">Ver o BLUE PASS</button>'
@@ -5743,7 +5737,7 @@ async function avatarGifUp(f){
     return orig(f);
   };
 });
-/* ---- foto da ficha e banner: upPhoto/upBanner já sobem GIF original; aqui entra cadeado + limite claro ---- */
+/* ---- foto da ficha: upPhoto já sobe GIF original; aqui entra cadeado + limite claro ---- */
 if(typeof upPhoto==='function'){
   var _upPhoto=upPhoto;
   window.upPhoto=function(file){
@@ -5752,50 +5746,6 @@ if(typeof upPhoto==='function'){
       if(!bcGifEntitled()){bcGifGate('Foto da ficha');return Promise.reject(new Error('GIF da ficha é premium: BLUE PASS ou Loja.'))}
     }else if(file&&file.size>LIMITS.static*1048576){tooBig(file,LIMITS.static,'arquivo');return Promise.reject(new Error('Arquivo grande demais.'))}
     return _upPhoto(file);
-  };
-}
-if(typeof upBanner==='function'){
-  var _upBanner=upBanner;
-  window.upBanner=function(file){
-    if(bcIsGif(file)){
-      if(file.size>LIMITS.banner*1048576){tooBig(file,LIMITS.banner,'GIF de banner');return Promise.reject(new Error('GIF grande demais (máximo '+LIMITS.banner+' MB).'))}
-      if(!bcGifEntitled()){bcGifGate('Banner');return Promise.reject(new Error('Banner em GIF é premium: BLUE PASS ou Loja.'))}
-    }else if(file&&file.size>LIMITS.static*1048576){tooBig(file,LIMITS.static,'arquivo');return Promise.reject(new Error('Arquivo grande demais.'))}
-    return _upBanner(file);
-  };
-}
-/* ---- banner: botão próprio com prévia animada antes de enviar ---- */
-var _bwGif=window.bcBannerWire;
-if(typeof _bwGif==='function'){
-  window.bcBannerWire=async function(p,mine){
-    await _bwGif(p,mine);
-    if(!mine)return;
-    var up=document.getElementById('pfBnUp');if(!up||up._bcgif)return;up._bcgif=1;
-    up.onclick=function(){
-      var inp=document.createElement('input');inp.type='file';
-      inp.accept='image/png,image/jpeg,image/webp,image/gif,.gif';
-      inp.onchange=function(){
-        var file=inp.files[0];if(!file)return;
-        var send=async function(){
-          try{
-            toast('Enviando banner…');
-            var path=await upBanner(file);
-            var r=await api('/rest/v1/rpc/set_my_banner',{m:'POST',json:{p_path:path}});
-            if(!r.ok)throw new Error('rpc');
-            toast('Banner atualizado!');show();
-          }catch(e){toast(e.message==='rpc'?'Não foi possível salvar o banner agora.':(e.message||'Falha ao enviar.'))}
-        };
-        if(bcIsGif(file)){
-          if(file.size>LIMITS.banner*1048576)return tooBig(file,LIMITS.banner,'GIF de banner');
-          if(!bcGifGate('Banner'))return;
-          previewModal(file,'Banner animado','É assim que o topo do seu perfil vai se mexer.','banner',send);
-        }else{
-          if(file.size>LIMITS.static*1048576)return tooBig(file,LIMITS.static,'arquivo');
-          send();
-        }
-      };
-      inp.click();
-    };
   };
 }
 /* ---- vitrine de GIFs (Loja e BLUE PASS) ---- */
@@ -5817,11 +5767,11 @@ function gifSection(title,sub){
   +gifCard('assets/gif/ficha-hello-kitty-animada.gif','Ficha Hello Kitty animada','A ficha inteira se mexendo, do jeito que aparece na sua vitrine. Foto da ficha em GIF também entra aqui.','ficha','Loja • Premium')
   +gifCard('assets/gif/ficha-kaneki-animada.gif','Ficha Kaneki Ken animada','Edição animada da ficha, com os efeitos rodando em loop no perfil.','ficha','Loja • Premium')
   +gifCard('assets/gif/banner-hello-kitty-animado.gif','Banner Hello Kitty animado','Banner de perfil em GIF: o topo da sua vitrine vivo, no PC e no celular.','banner','BLUE PASS • Premium')
-  +'</div><p class="so" style="margin-top:12px;font-size:12.5px">GIF é cosmético premium: recompensa da trilha paga do BLUE PASS ou item da Loja. Imagem normal (foto de perfil, foto da ficha e banner) continua grátis. *Compra pelo Pix oficial da BLUE CASH.</p></div>';
+  +'</div><p class="so" style="margin-top:12px;font-size:12.5px">GIF é cosmético premium: recompensa da trilha paga do BLUE PASS ou item da Loja. Imagem normal (foto de perfil e foto da ficha) continua grátis. Banner de perfil é somente oficial, da coleção, da Loja ou do BLUE PASS. *Compra pelo Pix oficial da BLUE CASH.</p></div>';
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-bcgif-item]');if(!b)return;
-  if(bcGifEntitled()){toast('GIF desbloqueado: envie o seu em Meu Perfil (foto, ficha ou banner).');return}
+  if(bcGifEntitled()){toast('GIF desbloqueado: envie o seu em Meu Perfil (foto ou ficha). Banner é somente oficial.');return}
   bcGifGate(b.dataset.bcgifItem);
 });
 if(typeof P!=='undefined'&&P.loja){
@@ -5837,7 +5787,7 @@ if(typeof P!=='undefined'&&P.pass){
   P.pass=async function(){
     var html=await _passGif();
     if(html.indexOf('bc-gif-grid')>=0)return html;
-    return html.replace(/<\/div>\s*$/,gifSection('Recompensa premium: GIFs animados','Na trilha paga Cristal Real, os cosméticos ganham vida: ficha e banner em GIF animado, além do desbloqueio para você enviar seus próprios GIFs no perfil.')+'</div>');
+    return html.replace(/<\/div>\s*$/,gifSection('Recompensa premium: GIFs animados','Na trilha paga Cristal Real, os cosméticos ganham vida: ficha e banner em GIF animado, além do desbloqueio para você enviar seus próprios GIFs na foto do perfil e da ficha.')+'</div>');
   };
 }
 /* ---- dicas e selos nas telas que já existem ---- */
@@ -5881,7 +5831,7 @@ function decorate(){
   var pane=document.querySelector('[data-pf="banner"]');
   if(pane&&!pane.querySelector('.bc-gif-hint')){
     var bd=document.createElement('div');bd.className='bc-gif-hint';
-    bd.innerHTML='Banner com imagem normal é <b>grátis</b>. <b>Banner em GIF animado</b> é premium (BLUE PASS pago ou Loja), até '+LIMITS.banner+' MB.';
+    bd.innerHTML='Banner de perfil é <b>somente oficial</b>: escolha um da sua coleção, da Loja ou do BLUE PASS.';
     var row=pane.querySelector('.row');if(row)row.after(bd);else pane.appendChild(bd);
   }
   /* itens da loja vindos do banco com GIF no nome ganham selo premium */
@@ -7117,38 +7067,19 @@ function overlayEsp(cv,p,opt){
  var isOwn=(typeof me!=='undefined'&&me&&p&&me.bc_number!=null&&Number(p.bc_number)===Number(me.bc_number))||(p&&p.nick==='SEU NOME');
  var name=opt.esp||(isOwn&&equippedName()?equippedName():(p&&p.function))||'';
  if(!name||name==='—')return;
- var e=byName(name),rar=e?RAR[e.rar]:null,col=e?e.col:'#38E1FF';
+ var e=byName(name),col=e?e.col:'#38E1FF';
  var L=null;
  try{var tk=(opt.tpl&&FTH[opt.tpl])?opt.tpl:fichaKey(p);L=FTH[tk].L}catch(x){}
  var ex=L?L.ex:358,ey=L?L.ey:645;
  var s=cv.width/1254,x=cv.getContext('2d');
  x.save();x.scale(s,s);
- var w=584,h=188,bx=Math.max(42,Math.min(1254-w-42,ex-w/2)),by=ey-h/2-4;
- function rr(a,b,c2,d,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,c2,d,r);else x.rect(a,b,c2,d)}
- x.shadowColor=col;x.shadowBlur=26;
- rr(bx,by,w,h,20);
- var g=x.createLinearGradient(bx,by,bx,by+h);
- g.addColorStop(0,'rgba(10,16,44,.97)');g.addColorStop(1,'rgba(3,5,18,.97)');
- x.fillStyle=g;x.fill();
- x.shadowBlur=0;x.lineWidth=5;x.strokeStyle=col;x.stroke();
- rr(bx+9,by+9,w-18,h-18,14);x.lineWidth=1.6;x.strokeStyle='rgba(255,255,255,.28)';x.stroke();
+ var label=String(name).toUpperCase(),size=64,maxW=528;
  x.textAlign='center';x.textBaseline='middle';
- try{x.letterSpacing='5px'}catch(err){}
- x.fillStyle='rgba(219,231,255,.82)';x.font='700 24px Rajdhani,Segoe UI,sans-serif';
- x.fillText('ESPECIALIDADE'+(rar?' • '+rar.n:''),bx+w/2+2,by+38);
- try{x.letterSpacing='0px'}catch(err){}
- var label=String(name).toUpperCase(),size=64;
  x.font='800 '+size+'px Rajdhani,Segoe UI,sans-serif';
- while(x.measureText(label).width>w-56&&size>34){size-=4;x.font='800 '+size+'px Rajdhani,Segoe UI,sans-serif'}
- x.shadowColor=col;x.shadowBlur=18;x.fillStyle=col;
- if(x.measureText(label).width>w-56&&label.indexOf(' ')>0){
-  var parts=label.split(' '),mid=Math.ceil(parts.length/2);
-  x.font='800 52px Rajdhani,Segoe UI,sans-serif';
-  x.fillText(parts.slice(0,mid).join(' '),bx+w/2,by+94,w-48);
-  x.fillText(parts.slice(mid).join(' '),bx+w/2,by+148,w-48);
- }else{
-  x.fillText(label,bx+w/2,by+118,w-48);
- }
+ while(x.measureText(label).width>maxW&&size>34){size-=4;x.font='800 '+size+'px Rajdhani,Segoe UI,sans-serif'}
+ x.shadowColor=col;x.shadowBlur=16;x.fillStyle=col;
+ x.fillText(label,ex,ey,maxW);
+ x.shadowBlur=7;x.fillText(label,ex,ey,maxW);
  x.restore();
 }
 if(typeof drawFicha==='function'&&!window._bcEspDraw){
@@ -7186,13 +7117,13 @@ function lojaEspHTML(){
   return '<span class="bc-esp-chip" style="--rc:'+RAR[k].c+'">'+RAR[k].n+' • '+RAR[k].preco+'</span>'}).join('');
  var sorted=ESP.slice().sort(function(a,b){return RAR[a.rar].ord-RAR[b.rar].ord});
  return '<div class="bc-view bc-stack">'+bcBanner('loja')+tabsHtml('especialidade')
-  +'<div class="bc-panel bc-l2-note"><b>Especialidade aparece na sua ficha, numa caixa maior.</b> '
+  +'<div class="bc-panel bc-l2-note"><b>Especialidade aparece na sua ficha.</b> '
   +'<span class="so">Monstro, Relâmpago e Fantasma são grátis para coletar para todo jogador aprovado. '
   +'As outras têm raridade e preço: quanto mais rara, mais destaque na ficha. Duas são exclusivas do BLUE PASS. '
   +'Loja e passe são só para jogador oficial. Compra pelo Pix oficial da BLUE CASH.</span></div>'
   +'<div><h2 style="margin:0 0 6px;font-size:24px">Especialidades por raridade</h2>'
   +'<p class="so" style="margin:0 0 12px;line-height:1.6">Toque em <b style="color:#fff">Testar</b> para ver na ficha de exemplo com marca d\'água. '
-  +'Comprou, cai direto no seu perfil — equipar troca a especialidade da caixa grande da ficha na hora.</p>'
+  +'Comprou, cai direto no seu perfil — equipar troca a especialidade da ficha na hora.</p>'
   +'<div class="bc-esp-legend">'+legend+'</div>'
   +'<div class="bc-esp-grid">'+sorted.map(espCard).join('')+'</div></div>'
   +'<div class="so" style="font-size:12px">Item comprado vai direto para o seu perfil, onde você equipa ou guarda. © BLUE CASH • Todos os direitos reservados.</div></div>';
@@ -7217,7 +7148,7 @@ function passEspHTML(){
  +'<p class="so" style="margin:0 0 14px;line-height:1.6">O BLUE PASS também entrega especialidade com raridade: '
  +'<b style="color:#fff">A Origem (épica) no Nv. 10 da trilha gratuita</b> e '
  +'<b style="color:#fff">Cristal Real (mítica) no Nv. 20 da trilha paga</b>, junto da ficha boss. '
- +'Elas não vendem na loja — só quem avança no passe e clica em COLETAR equipa na caixa grande da ficha.</p>'
+ +'Elas não vendem na loja — só quem avança no passe e clica em COLETAR equipa na ficha.</p>'
  +'<div class="bc-esp-grid">'+items.map(espCard).join('')+'</div>'
  +'<div style="margin-top:14px"><button type="button" class="bc-btn cy" data-bc-esp-goloja="1">Ver todas as especialidades na Loja</button></div></div>';
 }
