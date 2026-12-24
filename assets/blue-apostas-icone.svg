@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Blue Apostas">
+  <defs>
+    <radialGradient id="chip" cx="38%" cy="32%" r="80%">
+      <stop offset="0%" stop-color="#2E7BFF"/>
+      <stop offset="55%" stop-color="#0B2E8F"/>
+      <stop offset="100%" stop-color="#050F3D"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE08A"/>
+      <stop offset="55%" stop-color="#FFC21A"/>
+      <stop offset="100%" stop-color="#FF8A00"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#BFF3FF"/>
+      <stop offset="55%" stop-color="#38E1FF"/>
+      <stop offset="100%" stop-color="#2E7BFF"/>
+    </linearGradient>
+  </defs>
+  <!-- Blue Apostas: ficha/chip de sala AP azul, borda dourada tracejada e diamante ciano (mesmo desenho do menu) -->
+  <circle cx="32" cy="32" r="29" fill="url(#chip)" stroke="url(#gold)" stroke-width="3"/>
+  <circle cx="32" cy="32" r="24.5" fill="none" stroke="url(#gold)" stroke-width="5" stroke-dasharray="7.5 5.4" opacity="0.95"/>
+  <circle cx="32" cy="32" r="19" fill="#071A52" stroke="#38E1FF" stroke-width="1.6" opacity="0.96"/>
+  <!-- diamante central -->
+  <path d="M32 20 L43 30 L32 46 L21 30 Z" fill="url(#gem)" stroke="url(#gold)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M21 30 H43 M32 20 L27 30 L32 46 M32 20 L37 30 L32 46" fill="none" stroke="#EAF7FF" stroke-width="1.4" opacity="0.85"/>
+  <path d="M26 24 L32 20 L38 24 L35.5 30 H28.5 Z" fill="#FFFFFF" opacity="0.55"/>
+</svg>
