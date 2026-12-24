@@ -1,0 +1,5 @@
+# Blue Cash — bluecashgg.com.br
+User-agent: *
+Allow: /
+
+Sitemap: https://bluecashgg.com.br/sitemap.xml
