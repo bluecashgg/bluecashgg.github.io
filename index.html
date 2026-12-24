@@ -5982,7 +5982,7 @@ var FICHAS_VITRINE=[
  {id:'ficha-vitrine-zoro',name:'Ficha Zoro',price:'R$ 13,90',tag:'NORMAL',img:'ficha-template-zoro.webp',desc:'Ficha normal de personagem.'}
 ];
 window.BC_ENTRADAS=ENTRADAS;window.BC_MOLDURAS=MOLDURAS;
-function equippedEntrada(){try{return localStorage.getItem('bc_entrada_equip')||'entrada-minecraft-pixel'}catch(e){return'entrada-minecraft-pixel'}}
+function equippedEntrada(){try{return localStorage.getItem('bc_entrada_equip')||''}catch(e){return''}}
 function equippedMoldura(){try{return localStorage.getItem('bc_moldura_equip')||''}catch(e){return''}}
 function tabs(active){
  var t=[['ficha','Ficha'],['banner','Banner'],['entrada','Entrada'],['moldura','Moldura']];
@@ -6120,8 +6120,8 @@ function buyModal(item,kind){
 }
 /* ---- entrada rodando sobre a ficha (modal), repete a cada abertura ---- */
 window.bcPlayEntrada=function(host,entradaId){
- var e=ENTRADAS.filter(function(x){return x.id===(entradaId||equippedEntrada())})[0]||ENTRADAS[0];
- if(!host)return;
+ var e=ENTRADAS.filter(function(x){return x.id===(entradaId||equippedEntrada())})[0];
+ if(!host||!e)return;
  var old=host.querySelector('.bc-entrada-ov');if(old)old.remove();
  var oldSkip=host.querySelector('.bc-entrada-skip');if(oldSkip)oldSkip.remove();
  if(getComputedStyle(host).position==='static')host.style.position='relative';
@@ -6180,14 +6180,13 @@ function decorate(){
   host.insertBefore(wrap,cv);wrap.appendChild(cv);
   cv.style.width='100%';cv.style.display='block';
   if(mId){var f2=frameEl(false);if(f2){f2.style.left=PHOTO_BOX.left;f2.style.top=PHOTO_BOX.top;f2.style.width=PHOTO_BOX.width;f2.style.height=PHOTO_BOX.height;wrap.appendChild(f2)}}
-  /* entrada ao abrir a ficha no modal */
-  if(cv.closest('#modc')&&!wrap._bcEntradaDone){wrap._bcEntradaDone=1;bcPlayEntrada(wrap)}
+  /* Sem entrada automática ao abrir ficha de jogador: só prévia/teste explícito. */
  });
  /* painel de cosméticos no próprio perfil (equipar entrada/moldura compradas) */
  var pf=document.querySelector('.pf');
  if(pf&&document.getElementById('pfEdit')&&!document.getElementById('bc-cosmeticos-panel')){
   var o=owned();
-  var entOpts=ENTRADAS.filter(function(e){return has(e.id)||e.id===equippedEntrada()});
+  var entOpts=ENTRADAS.filter(function(e){return has(e.id)});
   var molOpts=MOLDURAS.filter(function(m){return has(m.id)});
   var panel=document.createElement('div');panel.id='bc-cosmeticos-panel';panel.className='card';
   panel.innerHTML='<div class="lbl">ENTRADA E MOLDURA EQUIPADAS</div>'
@@ -6793,7 +6792,7 @@ var FICHA_VITRINE={
 var BANNER_PRICE={'banner-cofre-dourado':'R$ 9,90','banner-forja':'R$ 7,90','banner-cristal-real':'BLUE PASS','banner-origem':'BLUE PASS grátis','banner-arena-s1':'BLUE PASS'};
 /* ---------- entrada temática (substitui o overlay simples; GIF Minecraft intacto) ---------- */
 window.bcPlayEntrada=function(host,entradaId){
- var e=findE(entradaId||(function(){try{return localStorage.getItem('bc_entrada_equip')}catch(x){return null}})())||ENTRADAS[0];
+ var e=findE(entradaId||(function(){try{return localStorage.getItem('bc_entrada_equip')}catch(x){return null}})());
  if(!host||!e)return;
  host.querySelectorAll('.bc-entrada-ov,.bc-l3-entrada,.bc-entrada-skip').forEach(function(n){n.remove()});
  if(getComputedStyle(host).position==='static')host.style.position='relative';
