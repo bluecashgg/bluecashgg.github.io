@@ -3317,7 +3317,7 @@ const OLD_P={matches:P.matches,lines:P.lines};
         <span class="bc-pill" style="border-color:${rc};color:${rc}">${bcIco('trophy',12,rc)} TOP #${rk}</span>
         <h2 style="margin:12px 0 2px;font-size:26px">${esc(x.name)}</h2>
         <div style="font:600 10.5px var(--font-mono);color:var(--so);letter-spacing:.14em">${esc(x.category||'LINE OFICIAL')}</div>
-        <div style="margin-top:12px;font:700 ${is1?46:38}px/1 var(--font-display);color:${is1?'var(--gold)':'var(--cy)'}">${x.total_points||0}<small style="font:600 12px var(--font-mono);color:var(--so);margin-left:4px">PTS</small></div>
+        <div style="margin-top:12px;font:700 ${is1?46:38}px/1 var(--font-display);color:${is1?'var(--gold)':'var(--cy)'}">${x.total_points||0} <small style="font:600 12px var(--font-mono);color:var(--so)">PTS</small></div>
         <div class="bc-ring" style="--rc:${rc};--v:${wr(x)}"><div><b style="font:700 19px var(--font-display)">${wr(x)}%</b><small style="font:600 8px var(--font-mono);color:var(--so)">WINRATE</small></div></div>
         <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px">
           <span class="bc-pill">${x.wins||0}V • ${Math.max(0,(x.games||0)-(x.wins||0))}D</span>
@@ -3338,7 +3338,7 @@ const OLD_P={matches:P.matches,lines:P.lines};
 
     return `<div class="bc-view bc-stack">
       ${bcBanner('lines',{meta:'CONFRONTOS INTERNOS LINE × LINE • PONTOS DEFINEM QUEM REPRESENTA A ORG NOS TORNEIOS'})}
-      ${L.length ? `<div class="bc-g3" style="align-items:end">${podiumHtml}</div>` : '<div class="bc-panel" style="text-align:center;padding:30px">Nenhuma line publicada ainda.</div>'}
+      ${L.length ? `<div class="bc-g3" style="align-items:end;padding-top:14px;overflow:visible">${podiumHtml}</div>` : '<div class="bc-panel" style="text-align:center;padding:30px">Nenhuma line publicada ainda.</div>'}
       ${upI.length ? `<div><h2 style="margin:0 0 12px;font-size:24px">Próximos Confrontos Internos</h2><div class="bc-stack">${upI.map(bcMatchCard).join('')}</div></div>` : ''}
       ${L.length>3 ? `<div><h2 style="margin:0 0 12px;font-size:24px">Classificação Completa</h2><div class="bc-stack">${L.map((x,i)=>`<div class="bc-panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="display:flex;align-items:center;gap:12px"><b style="font:700 22px var(--font-display);color:var(--cy)">#${i+1}</b><div><b style="font-size:18px">${esc(x.name)}</b><div class="so" style="font-size:12px">${x.games||0} partidas • ${wr(x)}% vit.</div></div></div><b style="font:700 22px var(--font-display);color:var(--gold)">${x.total_points||0} PTS</b></div>`).join('')}</div></div>` : ''}
     </div>`;
@@ -3378,7 +3378,7 @@ const OLD_P={matches:P.matches,lines:P.lines};
           </div>
         </div>
         <div class="bc-fc-foot">
-          <span>👆 TOQUE PARA ABRIR</span>
+          <span></span>
           <span class="bc-h-ico" style="color:var(--cy);gap:4px">ABRIR ${bcIco('externalLink',11,'var(--cy)')}</span>
         </div>
       </div>`;
@@ -3584,7 +3584,7 @@ const OLD_P={matches:P.matches,lines:P.lines};
             </div>
           </div>
           <div style="border-radius:16px;border:1px solid rgba(56,225,255,.35);background:oklch(0.12 0.03 258 / 90%);padding:10px;text-align:center">
-            <img src="${st[3]}" alt="Passo ${st[0]}" style="max-height:290px;max-width:100%;border-radius:10px;object-fit:contain">
+            <img src="${st[3]}" alt="Passo ${st[0]}" loading="lazy" onerror="this.outerHTML='<div style=&quot;padding:34px 14px;color:var(--so);font-size:13.5px;line-height:1.6&quot;>Imagem deste passo em atualização.<br>Segue o texto ao lado — o próximo passo está logo abaixo.</div>'" style="max-height:290px;max-width:100%;border-radius:10px;object-fit:contain">
           </div>
         </div>
       </div>
@@ -4014,7 +4014,11 @@ const OLD_P={matches:P.matches,lines:P.lines};
             <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.n)}</span>
           </div>
           ${showAmt?`<span style="font:700 12.5px var(--font-mono);color:var(--gold);flex:none">${bcFmtPrize(d.a)}</span>`:''}
-        </div>`).join('')
+        </div>`).join('') + [1,2,3,4].slice(top5.length-1).map(i=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;border:1px dashed ${rankBorders[i]}">
+          <span style="font-size:13px;color:var(--muted-foreground)">Posição #${i+1} disponível — vaga aberta para apoiadores</span>
+          <span style="font:600 10.5px var(--font-mono);color:color-mix(in oklch, var(--gold) 75%, transparent)">TOP 5</span>
+        </div>`).join('') + (top5.length<5?`<div style="font:500 11.5px var(--font-sans);color:var(--muted-foreground);margin-top:4px">Ainda há vagas no TOP 5: os maiores apoiadores do mês aparecem automaticamente neste mural.</div>`:'')
       : [0,1,2,3,4].map(i=>`
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;border:1px dashed ${rankBorders[i]};background:${i===0?'color-mix(in oklch, var(--gold) 10%, var(--background))':'color-mix(in oklch, var(--background) 62%, transparent)'}">
           <div style="display:flex;align-items:center;gap:10px;min-width:0">
@@ -5306,7 +5310,7 @@ r5Steps();
    Enquanto estiver '#em-breve', o botao mostra aviso de "em breve"
    em vez de navegar. E so colar a URL real aqui que o botao passa
    a abrir o Discord normalmente. */
-var DIARIO_BLUE_DISCORD_URL = '#em-breve'; /* PLACEHOLDER — link do Discord do Diário Blue pendente */
+var DIARIO_BLUE_DISCORD_URL = 'https://discord.gg/j53HvS9FvS'; /* convite oficial do Discord do Diário Blue */
 window.DIARIO_BLUE_DISCORD_URL = DIARIO_BLUE_DISCORD_URL;
 var DIARIO_BLUE_TERMOS_URL = 'diario-blue-termos.html';
 
@@ -6447,14 +6451,14 @@ function perfilHTML(){
    +'<div style="min-width:0;width:100%"><div class="bc-nv-nome"><b>'+esc(eu.nick)+'</b><span class="bc-nv-titulo">NV. '+n.nivel+' • '+esc(n.titulo.toUpperCase())+'</span></div>'
    +'<div class="bc-nv-barra" role="progressbar" aria-valuenow="'+n.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso pro próximo nível"><i style="width:'+n.pct+'%"></i><span>'
    +(n.maximo?'NÍVEL MÁXIMO — LENDA BLUE CASH':fmt(n.xpNoNivel)+' / '+fmt(n.custoProximo)+' XP pro Nv. '+(n.nivel+1))+'</span></div>'
-   +'<div class="so" style="font-size:13px">'+(n.maximo?'Você chegou onde quase ninguém chega.':'Faltam <b style="color:#fff">'+fmt(n.faltam)+' XP</b> pro próximo nível.')+'</div>'
+   +'<div class="so" style="font-size:13px">'+(n.maximo?'Você chegou onde quase ninguém chega.':'Faltam <b style="color:#fff"> '+fmt(n.faltam)+' XP </b> pro próximo nível.')+'</div>'
    +'<div class="bc-nv-stats">'
    +'<div class="bc-nv-stat"><small>PONTOS DO MÊS</small><b>'+fmt(eu.pontosMes)+'</b></div>'
    +'<div class="bc-nv-stat"><small>VIRA XP NO FECHAMENTO</small><b>+'+fmt(eu.pontosMes*BC_NV_XP_POR_PONTO)+' XP</b></div>'
    +'<div class="bc-nv-stat"><small>XP TOTAL ACUMULADO</small><b>'+fmt(n.xpTotal)+' XP</b></div>'
    +'<div class="bc-nv-stat"><small>NÍVEL</small><b>'+n.nivel+' / '+BC_NV_MAX+'</b></div>'
    +'</div></div></div>'
-   +'<p class="bc-nv-nota">Como funciona: no <b>fechamento do mês</b>, seus pontos viram XP (<b>1 ponto = 1 XP</b>) e somam no seu nível <b>pra sempre</b> — nível não reseta na virada do mês nem da temporada. O selo de nível aparece aqui no perfil e do lado do seu nick no ranking. Subir fica cada vez mais difícil: o <b>Nv. 80</b> pede <b>'+fmt(xpTotalParaNivel(80))+' XP</b> no total e é pra ser raríssimo.</p>'
+   +'<p class="bc-nv-nota">Como funciona: no <b> fechamento do mês </b>, seus pontos viram XP (<b> 1 ponto = 1 XP </b>) e somam no seu nível <b> pra sempre </b> — nível não reseta na virada do mês nem da temporada. O selo de nível aparece aqui no perfil e do lado do seu nick no ranking. Subir fica cada vez mais difícil: o <b>Nv. 80</b> pede <b>'+fmt(xpTotalParaNivel(80))+' XP</b> no total e é pra ser raríssimo.</p>'
    +'<details class="bc-nv-det"'+(abrirCurva?' open':'')+'><summary>VER A CURVA ATÉ O NÍVEL 80</summary>'
    +curvaHTML()
    +'<div class="bc-nv-sim"><div class="lbl">SEU NÍVEL — ARRASTA E VÊ A EVOLUÇÃO</div>'
@@ -8054,7 +8058,7 @@ function lojaFix(html){
  /* modo pontos: esconde preços R$? mantém cards, marca */
  if(shopMode==='pontos'){
   var note=doc.createElement('div');note.className='bc-panel';
-  note.innerHTML='<b>Loja de Pontos:</b> <span class="so">resgatar não gasta seus pontos — pontos são o requisito. Itens do BLUE PASS não ficam aqui, só no passe.</span>';
+  note.innerHTML='<b>Loja de Pontos: </b> <span class="so">resgatar não gasta seus pontos — pontos são o requisito. Itens do BLUE PASS não ficam aqui, só no passe.</span>';
   bar.after(note);
  }
  /* entrada: ficha atual + loop, sem nome/recorte/espaço */
@@ -8822,5 +8826,5 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=stats2"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js?v=espacos-raiz1"></script><script src="assets/fix24e.js?v=pontos-banners1"></script><script src="assets/moldura-foto-fix.js?v=frame-chama1"></script><script src="assets/conta-test-fix.js?v=conta5"></script>
+<script src="assets/loja-fix24c.js?v=stats2"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js?v=espacos-raiz1"></script><script src="assets/fix24e.js?v=pontos-banners1"></script><script src="assets/moldura-foto-fix.js?v=frame-chama1"></script><script src="assets/conta-test-fix.js?v=menores1"></script>
 </body></html>
