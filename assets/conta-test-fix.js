@@ -107,12 +107,16 @@ function injectCss(){
  '#bc-pf-editar-body{display:block!important}'
  ].join('\n');document.head.appendChild(s);
 }
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='fq')e.target.dataset.bcUserTyped='1'},true);
 function fixAge(){
  if(!playerAge)return;
  document.querySelectorAll('input').forEach(function(inp){
-  var lab=(inp.closest('label,div')||{}).textContent||'';
-  if((inp.id&&/age|idade/i.test(inp.id))||(/idade/i.test(lab)&&inp.type!=='hidden'&&!inp.value))inp.value=playerAge;
+  if(inp.id==='fq'||inp.type==='search'||/buscar/i.test(inp.placeholder||''))return;
+  var labEl=inp.closest('label');var lab=labEl?labEl.textContent:'';
+  var wrap=inp.parentElement;var wrapTxt=wrap&&wrap.children.length<=3?wrap.textContent:'';
+  if(((inp.id&&/age|idade/i.test(inp.id))||(/idade/i.test(lab)||/idade/i.test(wrapTxt)))&&inp.type!=='hidden'&&!inp.value)inp.value=playerAge;
  });
+ var fq=document.getElementById('fq');if(fq&&fq.value===String(playerAge)&&!fq.dataset.bcUserTyped)fq.value='';
  document.querySelectorAll('.pf-head .pf-ch').forEach(function(ch){if(!ch.querySelector('.pf-age')){var sp=document.createElement('span');sp.className='pf-age';sp.textContent=playerAge+' anos';ch.appendChild(sp)}});
  document.querySelectorAll('.pf-head,.pf-pane,#plficha,.bc-f24d-info').forEach(function(el){
   el.querySelectorAll('*').forEach(function(n){
