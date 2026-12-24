@@ -63,6 +63,10 @@ function fixPass(){
   if(el.children.length===0&&/Você está no\s*Nv\./i.test(el.textContent))el.textContent=el.textContent.replace(/Nv\.\s*\d+/i,'Nv. '+level);
  });
  document.querySelectorAll('.bc-pass-120').forEach(function(el){el.remove()});
+ document.querySelectorAll('p,div,span').forEach(function(el){
+  var t=(el.textContent||'').replace(/\s+/g,' ').trim();
+  if(/^Você está no Nv\.?\s*\d+\.?\s*As coletas abrem/i.test(t)&&!/Quem pode coletar/i.test(t))el.remove();
+ });
 }
 function fixEntradas(){
  var pane=document.querySelector('.pf-pane[data-pf="cosm"]');if(!pane)return;
