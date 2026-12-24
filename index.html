@@ -516,7 +516,7 @@ if(ph&&!T.photoUnder){const[X,Y,W,H,k]=L.ph,sc=Math.max(W/ph.width,H/ph.height),
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const o=(j*W+i)*4;const mx=Math.max(b.data[o],b.data[o+1],b.data[o+2]);let q=T.wm2?(T.wm2[1]-mx)/(T.wm2[1]-T.wm2[0]):1-mx/(T.wt||48);if(q>1)q=1;if(q<0)q=0;if(ex){const dx=X+i-ex[0],dy=Y+j-ex[1];if(dx*dx+dy*dy<ex[2]*ex[2])q=0}
     if(q>0)for(let z=0;z<3;z++)b.data[o+z]=Math.round(fp.data[o+z]*q+b.data[o+z]*(1-q))}
    x.putImageData(b,X,Y)}catch{}
- }else{x.save();x.beginPath();x.moveTo(X+k,Y);x.lineTo(X+W-k,Y);x.lineTo(X+W,Y+k);x.lineTo(X+W,Y+H-k);x.lineTo(X+W-k,Y+H);x.lineTo(X+k,Y+H);x.lineTo(X,Y+H-k);x.lineTo(X,Y+k);x.closePath();x.clip();x.drawImage(ph,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore()}}
+ }else{const ins=16,ix=X+ins,iy=Y+ins,iw=W-ins*2,ih=H-ins*2,kk=Math.max(0,k-ins),sc2=Math.max(iw/ph.width,ih/ph.height),w2=ph.width*sc2,h2=ph.height*sc2;x.save();x.beginPath();x.moveTo(ix+kk,iy);x.lineTo(ix+iw-kk,iy);x.lineTo(ix+iw,iy+kk);x.lineTo(ix+iw,iy+ih-kk);x.lineTo(ix+iw-kk,iy+ih);x.lineTo(ix+kk,iy+ih);x.lineTo(ix,iy+ih-kk);x.lineTo(ix,iy+kk);x.closePath();x.clip();x.drawImage(ph,ix+(iw-w2)/2,iy+(ih-h2)/2,w2,h2);x.restore();if(tp){x.save();x.beginPath();x.rect(X-6,Y-6,W+12,H+12);x.rect(ix,iy,iw,ih);x.clip('evenodd');x.drawImage(tp,0,0,1254,1254);x.restore()}}}
 x.textBaseline='middle';x.fillStyle=T.tx;x.font='700 30px Rajdhani,Segoe UI,sans-serif';x.fillText(p.nick||'—',L.nx,L.ny);x.fillText(p.age?String(p.age):'—',L.nx,L.ay);x.fillText(p.status||'—',L.fx,L.fy);
 /* especialidade: só overlayEsp (nome + mini aura); sem desenho antigo por baixo */x.textAlign='left';if(L.num){x.font='700 58px Rajdhani,sans-serif';x.fillStyle=T.nm;x.fillText(bcn(p.bc_number),L.num[0],L.num[1])}
 [[L.dy[0],p.speed],[L.dy[1],p.sensi],[L.dy[2],p.movement],[L.dy[3],p.positioning],[L.dy[4],p.defense]].forEach(([y,n])=>L.dx.forEach((px,i)=>{x.beginPath();x.arc(px,y,L.r,0,7);if(i<n&&(T.flame||FLAMECOL[TK])){x.fillStyle='#0a0612';x.fill();x.lineWidth=3;x.strokeStyle=T.bo;x.stroke()}else if(i<n){const g=x.createRadialGradient(px,y,0,px,y,L.r);g.addColorStop(0,T.l1);g.addColorStop(1,T.l2);x.fillStyle=g;x.fill()}else{x.lineWidth=3;x.strokeStyle=T.bo;x.stroke()}}));
@@ -4430,7 +4430,7 @@ function bcFlameWrap(cv){
   }
   if(!T.photoUnder && /\.gif($|\?)/i.test(p.photo_url||'') && L.ph){
     const g = new Image(); g.src = p.photo_url; g.alt=''; g.className='bc-gif';
-    g.style.cssText = `z-index:1;left:${pc(L.ph[0])};top:${pc(L.ph[1])};width:${pc(L.ph[2])};height:${pc(L.ph[3])};border-radius:${pc(L.ph[4]||0)}`;
+    g.style.cssText = `z-index:1;left:${pc(L.ph[0]+16)};top:${pc(L.ph[1]+16)};width:${pc(L.ph[2]-32)};height:${pc(L.ph[3]-32)};object-fit:cover;clip-path:polygon(3% 0,97% 0,100% 3%,100% 97%,97% 100%,3% 100%,0 97%,0 3%)`;
     w.appendChild(g);
   }
   if(gifOnly || !col) return;
@@ -8166,7 +8166,7 @@ document.addEventListener('click',function(e){
 .bc-l4-media.banner{aspect-ratio:1600/420}
 .bc-l4-media>img.main{width:100%;height:100%;object-fit:cover;display:block}
 .bc-l4-media img.entrada-gif{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.bc-l4-foto{position:absolute;left:55.8%;top:6.7%;width:38.9%;height:38.9%;object-fit:cover;z-index:3}
+.bc-l4-foto{position:absolute;left:57.1%;top:8%;width:36.3%;height:36.3%;object-fit:cover;z-index:2;clip-path:polygon(3% 0,97% 0,100% 3%,100% 97%,97% 100%,3% 100%,0 97%,0 3%)}
 .bc-l4-seal{position:absolute;left:10px;top:10px;z-index:5;padding:5px 12px;border-radius:999px;font:900 11px var(--font-mono);letter-spacing:.08em;color:#10131f;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .bc-l4-name{font:800 18px var(--font-display);margin:12px 0 2px}
 .bc-l4-desc{font-size:13px;line-height:1.5;color:var(--so);margin:0 0 10px;min-height:38px}
@@ -8548,8 +8548,7 @@ function frameFix(root){
   var host=foto.parentElement;
   if(host.querySelector('.bc-n23-frame-ov'))return;
   var ov=document.createElement('img');ov.className='bc-n23-frame-ov';ov.src=eq;ov.alt='';
-  ov.style.left=foto.style.left||'55.8%';ov.style.top=foto.style.top||'6.7%';
-  ov.style.width=foto.style.width||'38.9%';ov.style.height=foto.style.height||'38.9%';
+  ov.style.left='55.8%';ov.style.top='6.7%';ov.style.width='38.9%';ov.style.height='38.9%';ov.style.zIndex='4';
   host.appendChild(ov);
  });
 }
