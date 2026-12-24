@@ -458,7 +458,11 @@ function equipado(f){
 function rotuloEquipado(f){return f.cat==='banner'?'EQUIPADO':'EQUIPADA'}
 function pillStock(host,f){
  if(!host)return;
- var r=restam(f.it),pill=host.querySelector(':scope > .bc-f24d-stock');
+ var r=restam(f.it);
+ /* um único RESTAM por host: remove duplicados de execuções anteriores */
+ var pills=host.querySelectorAll(':scope > .bc-f24d-stock');
+ for(var i=1;i<pills.length;i++)pills[i].remove();
+ var pill=pills[0]||null;
  if(r==null){if(pill)pill.remove();return}
  if(!pill){pill=document.createElement('span');pill.className='bc-f24d-stock';host.appendChild(pill)}
  var txt=r>0?('RESTAM '+r+'/'+estoqueTotal(f.it)):'ESGOTADA';
@@ -474,8 +478,15 @@ function cardsLoja(){
   card.querySelectorAll('.bc-l4-media .bc-f24d-stock,.bc-l4-name .bc-f24d-stock').forEach(function(n){n.remove()});
   var price=card.querySelector('.bc-l4-price');
   if(price){
-   var wrap=price.parentElement.querySelector(':scope > .bc-price-stock');
+   /* o wrap é o PAI do preço depois da 1ª execução: reusar, nunca aninhar
+      outro (aninhar somava um RESTAM novo a cada run do observer) */
+   var wrap=price.closest('.bc-price-stock');
    if(!wrap){wrap=document.createElement('span');wrap.className='bc-price-stock';price.replaceWith(wrap);wrap.appendChild(price)}
+   /* limpa wraps aninhados/RESTAM duplicados de DOM já bugado */
+   card.querySelectorAll('.bc-price-stock .bc-price-stock').forEach(function(n){
+    while(n.firstChild)n.parentElement.insertBefore(n.firstChild,n);n.remove();});
+   card.querySelectorAll('.bc-f24d-stock').forEach(function(n){
+    if(n.parentElement!==wrap)n.remove();});
    pillStock(wrap,f);
   }
   /* comprou, caiu na conta: equipar/trocar direto no card */
