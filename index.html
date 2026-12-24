@@ -6090,13 +6090,18 @@ function previewEntrada(id){
  var e=findItem(id);if(!e)return;
  modal('<div style="text-align:center"><span class="bc-kicker gold">ENTRADA DE FICHA</span>'
  +'<h2 style="margin:8px 0 10px">'+esc(e.name)+'</h2>'
- +'<div id="bc-entrada-demo" class="bc-entrada-wrap" style="max-width:440px;margin:0 auto"><img src="ficha-template.webp" alt="Ficha de exemplo" style="width:100%;border-radius:12px;display:block"></div>'
+ +'<div id="bc-entrada-demo" class="bc-entrada-wrap" style="max-width:440px;margin:0 auto"></div>'
  +'<p class="so" style="margin:12px auto 14px;max-width:440px;line-height:1.6">É assim que sua ficha abre para os outros: a entrada roda uma vez, no tamanho da ficha, e revela. Repete a cada abertura.</p>'
  +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
  +'<button type="button" class="bc-btn cy" data-bcl2replay="'+e.id+'">Rodar de novo</button>'
  +buyBtn(e,'entrada')
  +'<button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div></div>');
- bcPlayEntrada(document.getElementById('bc-entrada-demo'),e.id);
+ var demo=document.getElementById('bc-entrada-demo');
+ var src=document.querySelector('#plcol canvas,#plficha canvas');
+ var done=function(cv){if(cv){cv.style.cssText='width:100%;border-radius:12px;display:block'}demo.innerHTML='';if(cv)demo.appendChild(cv);bcPlayEntrada(demo,e.id)};
+ if(src){var c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);done(c)}
+ else if(window.__bcCol&&window.__bcCol.p&&typeof drawFicha==='function'){drawFicha(window.__bcCol.p).then(done).catch(function(){done(null)})}
+ else done(null);
 }
 /* ---- moldura equipada: avatar do perfil + quadrado da foto da ficha ---- */
 /* Quadrado da foto padronizado (ficha 1254×1254): x 55,8% y 6,7% w/h 38,9%.
@@ -6139,8 +6144,7 @@ function decorate(){
   var entOpts=ENTRADAS.filter(function(e){return has(e.id)});
   var molOpts=MOLDURAS.filter(function(m){return has(m.id)});
   var panel=document.createElement('div');panel.id='bc-cosmeticos-panel';panel.className='card';
-  panel.innerHTML='<div class="lbl">ENTRADA E MOLDURA EQUIPADAS</div>'
-   +'<p class="so" style="margin:0;line-height:1.55">Comprou na loja ou ganhou no passe, equipa aqui. A entrada roda quando abrem sua ficha; a moldura fica ao redor da foto e do avatar.</p>'
+  panel.innerHTML=''
    +'<div class="bc-cosmeticos"><b style="align-self:center">Entrada:</b>'
    +entOpts.map(function(e){return '<button type="button" class="bc-btn'+(equippedEntrada()===e.id?' on':'')+'" data-bcl2equip-entrada="'+e.id+'">'+esc(e.name.replace('Entrada ',''))+'</button>'}).join('')
    +'<button type="button" class="bc-btn cy" data-bcl2preview="'+equippedEntrada()+'">Testar</button></div>'
@@ -7469,7 +7473,7 @@ setTimeout(bcTardeConferirAba,1300);
 setTimeout(bcTardeConferirAba,3200);
 
 /* ================= PERFIL FÁCIL DE ENTENDER ================= */
-var ROTULOS={geral:'1 · Visão geral',titulos:'2 · Títulos e prêmios',ficha:'3 · Minhas fichas',banner:'4 · Meus banners',conta:'5 · Minha conta'};
+var ROTULOS={geral:'1 · Visão geral',titulos:'2 · Títulos e prêmios',ficha:'3 · Minhas fichas',banner:'4 · Meus banners',cosm:'5 · Entradas e Molduras',conta:'6 · Minha conta'};
 function guiaHTML(proprio,logado){
  var passos=proprio?[
   ['Quem é você','Seu nick, número BC, especialidade e pontos.','#bc-pf-quem'],
@@ -7486,8 +7490,8 @@ function guiaHTML(proprio,logado){
   ['Sua coleção','Fichas, banners e títulos ficam no seu perfil.','#bc-pf-entrar']
  ];
  return '<section class="bc-pf-guia" id="bc-pf-guia"><span class="bc-kicker">'
-  +(proprio?'SEU PERFIL, SEM MISTÉRIO':logado?'PERFIL PÚBLICO':'MEU PERFIL')+'</span>'
-  +'<h2>'+(proprio?'Tudo seu, em 4 partes':logado?'Conheça esse jogador':'Entre para ver o seu perfil')+'</h2>'
+  +(proprio?'PERFIL':logado?'PERFIL PÚBLICO':'MEU PERFIL')+'</span>'
+  +'<h2>'+(proprio?'Perfil':logado?'Conheça esse jogador':'Entre para ver o seu perfil')+'</h2>'
   +'<p>'+(proprio?'De cima pra baixo: quem é você, seu nível, sua coleção e a edição da conta. Toque num passo para ir direto à parte.'
     :logado?'De cima pra baixo: quem é ele, os títulos e a coleção pública.'
     :'Entre com o Discord para ver seu nível, sua ficha e sua coleção.')+'</p>'
@@ -7501,7 +7505,7 @@ function organizarPerfil(){
  var pf=view.querySelector('.pf');
  var ehMe=(typeof tab!=='undefined'&&(tab==='me'||tab==='perfil'));
  if(!pf&&!ehMe)return;
- if(view.dataset.bcTardePf)return;
+ if(view.dataset.bcTardePf&&(!document.getElementById('bc-cosmeticos-panel')||view.querySelector('[data-pft="cosm"]')))return;
  view.dataset.bcTardePf='1';
  var proprio=!!view.querySelector('#pfEdit')||ehMe&&!!pf;
  var logado=!!pf;
@@ -7514,20 +7518,19 @@ function organizarPerfil(){
  var guia=document.createElement('div');
  guia.innerHTML=guiaHTML(proprio,logado);
  guia=guia.firstChild;
- if(pf)pf.insertBefore(guia,pf.firstChild&&pf.firstChild.classList&&pf.firstChild.classList.contains('pf-top')?pf.firstChild.nextSibling:pf.firstChild);
+ /* guia removido a pedido: perfil comeca no banner/cabecalho */ if(pf){}
  else{
-   var banner=view.querySelector('.bc-banner');
-   if(banner&&banner.nextSibling)view.insertBefore(guia,banner.nextSibling);else view.insertBefore(guia,view.firstChild);
+   
  }
  var nivel=view.querySelector('#bc-nv-perfil')||document.getElementById('bc-nv-perfil');
  if(pf&&nivel&&head&&nivel.parentNode!==pf)pf.insertBefore(nivel,head.nextSibling);
- else if(!pf&&nivel&&guia.nextSibling!==nivel)view.insertBefore(nivel,guia.nextSibling);
+ 
  /* deslogado: conectar vem antes do nível de exemplo */
  if(!pf){
    view.querySelectorAll('.bc-panel').forEach(function(p){
      if(/Conecte sua conta do Discord/.test(p.textContent)&&!p.id){
        p.id='bc-pf-entrar';
-       if(guia.nextSibling!==p)view.insertBefore(p,guia.nextSibling);
+       view.insertBefore(p,view.firstChild);
      }
    });
    var sub=view.querySelector('.bc-banner p');
@@ -7548,6 +7551,7 @@ function organizarPerfil(){
    titulos:['Títulos e premiações','Tudo que já foi conquistado, guardado pra sempre.'],
    ficha:['Minhas fichas','Só as fichas que você tem. Toque numa para ampliar; a marcada está em uso.'],
    banner:['Meus banners','O banner aparece no topo do perfil. Adquiriu, fica aqui pra trocar quando quiser.'],
+   cosm:['Entradas e Molduras','Equipe sua entrada e sua moldura. Testar mostra no seu perfil de verdade.'],
    conta:['Minha conta','Status, bio, ID do Free Fire e dados da conta.']};
  view.querySelectorAll('.pf-pane').forEach(function(pane){
    var t=titulos[pane.dataset.pf];
@@ -7558,7 +7562,14 @@ function organizarPerfil(){
  });
  /* cosméticos equipados e edição vão pro fim, depois da coleção */
  var cos=document.getElementById('bc-cosmeticos-panel');
- if(pf&&cos&&cos.parentNode===pf)pf.appendChild(cos);
+ if(pf&&tabs&&cos&&!tabs.querySelector('[data-pft="cosm"]')){
+   var bt=document.createElement('button');bt.dataset.pft='cosm';bt.textContent=ROTULOS.cosm;
+   var bc=tabs.querySelector('[data-pft="conta"]');if(bc)tabs.insertBefore(bt,bc);else tabs.appendChild(bt);
+   var pane=document.createElement('div');pane.className='pf-pane';pane.dataset.pf='cosm';
+   pane.innerHTML='<h3 class="bc-pf-sec-h">Entradas e Molduras</h3><p class="bc-pf-sec-sub">Equipe sua entrada e sua moldura. Testar mostra no seu perfil de verdade.</p>';
+   var pc=pf.querySelector('.pf-pane[data-pf="conta"]');if(pc)pf.insertBefore(pane,pc);else pf.appendChild(pane);
+   cos.classList.remove('card');pane.appendChild(cos);
+ }
  view.querySelectorAll('details.bc-panel').forEach(function(d){
    if(/EDITAR MINHA CONTA/.test(d.textContent)){
      d.id='bc-pf-editar';
