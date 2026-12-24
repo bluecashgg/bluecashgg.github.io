@@ -183,7 +183,7 @@
       + '<div class="bc-fb-wm" aria-hidden="true">BLUE CASH</div>'
       + '<div class="bc-fb-strip">© BLUE CASH • PRÉ-VISUALIZAÇÃO • NADA FOI EQUIPADO</div>'
       + '</div>'
-      + '<p class="so" style="margin:12px auto 14px;max-width:480px;line-height:1.6">É assim que o banner fica <b style="color:#fff">no topo do seu perfil</b>'
+      + '<p class="so" style="margin:12px auto 14px;max-width:480px;line-height:1.6">É assim que o banner fica <b style="color:#fff"> no topo do seu perfil</b>'
       + (u.exemplo ? ' (entre com o Discord para ver com a sua foto e o seu nome)' : '')
       + '. ' + esc(item.nota || 'Testar é só prévia com marca d\'água: não equipa e não salva nada.') + '</p>'
       + '<div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px">'
@@ -270,7 +270,7 @@
       div.setAttribute('data-fb-ev-banner', b.id);
       div.innerHTML =
         '<div class="bc-fb-ev-banner"><img src="' + esc(b.img) + '" alt="' + esc(b.nome) + '" loading="lazy"></div>'
-        + '<p class="bc-nv-regra" style="margin-top:8px"><b>+ ' + esc(b.nome) + ' junto:</b> coletou a ficha a partir de <b>' + esc(b.quando) + '</b>, o banner cai junto na sua coleção, sem pagar nada. '
+        + '<p class="bc-nv-regra" style="margin-top:8px"><b>+ ' + esc(b.nome) + ' junto: </b> coletou a ficha a partir de <b>' + esc(b.quando) + '</b>, o banner cai junto na sua coleção, sem pagar nada. '
         + (tem ? '<b>Já está na sua coleção.</b>' : 'Perdeu o prazo, perde os dois.') + '</p>'
         + '<div style="margin:8px 0 2px"><button type="button" class="bc-btn cy" data-fb-ev-test="' + esc(evId) + '">Testar banner no perfil</button></div>';
       if (foot) body.insertBefore(div, foot); else body.appendChild(div);
@@ -295,7 +295,7 @@
       if (mod && mod.textContent.indexOf(banner.nome) < 0) {
         var extra = document.createElement('div');
         extra.innerHTML = '<div class="bc-fb-ev-banner" style="max-width:440px;margin:12px auto 0"><img src="' + esc(banner.img) + '" alt=""></div>'
-          + '<p class="so" style="margin:10px auto 0;max-width:440px;line-height:1.6"><b style="color:#fff">' + esc(banner.nome) + '</b> caiu junto, na aba Banners do seu perfil.</p>';
+          + '<p class="so" style="margin:10px auto 0;max-width:440px;line-height:1.6"><b style="color:#fff">' + esc(banner.nome) + ' </b> caiu junto, na aba Banners do seu perfil.</p>';
         var row = mod.querySelector('.row');
         if (row) row.parentNode.insertBefore(extra, row); else mod.appendChild(extra);
       }

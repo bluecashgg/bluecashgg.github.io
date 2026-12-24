@@ -412,7 +412,7 @@ function selos(){
  });
  document.querySelectorAll('.bc-prod-banner').forEach(function(d){
   if(d.dataset.f24d)return;d.dataset.f24d='1';
-  d.innerHTML='<b>EM BREVE.</b> Estamos montando tudo com calma pra abrir do jeito certo. Por enquanto dá pra conhecer as regras e os termos — a abertura oficial vai ser anunciada no Discord da BLUE CASH.';
+  d.innerHTML='<b>EM BREVE. </b> Estamos montando tudo com calma pra abrir do jeito certo. Por enquanto dá pra conhecer as regras e os termos — a abertura oficial vai ser anunciada no Discord da BLUE CASH.';
  });
  /* banner da página de Redes */
  document.querySelectorAll('.bc-banner[data-page="socials"] .bc-kicker').forEach(function(k){

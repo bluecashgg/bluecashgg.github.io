@@ -92,7 +92,7 @@ function emProducao(){
     view.insertBefore(panel,banner.nextSibling);
    }
    var nome=page==='apostas'?'Blue Apostas':'Diário Blue';
-   var html='<b>🚧 '+nome+' em produção.</b> Estamos montando tudo com calma pra abrir do jeito certo. '
+   var html='<b>🚧 '+nome+' em produção. </b> Estamos montando tudo com calma pra abrir do jeito certo. '
     +'Por enquanto dá pra conhecer como vai funcionar, as regras e os termos — a abertura oficial '
     +'vai ser anunciada no Discord da BLUE CASH.';
    if(panel.innerHTML!==html)panel.innerHTML=html;
@@ -105,10 +105,10 @@ function passTimer(){
   if(h.tagName==='H1'||h.closest('.bc-banner'))return; /* fix24g: sem timer no banner do topo, só no bloco de baixo */
   if(!/BLUE PASS/i.test(h.textContent)||h.parentNode.querySelector('.bc-pass-timer'))return;
   var d=document.createElement('div');d.className='bc-pass-timer';
-  if(aberto)d.innerHTML='<b>Temporada aberta!</b> Todos começam no <b>Nível 1</b> — jogue, ganhe pontos e colete as recompensas.';
+  if(aberto)d.innerHTML='<b>Temporada aberta! </b> Todos começam no <b> Nível 1</b> — jogue, ganhe pontos e colete as recompensas.';
   else d.innerHTML='⏳ <b>O BLUE PASS começa dia 01/01/2027.</b><br><b class="cd" data-bc-cd></b><br>'+
    'Você já pode comprar no <b> pré-acesso </b> pra não precisar comprar no dia — o passe cai na sua conta na hora. '+
-   'Até lá todo mundo fica no <b>Nível 0</b>, com as recompensas travadas. As coletas abrem dia 01/01, todo mundo começa no <b>Nível 1</b> e os pontos resetam. '+
+   'Até lá todo mundo fica no <b> Nível 0</b>, com as recompensas travadas. As coletas abrem dia 01/01, todo mundo começa no <b> Nível 1 </b> e os pontos resetam. '+
    'A cada mês novo: pontos zeram e entra um passe novo.';
   h.parentNode.insertBefore(d,h.nextSibling);
  });

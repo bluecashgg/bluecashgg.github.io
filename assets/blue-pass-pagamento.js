@@ -95,8 +95,8 @@ function walletHTML(st){
   +'<div class="so" style="font-size:12.5px">Mesmo saldo do Discord. Centavo coletado cai aqui na hora.</div></div>'
   +'<div style="text-align:right"><button type="button" class="bc-btn gold" data-bp-withdraw="1"'+(bal<WITHDRAW_MIN?' disabled style="opacity:.45"':'')+'>SACAR VIA PIX</button>'
   +'<div class="so" style="font-size:11.5px;margin-top:6px">Saque mínimo '+brl(WITHDRAW_MIN)+'</div></div>'
-  +'<p class="so" style="flex-basis:100%;margin:0;line-height:1.6"><b style="color:#fff">Nível:</b> jogando treinos, confrontos e eventos você ganha pontos e sobe de nível. '
-  +'Cada nível libera a recompensa das duas trilhas — toque em <b style="color:#fff">COLETAR</b> e ela cai na sua conta.</p></div>';
+  +'<p class="so" style="flex-basis:100%;margin:0;line-height:1.6"><b style="color:#fff">Nível: </b> jogando treinos, confrontos e eventos você ganha pontos e sobe de nível. '
+  +'Cada nível libera a recompensa das duas trilhas — toque em <b style="color:#fff"> COLETAR </b> e ela cai na sua conta.</p></div>';
 }
 function passFix(root){
  var req=(root||document).querySelector('#bc-qa-pass-req');
@@ -221,7 +221,7 @@ async function buyPass(){
      +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:12px">'
      +'<button type="button" class="bc-btn pri" data-bp-copy="'+esc(code)+'">COPIAR PIX COPIA E COLA</button>'
      +'<button type="button" class="bc-btn" data-bp-copy="'+esc(key)+'">COPIAR SÓ A CHAVE</button></div>'
-     +'<p class="so" style="margin:12px auto 0;max-width:460px;line-height:1.6">O Pix cai <b style="color:#fff">direto na conta da BLUE CASH</b>. '
+     +'<p class="so" style="margin:12px auto 0;max-width:460px;line-height:1.6">O Pix cai <b style="color:#fff"> direto na conta da BLUE CASH</b>. '
      +'Confira o recebedor antes de confirmar. Pagou? Toque abaixo: a diretoria confere o recebimento e o passe ativa — '
      +'compra duplicada é bloqueada pelo servidor.</p>'
      +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:12px">'
