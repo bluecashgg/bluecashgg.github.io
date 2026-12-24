@@ -1,7 +1,7 @@
 /* BLUE CASH — correções conta de teste 24/12: fonte única de pontos,
    posse de banners, passe, entradas, duplicações, Hollow e modal. */
 (function(){'use strict';
-var balance=null,ownedBanners=null,timer=null;
+var balance=null,ownedBanners=null,timer=null,playerAge=null;
 function arr(v){return Array.isArray(v)?v:[]}
 function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
@@ -18,6 +18,7 @@ async function loadState(){
  if(m&&m.bc_number!=null&&typeof api==='function'){
   try{var r=await api('/rest/v1/player_points?select=points&bc_number=eq.'+m.bc_number);if(r.ok&&arr(r.d)[0])balance=Number(arr(r.d)[0].points)||0}catch(e){}
   try{var e=await api('/rest/v1/player_extras?select=banners&bc_number=eq.'+m.bc_number);if(e.ok&&arr(e.d)[0])arr(arr(e.d)[0].banners).forEach(function(x){ownedBanners.add(String(x&&x.id||x))})}catch(e){}
+  try{var a=await api('/rest/v1/players_age?select=bc_number,age&bc_number=eq.'+m.bc_number);if(a.ok&&arr(a.d)[0]&&arr(a.d)[0].age){playerAge=Number(arr(a.d)[0].age);m.age=playerAge}}catch(e){}
  }
  window.SHOP_PTS=balance;if(m)m.points=balance;
  run();
@@ -28,8 +29,8 @@ function syncPoints(){
   if(/\b(pts|pontos)\b/i.test(el.textContent))el.textContent=el.textContent.replace(/\d[\d.]*\s*(pts|pontos)/i,balance+' $1');
  });
  document.querySelectorAll('button').forEach(function(b){
-  if(!/^Resgatar$/i.test(b.textContent.trim()))return;
-  var card=b.closest('.bc-l4-card,.bc-panel,.card')||b.parentElement;
+  if(!/^Resgatar( grátis| com pontos)?$/i.test(b.textContent.trim()))return;
+  var card=b.closest('.bc-l4-card,.bc-panel,.card,#modc')||b.parentElement;
   var txt=card?card.textContent:'',match=txt.match(/([\d.]+)\s*(?:PTS|pontos)/i),cost=match?Number(match[1].replace(/\./g,'')):0;
   var no=cost>balance;b.disabled=no;b.classList.toggle('bc-sem-saldo',no);
   b.title=no?'Pontos insuficientes: você tem '+balance+' e este item custa '+cost+'.':'';
@@ -90,8 +91,104 @@ function fixHollow(){
   var badges=card.querySelectorAll('.bc-rar,.bc-pill,[class*="rar"]');badges.forEach(function(x,i){if(i&&/lock/i.test(x.textContent))x.remove()});
  });
 }
-function run(){syncPoints();fixBanners();fixPass();fixEntradas();dedupe();fixHollow()}
+
+function injectCss(){
+ if(document.getElementById('bc-reteste-css'))return;
+ var s=document.createElement('style');s.id='bc-reteste-css';s.textContent=[
+ '#mod{padding:12px;box-sizing:border-box}',
+ '#mod>div{width:min(560px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box}',
+ '#modc .bc-l4-testwrap{max-width:min(440px,100%,calc(100dvh - 300px))!important;margin-left:auto!important;margin-right:auto!important}',
+ '#modc img{max-width:100%}',
+ '#modc .bc-l4-wm{font-size:clamp(18px,5vw,28px)!important;opacity:.55}',
+ '#modc h2{overflow-wrap:anywhere}',
+ 'button.bc-sem-saldo,button.bc-sem-saldo:disabled{background:#2a3042!important;color:#8b93a7!important;border-color:#454d63!important;box-shadow:none!important;opacity:.75!important;cursor:not-allowed!important;filter:grayscale(.7)}',
+ '.pf-tabs,.bc-l2-tabs,.bc-l4-tabs{display:flex;flex-wrap:wrap!important;overflow-x:visible!important;max-width:100%}',
+ '.bc-empty-cat{grid-column:1/-1;text-align:center;padding:34px 18px}',
+ '#bc-pf-editar>summary{cursor:pointer;padding:6px 2px}'
+ ].join('\n');document.head.appendChild(s);
+}
+function fixAge(){
+ if(!playerAge)return;
+ document.querySelectorAll('input').forEach(function(inp){
+  var lab=(inp.closest('label,div')||{}).textContent||'';
+  if((inp.id&&/age|idade/i.test(inp.id))||(/idade/i.test(lab)&&inp.type!=='hidden'&&!inp.value))inp.value=playerAge;
+ });
+ document.querySelectorAll('.pf-head,.pf-pane,#plficha,.bc-f24d-info').forEach(function(el){
+  el.querySelectorAll('*').forEach(function(n){
+   if(n.children.length===0&&/IDADE\s*:\s*(—|-)?\s*$/i.test(n.textContent))n.textContent='IDADE: '+playerAge;
+   if(n.children.length===0&&/^—\s*anos?$/i.test(n.textContent.trim()))n.textContent=playerAge+' anos';
+  });
+ });
+}
+function fixCosmeticos(){
+ document.querySelectorAll('.bc-cosmeticos').forEach(function(row){
+  var label=(row.querySelector('b')||{}).textContent||'';
+  if(/^Entrada:/i.test(label)&&row.querySelectorAll('button').length===0&&!row.querySelector('.bc-cosm-empty')){
+   var sp=document.createElement('span');sp.className='so bc-cosm-empty';sp.textContent='Nenhuma entrada ainda — adquira na Loja ou no BLUE PASS.';
+   row.appendChild(sp);
+  }
+  if(/^Moldura:/i.test(label)&&!/Nenhuma moldura/i.test(row.textContent)&&row.querySelectorAll('button').length<=1&&!row.querySelector('.bc-cosm-empty')){
+   var sm=document.createElement('span');sm.className='so bc-cosm-empty';sm.textContent='Nenhuma moldura ainda — veja a aba Moldura da Loja.';
+   row.appendChild(sm);
+  }
+ });
+}
+function fixEmptyShop(){
+ if(!/loja/i.test(location.hash))return;
+ document.querySelectorAll('.bc-l4-grid:not(.bc-f24-results)').forEach(function(grid){
+  if(grid.querySelector('.bc-l4-card,.bc-empty-cat'))return;
+  var active=document.querySelector('.bc-l2-tabs .on,.bc-l4-tabs .on,[data-r3cat].on');
+  var cat=active?active.textContent.trim():'esta categoria';
+  var box=document.createElement('div');box.className='bc-panel bc-empty-cat';
+  box.innerHTML='<b>Nenhum item em '+cat+' por aqui ainda.</b><div class="so" style="margin-top:6px">Quando entrar item novo nesta categoria, ele aparece aqui.</div>';
+  grid.appendChild(box);
+ });
+}
+function fixPassText(){
+ var started=Date.now()>=new Date('2027-01-01T00:00:00-03:00').getTime();
+ var level=started?Math.min(20,1+Math.floor((balance||0)/120)):0;
+ document.querySelectorAll('#bc-pass-nv,.bc-pass-nv').forEach(function(el){
+  if(/NV\.?\s*\d+\s*DE\s*20/i.test(el.textContent))el.textContent='NV. '+level+' DE 20';
+ });
+ document.querySelectorAll('.bc-pass-bar').forEach(function(bar){
+  bar.setAttribute('aria-valuenow',level);bar.setAttribute('aria-valuemin','0');
+  var fill=bar.querySelector('i');if(fill&&!started)fill.style.width='0%';
+ });
+ document.querySelectorAll('p,div,span,small').forEach(function(el){
+  if(el.children.length===0&&/Faltam\s+20\s+níveis/i.test(el.textContent))el.textContent=started?'Faltam '+(20-level)+' níveis':'Coletas abrem em 01/01/2027 — você começa no Nv. 1';
+ });
+ if(!started)document.querySelectorAll('.r3-pass-lv').forEach(function(cell,i){
+  var lv=Number((cell.textContent.match(/Nv\.?\s*(\d+)/i)||[])[1])||(i%20)+1;
+  if(lv===1&&!cell.querySelector('button')){
+   var b=document.createElement('button');b.type='button';b.className='bc-btn bc-sem-saldo';b.disabled=true;b.textContent='COLETAR EM 01/01';b.title='As coletas abrem em 01/01/2027.';
+   cell.appendChild(b);
+  }
+ });
+}
+function fixRanking(){
+ document.querySelectorAll('dt').forEach(function(dt){
+  if(!/Pro Nv\.\s*(60|80)/i.test(dt.textContent))return;
+  var dd=dt.nextElementSibling;
+  if(dd&&(!dd.textContent.trim()||/Infinity|NaN/i.test(dd.textContent)))dd.textContent='— sem ritmo ainda';
+ });
+}
+function fixSpaces(){
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(function(n){
+  var v=n.nodeValue;if(!v||v.length<4)return;
+  var nv=v.replace(/oficialaprovado/gi,'oficial aprovado')
+   .replace(/perfil,resgatável/gi,'perfil, resgatável')
+   .replace(/praquando/gi,'pra quando')
+   .replace(/([a-zà-ÿ]),([a-zà-ÿ])/gi,'$1, $2')
+   .replace(/([a-zà-ÿ])\.([A-ZÀ-Ý])/g,'$1. $2');
+  if(nv!==v)n.nodeValue=nv;
+ });
+}
+function run(){injectCss();syncPoints();fixBanners();fixPass();fixPassText();fixEntradas();fixCosmeticos();fixEmptyShop();fixAge();fixRanking();fixSpaces();dedupe();fixHollow()}
 document.addEventListener('click',function(e){
+ var sum=e.target.closest('#bc-pf-editar>summary,details.bc-panel>summary');
+ if(sum&&/EDITAR MINHA CONTA/i.test(sum.textContent)){e.preventDefault();var det=sum.parentElement;det.open=!det.open;sum.setAttribute('aria-expanded',det.open?'true':'false');return}
  var locked=e.target.closest('[data-bc-banner-locked]');if(locked){e.preventDefault();e.stopPropagation();location.hash='#loja';if(typeof show==='function')show();return}
  var b=e.target.closest('button');if(b&&b.disabled&&/^Resgatar$/i.test(b.textContent.trim())){e.preventDefault();e.stopPropagation();if(typeof toast==='function')toast(b.title||'Pontos insuficientes.')}
 },true);
