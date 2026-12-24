@@ -9,7 +9,8 @@ function setFotoBox(foto,left,top,w,h,voidP){
  foto.style.width=(w-2*ix)+'%';foto.style.height=(h-2*iy)+'%';
  foto.style.clipPath='inset(0 round 6%)';foto.style.zIndex='1';
 }
-function fix(){
+var _busy=false;
+function fix(){if(_busy)return;_busy=true;try{
  /* 1) card/testar moldura: foto recortada no vão, moldura por cima */
  document.querySelectorAll('.bc-l4-framebox').forEach(function(box){
   var frame=box.querySelector('img.frame'),foto=box.querySelector('.foto');
@@ -17,7 +18,7 @@ function fix(){
   var v=voidPct(frame.getAttribute('src'));
   foto.style.cssText='position:absolute;left:'+v+'%;top:'+v+'%;width:'+(100-2*v)+'%;height:'+(100-2*v)+'%;object-fit:cover;z-index:1;clip-path:inset(0 round 6%);border-radius:6%';
   frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;background:transparent';
-  box.style.overflow='hidden';
+  box.style.overflow='hidden';frame.loading='lazy';frame.decoding='async';
  });
  /* 2) avatar perfil (prévia testar + equipado): quadrado da moldura, foto só no vão */
  document.querySelectorAll('.pf-head .plav,.bc-em-av').forEach(function(av){
@@ -65,7 +66,7 @@ function fix(){
   frame.style.cssText='position:absolute;left:'+box[0]+'%;top:'+box[1]+'%;width:'+box[2]+'%;height:'+box[3]+'%;object-fit:contain;z-index:4;pointer-events:none;background:transparent';
   setFotoBox(foto,box[0],box[1],box[2],box[3],voidPct(frame.getAttribute('src')));
  });
-}
+}finally{_busy=false}}
 var t=null;
 new MutationObserver(function(){clearTimeout(t);t=setTimeout(fix,40)})
  .observe(document.body,{childList:true,subtree:true});
