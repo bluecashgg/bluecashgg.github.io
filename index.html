@@ -396,7 +396,7 @@ if(tab==='chat'&&me){chatLoad(1);memLoad();rt();poll.push(setInterval(chatLoad,6
 if(false){const r=api('/rest/v1/app_settings?key=eq.donation&select=value');r.then(x=>{const v=x.d?.[0]?.value;if(!v?.pix_key)return;let a=5;const u=()=>$('#px').textContent=pix(v.pix_key,v.pix_name,v.pix_city,a||null);u();document.querySelectorAll('[data-pix]').forEach(b=>b.onclick=()=>{a=+b.dataset.pix;u()});$('#cp').onclick=()=>navigator.clipboard.writeText($('#px').textContent).then(()=>toast('Código copiado! No app do banco: PIX → Copia e Cola.'));$('#ck').onclick=()=>navigator.clipboard.writeText(v.pix_key).then(()=>toast('Chave copiada!'))})}
 if(false){if(dir())api('/rest/v1/roles?select=id,name,color,priority,icon_url,emoji,can_clip,is_org&discord_role_id=not.is.null&order=priority.desc').then(r=>{const L=Array.isArray(r.d)?r.d:[];if(!$('#rl'))return;$('#rl').innerHTML='<div class="so" style="margin-bottom:8px">Marque quais cargos fazem parte da organização e quais podem enviar clips.</div>'+(L.map(x=>`<div class="mem" style="cursor:default;gap:12px"><span style="flex:1;color:${esc(x.color)}">${rimg(x)}${esc(x.name)}</span><label class="so"><input type="checkbox" style="width:auto;margin:0 4px" data-f="is_org" data-r="${x.id}" ${x.is_org?'checked':''}>organização</label><label class="so"><input type="checkbox" style="width:auto;margin:0 4px" data-f="can_clip" data-r="${x.id}" ${x.can_clip?'checked':''}>clips</label></div>`).join('')||'Nenhum cargo sincronizado ainda. Entre com o Discord e aguarde a sincronização.');document.querySelectorAll('#rl input').forEach(i=>i.onchange=async()=>{await api('/rest/v1/roles?id=eq.'+i.dataset.r,{m:'PATCH',json:{[i.dataset.f]:i.checked},h:{Prefer:'return=minimal'}});toast('Salvo')})});$('#ps').value=localStorage.bc_st||'online';$('#psv').onclick=async()=>{await api('/rest/v1/profiles?id=eq.'+me.id,{m:'PATCH',json:{bio:$('#pb').value.trim()},h:{Prefer:'return=minimal'}});localStorage.bc_st=$('#ps').value;await loadMe();beat();toast('Salvo!');show()};
 $('#pph').onclick=()=>$('#pf').click();$('#pf').onchange=e=>avatarUp(e.target.files[0]);
-$('#pdc').onclick=async()=>{await api('/rest/v1/profiles?id=eq.'+me.id,{m:'PATCH',json:{avatar_custom:false},h:{Prefer:'return=minimal'}});await sync();await loadMe();toast('Foto do Discord restaurada.');show()};
+if($('#pdc'))$('#pdc').onclick=async()=>{await api('/rest/v1/profiles?id=eq.'+me.id,{m:'PATCH',json:{avatar_custom:false},h:{Prefer:'return=minimal'}});await sync();await loadMe();toast('Foto do Discord restaurada.');show()};
 ($('#pcl')||{}).onclick=async()=>{const r=await api('/rest/v1/rpc/claim_daily',{m:'POST',json:{}});toast(r.ok&&r.d>0?'+'+r.d+' pontos!':'Você já resgatou hoje.');await loadMe()};$('#psy').onclick=async()=>{await sync();await loadMe();toast('Cargos sincronizados!');show()};
 $('#pout').onclick=()=>{localStorage.removeItem('bc_s');location.reload()};if(window.dip){const b=$('#pin');b.style.display='';b.onclick=()=>dip.prompt()}}}
 async function avatarUp(f){if(!f)return;try{const im=await createImageBitmap(f),s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,256,256);
@@ -585,8 +585,8 @@ if(tab==='donate')renderPix();if(tab==='donate'||tab==='clips')initAds();
 if(tab==='clips'){const b=$('#sendclip2');if(b)b.onclick=()=>canClip()?uploadModal():modal('<h2 style="margin-top:0">Quem pode enviar clips?</h2><p>Somente quem tem o cargo de jogador da BLUE CASH (BC) no Discord. Se você tem o cargo e ele ainda não apareceu, vá em Perfil → Sincronizar cargos.</p><button class="btn" onclick="closeM()">ENTENDI</button>')}
 const po=$('#pout');if(po)po.onclick=()=>{localStorage.removeItem('bc_s');location.reload()};
 if(tab==='me'&&me){let ft;const pf=$('#pff');if(pf)pf.oninput=()=>{pf.value=pf.value.replace(/\D/g,'');clearTimeout(ft);$('#pfs').textContent='…';ft=setTimeout(async()=>{if(pf.value&&pf.value.length<5){$('#pfs').textContent='Digite o ID completo (mín. 5 números)';return}const r=await api('/rest/v1/profiles?id=eq.'+me.id,{m:'PATCH',json:{ff_id:pf.value||null},h:{Prefer:'return=minimal'}});$('#pfs').textContent=r.ok?'Salvo ✓':'Não foi possível salvar'},700)};let bt;$('#pb').oninput=()=>{clearTimeout(bt);$('#ps2').textContent='…';bt=setTimeout(async()=>{const v=$('#pb').value.trim();await api('/rest/v1/profiles?id=eq.'+me.id,{m:'PATCH',json:{bio:v},h:{Prefer:'return=minimal'}});me.bio=v;$('#ps2').textContent='Salvo ✓'},800)};
-$('#pph').onclick=()=>$('#pf').click();$('#pf').onchange=e=>avatarUp2(e.target.files[0]);
-$('#pdc').onclick=async()=>{await setPhoto(null,false);const r=await sync2();await loadMe();toast(r.ok?'Foto do Discord restaurada.':'Não foi possível buscar a foto do Discord agora.');show()};
+if($('#pph')){$('#pph').onclick=()=>$('#pf').click();$('#pf').onchange=e=>avatarUp2(e.target.files[0])}
+if($('#pdc'))$('#pdc').onclick=async()=>{await setPhoto(null,false);const r=await sync2();await loadMe();toast(r.ok?'Foto do Discord restaurada.':'Não foi possível buscar a foto do Discord agora.');show()};
 ($('#pcl')||{}).onclick=async()=>{const r=await api('/rest/v1/rpc/claim_daily',{m:'POST',json:{}});toast(r.ok&&r.d>0?'+'+r.d+' pontos!':'Você já resgatou hoje.');await loadMe();show()};
 $('#psy').onclick=async()=>{$('#sy').textContent='Sincronizando…';const r=await sync2();await loadMe();$('#sy').textContent=syncMsg(r);if(r.ok)setTimeout(show,2500)};
 const pa=$('#psa');if(pa)pa.onclick=async()=>{$('#sy').textContent='Sincronizando todos os membros… (pode levar alguns segundos)';const r=await sync2(true);$('#sy').textContent=r.ok?`Pronto! ${r.synced} membro(s) sincronizado(s).`+(r.errors.length?`\n${r.errors.length} com erro: ${r.errors.slice(0,3).join(' | ')}`:''):`Erro (${r.status||'?'}): ${r.msg}`};
@@ -1100,7 +1100,7 @@ async function loadInternal(){try{const r=await api('/rest/v1/internal_matches?s
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pft]');if(!t)return;const w=t.closest('.pf');w.querySelectorAll('[data-pft]').forEach(b=>b.classList.toggle('on',b===t));w.querySelectorAll('.pf-pane').forEach(pn=>pn.classList.toggle('on',pn.dataset.pf===t.dataset.pft));if(t.dataset.pft==='ficha'&&w._draw){w._draw();w._draw=null}});
 P.player=async(bc,opt={})=>{await loadRpl();await SEAP;const[a,b,c,d,e]=await Promise.all([api('/rest/v1/players_public?select=*&bc_number=eq.'+bc),api('/rest/v1/player_points?select=*&bc_number=eq.'+bc),api('/rest/v1/player_extras?select=*&bc_number=eq.'+bc),api('/rest/v1/player_prefs_pub?select=*&bc_number=eq.'+bc),me?api('/rest/v1/players_age?select=bc_number,age&bc_number=eq.'+bc):Promise.resolve({ok:false,d:[]})]);
 const from=PFROM&&PFB[PFROM]?PFROM:'rank',back=opt.own?'':`<button class="btn" data-go="${from}">← ${PFB[from]}</button>`,p0=arr(a.d)[0];if(!p0)return`<div class="pf-top">${back}</div><div class="card"><b>Jogador não encontrado.</b></div>`;
-const pr=d&&d.ok?arr(d.d)[0]:null,p={...p0};const ageRow=e&&e.ok?arr(e.d)[0]:null;if(ageRow&&ageRow.age){p.age=ageRow.age;if(me&&Number(me.bc_number)===Number(bc))me.age=ageRow.age}if(pr){if(pr.age&&!p.age)p.age=pr.age;if(pr.specialty)p.function=pr.specialty;if(pr.photo_url)p.photo_url=photoUrl(pr.photo_url);p.ficha_escolhida=pr.ficha_escolhida||''}
+const pr=d&&d.ok?arr(d.d)[0]:null,p={...p0};const ageRow=e&&e.ok?arr(e.d)[0]:null;if(ageRow&&ageRow.age){p.age=ageRow.age;if(me&&Number(me.bc_number)===Number(bc))me.age=ageRow.age}if(pr){if(pr.age&&!p.age)p.age=pr.age;if(pr.specialty)p.function=pr.specialty;if(pr.photo_url)p.photo_url=photoUrl(pr.photo_url);if(me&&me.bc_number!=null&&Number(me.bc_number)===Number(bc)&&!p.photo_url&&me.avatar_url)p.photo_url=me.avatar_url;p.ficha_escolhida=pr.ficha_escolhida||''}
 const pt=b.ok?arr(b.d)[0]:null;if(pt&&me&&Number(me.bc_number)===Number(bc)){window.__bcMeStats=pt;me.points=pt.points;me.rank=pt.rank;me.week_points=pt.week_points;me.games=pt.games}const ex=c.ok?arr(c.d)[0]:null,tit=arr(ex&&ex.titles),aw=arr(ex&&ex.awards),own=arr(ex&&ex.specialties).map(x=>String(x).toUpperCase()),cur=String(p.function||'').toUpperCase(),fch=arr(ex&&ex.fichas),mine=me&&me.bc_number!=null&&Number(me.bc_number)===Number(bc);
 const chips=Object.entries(SPEC).filter(([k,v])=>cur===k||(v.rare&&own.includes(k))).map(([k,v])=>{const on=cur===k,has=!v.rare||own.includes(k)||on,st=v.rare&&!has?'lock':on?'on':'';return`<div class="spc ${st}" style="--c:${v.c}"><b>${esc(v.n)}</b><small>${v.rare?(has?'RARA':'RARA • INDISPONÍVEL'):'PADRÃO'}${on?' • ATUAL':''}</small></div>`}).join('');
 const other=cur&&!SPEC[cur]?`<div class="spc on" style="--c:#C77DFF"><b>${esc(p.function)}</b><small>ATUAL</small></div>`:'';
@@ -1113,12 +1113,12 @@ fch.forEach(id=>col.push({n:shopNames[id]||id,t:'DA COLEÇÃO',k:SHOPT[id]||'',u
 const colH=col.map(c=>`<div class="ttl k-ficha${c.use?' emuso':''}"><b>${esc(c.n)}</b><small>${esc(c.t)}${c.use?' • EM USO':''}</small></div>`).join('');window.__bcCol={p,col};
 setTimeout(()=>{const w=document.querySelector('.pf');if(w){w._draw=async()=>{try{const cv=await drawFicha(p),h=document.getElementById('plficha');if(h){cv.style.cssText='width:100%;max-width:300px;border-radius:12px;cursor:zoom-in;display:block';h.innerHTML='';h.appendChild(cv);const big=()=>{modal('<div id="fxh" style="text-align:center"></div><div class="row"><button class="btn" onclick="closeM()">FECHAR</button></div>');const b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;b.getContext('2d').drawImage(cv,0,0);b.style.cssText='width:100%;max-width:680px;border-radius:12px';document.getElementById('fxh').appendChild(b)};cv.onclick=big;const bt=document.createElement('button');bt.className='btn';bt.style.marginTop='10px';bt.textContent='EXPANDIR FICHA';bt.onclick=big;h.appendChild(bt)}}catch{}};if(w.querySelector('[data-pft="ficha"].on')){w._draw();w._draw=null}const eb=document.getElementById('pfEdit');if(eb)eb.onclick=()=>editPerfil(p,ex,fch,shopNames);if(window.bcDrawCol)window.bcDrawCol();if(window.bcBannerWire)window.bcBannerWire(p,mine)}},60);
 return`<div class="pf"><div class="pf-top">${back}</div><div id="pfBn"></div>
-<div class="card pf-head"><div class="plav">${lnAv(p.bc_number,p.nick,96).replace('lav"','lav pl"')}</div><div class="pf-id"><div class="so" style="letter-spacing:2px;font-size:12px">BC-${String(p.bc_number).padStart(3,'0')} • ${esc(p.theme==='Valkyria'?'VALKYRIA':(!p.status||p.status==='COFRE'?'BLUE CASH':p.status))}${seasonTxt()?' • '+esc(seasonTxt()):''}</div><h1>${esc(p.nick)}</h1>${mine?'<button class="btn pri bc-edit-big" id="pfEdit">✎ EDITAR MINHA FICHA</button>':''}<div class="pf-ch">${cur?`<span class="plsp" style="--c:${sp.c}">${esc(p.function)}</span>`:''}${p.age?`<span class="pf-age">${esc(p.age)} anos</span>`:''}</div></div>
+<div class="card pf-head"><div class="plav">${mine&&me.avatar_url?`<span class="lav pl" style="width:96px;height:96px;font-size:37px"><img src="${esc(me.avatar_url)}" alt="" loading="lazy"></span>`:lnAv(p.bc_number,p.nick,96).replace('lav"','lav pl"')}</div><div class="pf-id"><div class="so" style="letter-spacing:2px;font-size:12px">BC-${String(p.bc_number).padStart(3,'0')} • ${esc(p.theme==='Valkyria'?'VALKYRIA':(!p.status||p.status==='COFRE'?'BLUE CASH':p.status))}${seasonTxt()?' • '+esc(seasonTxt()):''}</div><h1>${esc(p.nick)}</h1>${mine?'<button class="btn pri bc-edit-big" id="pfEdit">✎ EDITAR MINHA FICHA</button>':''}<div class="pf-ch">${cur?`<span class="plsp" style="--c:${sp.c}">${esc(p.function)}</span>`:''}${p.age?`<span class="pf-age">${esc(p.age)} anos</span>`:''}</div></div>
 <div class="pf-st"><div class="hi"><b>${pt?pt.points:'—'}</b><small>PONTOS</small></div><div><b>${pt?'#'+pt.rank:'—'}</b><small>POSIÇÃO</small></div><div><b>${pt?pt.week_points:'—'}</b><small>SEMANA</small></div><div><b>${pt?pt.games:'—'}</b><small>PARTIDAS</small></div></div></div>
 <div class="pf-tabs"><button data-pft="geral" class="on">VISÃO GERAL</button><button data-pft="titulos">TÍTULOS${tit.length+aw.length?' ('+(tit.length+aw.length)+')':''}</button><button data-pft="ficha">FICHAS (${col.filter(c=>c.k).length})</button>${mine?'<button data-pft="banner">BANNER</button>':''}${opt.conta?'<button data-pft="conta">MINHA CONTA</button>':''}</div>
 <div class="pf-pane on" data-pf="geral"><div class="lbl">ESPECIALIDADES</div><div class="spcs">${chips}${other}</div><div class="lbl" style="margin-top:20px">ÚLTIMOS TÍTULOS</div>${tit.length?`<div class="ttls">${tit.slice(-3).reverse().map(tn).join('')}</div>`:'<div class="so">Nenhum título ainda. Eles aparecem aqui quando forem conquistados.</div>'}</div>
 <div class="pf-pane" data-pf="titulos">${tit.length?`<div class="ttls">${tit.map(tn).join('')}</div>`:'<div class="so">Nenhum título ainda. Eles aparecem aqui quando forem conquistados em temporadas e campeonatos.</div>'}${aw.length?`<div class="lbl" style="margin-top:18px">PREMIAÇÕES</div><div class="ttls">${aw.map(t=>`<div class="ttl k-premio"><b>${esc(t.n)}</b><small>${esc(t.v||'')}${t.d?' • '+esc(t.d):''}</small></div>`).join('')}</div>`:''}</div>
-<div class="pf-pane" data-pf="ficha"><div class="so" style="margin-bottom:12px">Só as fichas que este jogador tem. Toque para ampliar.</div><div id="plcol" class="bc-fcol"><div class="so">Montando as fichas…</div></div><div class="so" style="margin-top:12px">Quer mais? Veja a <a href="#loja" data-go="loja" style="color:var(--cy)">Loja</a>.</div></div>${mine?'<div class="pf-pane" data-pf="banner"><div class="lbl">BANNER DO PERFIL</div><p class="so" style="margin:0 0 10px">Aparece no topo do seu perfil (não afeta as fichas). Use somente um banner oficial da sua coleção, da Loja ou do BLUE PASS.</p><div id="pfBnPrev"></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" id="pfBnRm">REMOVER</button></div></div>':''}${opt.conta?`<div class="pf-pane" data-pf="conta">${opt.conta}</div>`:''}</div>`};
+<div class="pf-pane" data-pf="ficha"><div class="so" style="margin-bottom:12px">Só as fichas que este jogador tem. Toque para ampliar.</div><div id="plcol" class="bc-fcol"><div class="so">Montando as fichas…</div></div><div class="so" style="margin-top:12px">Quer mais? Veja a <a href="#loja" data-go="loja" style="color:var(--cy)">Loja</a>.</div></div>${mine?'<div class="pf-pane" data-pf="banner"><div class="lbl">BANNER DO PERFIL</div><p class="so" style="margin:0 0 10px">Aparece no topo do seu perfil (não afeta as fichas). Aqui ficam só os banners que você já tem. Novos banners ficam na Loja e no BLUE PASS.</p><div id="pfBnPrev"></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" id="pfBnRm">REMOVER</button></div></div>':''}${opt.conta?`<div class="pf-pane" data-pf="conta">${opt.conta}</div>`:''}</div>`};
 
 /* ---- edição do PRÓPRIO perfil: idade, foto da ficha, especialidade e ficha escolhida (validado no servidor) ---- */
 async function upPhoto(file){const pay=JSON.parse(atob(S.a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))),did=(pay.user_metadata||{}).provider_id;if(!did)throw new Error('Não achei seu Discord na sessão. Saia e entre de novo.');
@@ -1131,7 +1131,7 @@ modal(`<div class="nts"><div class="nts-k">MEU PERFIL</div><h2>Editar minha fich
 <label class="lbl">IDADE</label><input id="ep-age" type="number" min="8" max="80" value="${esc(p.age||'')}" style="width:100%;margin-bottom:10px">
 <label class="lbl">ESPECIALIDADE</label><select id="ep-sp" style="width:100%;margin-bottom:10px">${opts.map(o=>`<option ${String(p.function||'').toUpperCase()===o.toUpperCase()?'selected':''}>${esc(o)}</option>`).join('')}</select>
 <label class="lbl">FICHA</label><select id="ep-fi" style="width:100%;margin-bottom:10px">${fo.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>
-<label class="lbl">FOTO DA FICHA (opcional)</label><input id="ep-ph" type="file" accept="image/png,image/jpeg,image/webp,image/gif,.gif" style="width:100%;margin-bottom:12px"><div class="row"><button class="btn pri" id="ep-ok">REVISAR E SALVAR</button><button class="btn" onclick="closeM()">CANCELAR</button></div></div>`);
+<label class="lbl">FOTO DA FICHA (opcional — só se quiser diferente da foto do perfil)</label><div class="so" style="margin-bottom:8px">Sem enviar nada, a ficha usa a mesma foto do seu perfil.</div><input id="ep-ph" type="file" accept="image/png,image/jpeg,image/webp,image/gif,.gif" style="width:100%;margin-bottom:12px"><div class="row"><button class="btn pri" id="ep-ok">REVISAR E SALVAR</button><button class="btn" onclick="closeM()">CANCELAR</button></div></div>`);
 $('#ep-ok').onclick=()=>{const age=+$('#ep-age').value||null,sp=$('#ep-sp').value,fi=$('#ep-fi').value,ph=$('#ep-ph').files[0];const l=[];if(age&&age!==+p.age)l.push('Idade: '+(p.age||'—')+' → '+age);if(sp.toUpperCase()!==String(p.function||'').toUpperCase())l.push('Especialidade: '+(p.function||'—')+' → '+sp);if(fi)l.push('Ficha: '+($('#ep-fi').selectedOptions[0].text));if(ph)l.push('Foto: '+ph.name);
 if(!l.length){toast('Nada para alterar.');return}
 modal(`<div class="nts"><div class="nts-k">CONFIRMAÇÃO</div><h2>Confirmar alterações?</h2><div class="nts-l">${l.map(t=>`<div class="nts-i"><div><b>${esc(t)}</b></div></div>`).join('')}</div><div class="so" style="margin:8px 0 12px">A ficha no site muda na hora. No Discord, assim que a diretoria sincronizar.</div><div class="row"><button class="btn pri" id="ep-go">CONFIRMAR</button><button class="btn" onclick="closeM()">VOLTAR</button></div></div>`);
@@ -4126,6 +4126,16 @@ const OLD_P={matches:P.matches,lines:P.lines};
     return `<div class="bc-view">${shareBar}${inner}</div>`;
   };
 
+  /* um perfil so: a edicao de conta nao repete cabecalho/foto do perfil */
+  function bcUmPerfil(html){
+    var d=document.createElement('div');d.innerHTML=html||'';
+    d.querySelectorAll('.card').forEach(function(c){
+      if(/FOTO DE PERFIL/.test(c.textContent))c.remove();
+    });
+    var first=d.querySelector('.card');
+    if(first&&first.querySelector('.av')&&/pontos/.test(first.textContent))first.remove();
+    return d.innerHTML;
+  }
   P.me = async()=>{
     if(!me){
       return `<div class="bc-view bc-stack">
@@ -4137,7 +4147,7 @@ const OLD_P={matches:P.matches,lines:P.lines};
         </div>
       </div>`;
     }
-    window.__bcHeroOff = true; let simpleHtml = ''; try{ simpleHtml = await ME_OLD(); }finally{ window.__bcHeroOff = false; }
+    window.__bcHeroOff = true; let simpleHtml = ''; try{ simpleHtml = bcUmPerfil(await ME_OLD()); }finally{ window.__bcHeroOff = false; }
     if(me.bc_number==null){
       return `<div class="bc-view bc-stack">
         ${bcBanner('me')}
@@ -4152,7 +4162,7 @@ const OLD_P={matches:P.matches,lines:P.lines};
     try{const _ag=arr((await api('/rest/v1/players_age?select=bc_number,age&bc_number=eq.'+me.bc_number)).d)[0];if(_ag&&_ag.age)me.age=_ag.age}catch(e){}
     const prof = await P.player(me.bc_number, {own:true});
     return `<div class="bc-view bc-stack">${prof}
-      <section class="bc-panel" id="bc-pf-editar"><div class="bc-btn" style="display:flex;width:100%;box-sizing:border-box;justify-content:center;cursor:default">EDITAR MINHA CONTA — foto, bio e ID do Free Fire</div><div id="bc-pf-editar-body" style="display:block!important;margin-top:12px">${simpleHtml}</div></section>
+      <section class="bc-panel" id="bc-pf-editar"><div class="bc-btn" style="display:flex;width:100%;box-sizing:border-box;justify-content:center;cursor:default">EDITAR MINHA CONTA — bio e ID do Free Fire</div><div id="bc-pf-editar-body" style="display:block!important;margin-top:12px">${simpleHtml}</div></section>
     </div>`;
   };
   P.perfil = P.me;
@@ -4712,17 +4722,8 @@ P.loja=async function(){
   var marker='<div class="so" style="font-size:12px">As imagens são pré-visualizações';
   return html.indexOf(marker)>=0?html.replace(marker,sec+marker):html+sec;
 };
-var _bw=window.bcBannerWire;
-window.bcBannerWire=async function(p,mine){
-  if(_bw)await _bw(p,mine);
-  if(!mine)return;
-  var pane=document.querySelector('[data-pf="banner"]');
-  if(pane&&!pane.querySelector('.bc-banner-gallery')){
-    var d=document.createElement('div');d.className='bc-banner-gallery';
-    d.innerHTML='<div class="lbl" style="margin-top:18px">BANNERS OFICIAIS BLUE CASH</div><p class="so" style="margin:0 0 10px">Escolha um banner oficial para usar no seu perfil. Novos banners ficam na Loja e no BLUE PASS.</p>'+bannerCards(true);
-    pane.appendChild(d);
-  }
-};
+/* Meus banners: SOMENTE banners que a pessoa ja tem (colecao).
+   Banner de Loja/BLUE PASS nao aparece no perfil — fica na Loja/passe. */
 
 /* rota inicial por hash (abas novas: pass/ligas/loja etc.) */
 setTimeout(function(){try{var h=(location.hash||'').slice(1);if(h&&typeof P[h]==='function'&&tab!==h){tab=h;show()}}catch(e){}},700);
@@ -4872,7 +4873,7 @@ async function r3FillVitrine(bc,mine,tentativa){
    +'<div class="bd"><b style="font-size:17px">'+esc2(R3_BNAME[id]||id)+'</b>'
    +(mine?'<div style="margin-top:9px"><button type="button" class="bc-btn cy" data-usebanner="'+id+'">Usar no meu perfil</button></div>':'<div class="so" style="font-size:12.5px;margin-top:4px">Na coleção deste jogador</div>')
    +'</div></div>';
-  }).join('')||'<div class="bc-panel" style="text-align:center;padding:18px;grid-column:1/-1"><img src="banners/perfil/banner-origem.webp" alt="" loading="lazy" style="width:100%;max-width:560px;aspect-ratio:1600/420;object-fit:cover;border-radius:12px;filter:grayscale(.85) brightness(.55);opacity:.75;display:block;margin:0 auto 14px"><b style="font-size:18px">Nenhum banner ainda.</b><div class="so" style="margin-top:6px;line-height:1.55">Quando este jogador conquistar um banner na Loja, no BLUE PASS ou em um evento, ele aparece aqui — conquistado, guardado pra sempre.</div></div>';
+  }).join('')||'<div class="bc-panel" style="text-align:center;padding:18px;grid-column:1/-1"><b style="font-size:18px">Nenhum banner ainda.</b><div class="so" style="margin-top:6px;line-height:1.55">Quando este jogador conquistar um banner na Loja, no BLUE PASS ou em um evento, ele aparece aqui — conquistado, guardado pra sempre.</div></div>';
  }
  /* rodada 4: recentes removidos */
 }
@@ -7594,7 +7595,7 @@ function organizarPerfil(){
  if(paneBanner){
    var colB=paneBanner.querySelector('.r3-bcol');
    if(colB&&!colB.querySelector('.bc-banner-card')&&!/Nenhum banner ainda/.test(colB.textContent)&&!/Carregando banners/.test(colB.textContent)){
-     colB.innerHTML='<div class="bc-panel" style="text-align:center;padding:18px;grid-column:1/-1"><img src="banners/perfil/banner-origem.webp" alt="" loading="lazy" style="width:100%;max-width:560px;aspect-ratio:1600/420;object-fit:cover;border-radius:12px;filter:grayscale(.85) brightness(.55);opacity:.75;display:block;margin:0 auto 14px"><b style="font-size:18px">Nenhum banner ainda.</b><div class="so" style="margin-top:6px;line-height:1.55">Quando '+(proprio?'você conquistar':'este jogador conquistar')+' um banner na Loja, no BLUE PASS ou em um evento, ele aparece aqui — conquistado, guardado pra sempre.</div></div>';
+     colB.innerHTML='<div class="bc-panel" style="text-align:center;padding:18px;grid-column:1/-1"><b style="font-size:18px">Nenhum banner ainda.</b><div class="so" style="margin-top:6px;line-height:1.55">Quando '+(proprio?'você conquistar':'este jogador conquistar')+' um banner na Loja, no BLUE PASS ou em um evento, ele aparece aqui — conquistado, guardado pra sempre.</div></div>';
    }
  }
  /* cosméticos equipados e edição vão pro fim, depois da coleção */
@@ -8831,5 +8832,5 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=stats2"></script><script src="assets/urgente-24-12.js?v=natal25b"></script><script src="assets/fix24b.js?v=natal25b"></script><script src="assets/fix24e.js?v=pix-confirm1"></script><script src="assets/moldura-foto-fix.js?v=foto-dentro1"></script><script src="assets/evento-perfil-fix.js?v=ev25"></script><script src="assets/conta-test-fix.js?v=reteste2237b"></script>
+<script src="assets/loja-fix24c.js?v=stats2"></script><script src="assets/urgente-24-12.js?v=natal25b"></script><script src="assets/fix24b.js?v=natal25b"></script><script src="assets/fix24e.js?v=pix-confirm1"></script><script src="assets/moldura-foto-fix.js?v=foto-dentro1"></script><script src="assets/evento-perfil-fix.js?v=ev25"></script><script src="assets/conta-test-fix.js?v=perfil1"></script>
 </body></html>

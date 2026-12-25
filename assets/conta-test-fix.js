@@ -44,6 +44,7 @@ function fixBanners(){
   if(img&&id){var src=bannerSrc(id,img.getAttribute('src'));if(src&&img.getAttribute('src')!==src)img.src=src;
    img.onerror=function(){var it=bannerItem(id);if(it&&it.img&&img.src.indexOf(it.img)<0)img.src=it.img;else card.style.display='none'};}
   if(btn&&ownedBanners&&!ownedBanners.has(id)){
+   if(card.closest('.pf-pane[data-pf="banner"],.bc-banner-gallery')){card.remove();return}
    btn.disabled=true;btn.textContent='Adquirir na Loja';btn.removeAttribute('data-usebanner');btn.dataset.bcBannerLocked=id;
    btn.title='Só dá para usar depois de adquirir este banner.';
   }
