@@ -290,9 +290,6 @@ var css=document.createElement('style');css.id='bc-fix24d-css';
 css.textContent=[
  '.bc-l4-media,.bc-l4-testwrap{container-type:inline-size}',
  /* chama animada ao redor: sem border-image estático, webp animado da cor */
- '.bc-f24d-chama-wrap{position:absolute;inset:-7%;z-index:0;pointer-events:none;overflow:visible}',
- '.bc-f24d-chama-wrap img{width:100%;height:100%;object-fit:fill;display:block;mix-blend-mode:screen;opacity:.96}',
- '.bc-f24d-chama-preto img{filter:drop-shadow(0 0 6px rgba(255,255,255,.85)) drop-shadow(0 0 14px rgba(140,120,255,.8))}',
  '.bc-l4-media.bc-f24d-has-chama,.bc-l4-testwrap.bc-f24d-has-chama{overflow:visible!important}',
  '.bc-l4-media.bc-f24d-has-chama{margin:22px 16px 26px}',
  '.bc-l4-testwrap.bc-f24d-has-chama{margin:22px auto 26px;max-width:min(480px,86%)}',
@@ -358,24 +355,24 @@ function decorate(host){
  var sig=key+'|'+u.nome+'|'+u.idade+'|'+u.funcao+'|'+espNome+'|'+u.bc+'|'+u.attrs.join(',')+'|'+u.foto;
  if(host.dataset.f24dSig===sig&&host.querySelector('.bc-f24d-flames')){
   /* camadas antigas podem decorar depois: tira duplicado e reposiciona a foto */
-  host.querySelectorAll('.bc-fx23-outer,.bc-n23-outer,.bc-n23-flames,.bc-fx23-ov,.bc-fx23-esp,.bc-n23-esp-nome')
+  host.querySelectorAll('.bc-fx23-outer,.bc-n23-flames,.bc-fx23-ov,.bc-fx23-esp,.bc-n23-esp-nome,.bc-f24d-chama-wrap')
    .forEach(function(n){n.remove()});
   var ft=host.querySelector('.bc-l4-foto');
   if(ft&&!ft.dataset.bcFotoLock){ft.style.cssText='position:absolute;z-index:3;object-fit:cover;border-radius:4%;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%';alignFrame(host,L,ft)}
   return;
  }
  host.dataset.f24dSig=sig;host.dataset.f24dFicha=key;
- /* chama animada ao redor (substitui o outer estático antigo) */
- host.querySelectorAll('.bc-fx23-outer,.bc-n23-outer').forEach(function(n){n.remove()});
- var chama=host.querySelector('.bc-f24d-chama-wrap');
+ /* chama ORIGINAL do site: fogo-moldura.webp em border-image (.bc-n23-outer),
+    recolorida pelo filtro do tema — sistema que já existia, nada de chama nova */
+ host.querySelectorAll('.bc-f24d-chama-wrap').forEach(function(n){n.remove()});
+ var chama=host.querySelector('.bc-n23-outer');
  if(!chama){
   chama=document.createElement('div');
-  chama.className='bc-f24d-chama-wrap bc-f24d-chama-'+L.chama;
+  chama.className='bc-n23-outer';
   chama.setAttribute('aria-hidden','true');
-  chama.innerHTML='<img src="assets/fx/chama-externa-'+L.chama+'.webp" alt="" draggable="false">';
   host.insertBefore(chama,host.firstChild);
  }
- if(chama&&!chama.querySelector('img')){chama.className='bc-f24d-chama-wrap bc-f24d-chama-'+L.chama;chama.style.filter='';chama.innerHTML='<img src="assets/fx/chama-externa-'+L.chama+'.webp" alt="" draggable="false">'}
+ chama.style.filter=L.filtro||'';
  host.classList.add('bc-f24d-has-chama');
  if(/-v5$/.test(key)&&!host.querySelector('.bc-f24h-shine')){
   var shine=document.createElement('div');shine.className='bc-f24h-shine';
