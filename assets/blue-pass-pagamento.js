@@ -212,7 +212,9 @@ async function buyPass(){
    key=pixKey(v);code=pix(key,v.pix_name,v.pix_city,PRICE_CENTS/100);
   }
  }catch(e){}
- modal('<div style="text-align:center"><span class="bc-kicker gold">BLUE PASS • CRISTAL REAL</span>'
+ modal('<div style="text-align:center">'
+  +'<div style="font:900 34px var(--font-display,sans-serif);color:var(--gold,#FFC21A);line-height:1.1">'+brl(PRICE_CENTS)+'</div>'
+  +'<span class="bc-kicker gold">BLUE PASS • CRISTAL REAL • PAGAR VIA PIX</span>'
   +'<h2 style="margin:8px 0 6px">Comprar o passe — '+brl(PRICE_CENTS)+'</h2>'
   +'<img src="banners/perfil/banner-cristal-real.webp" alt="" style="width:100%;border-radius:12px;aspect-ratio:1600/420;object-fit:cover">'
   +(code

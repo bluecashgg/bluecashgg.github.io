@@ -5,9 +5,12 @@
      Kuromi Dark desce e aumenta). Asset original fogo-ponto-crop, 2 cores.
    - Chama ao redor animada de verdade: sistema existente do site (fogo-moldura.webp border-image),
      recolorido pelo filtro do tema, rodeando 100% do card.
-   - Comprar = cai na conta (bc_owned + bc_conta_itens + equipar) e registra
-     log (bc_money_logs_local + fila bc_logs_pendentes; tenta a RPC
-     bc_loja_comprar do Supabase, que grava money_logs p/ #logs-dinheiro-site).
+   - Comprar item pago NÃO equipa nem baixa estoque na hora: abre o Pix
+     (preço no topo do modal), "já paguei" só registra pedido PENDENTE
+     (bc_pedidos_pendentes + RPC bc_loja_request_purchase). Posse, equipar,
+     estoque (bc_conta_itens) e log só depois que a diretoria confirma o
+     recebimento (status confirmado no servidor). Grátis/pontos com saldo
+     pedem confirmação no modal e aí sim caem na conta com log.
    - Limitadas com quantidade definida por raridade, exibida junto ao
      nome do item (nunca solta sobre a arte): LOCK 1/1, LIMITADA GIF 3/3,
      LIMITADA 5/5, MÍTICA 5/5, LENDÁRIA 10/10. Item de evento/passe fora.
@@ -518,6 +521,8 @@ function cardsLoja(){
   }else if(buy){
    var r=restam(f.it);
    if(r!=null&&r<=0){buy.disabled=true;buy.textContent='Esgotada';buy.style.opacity='.5'}
+   else if(pedidoPendente(f.it.id)){buy.disabled=false;buy.style.opacity='';
+    buy.textContent='Pix pendente — ver';buy.title='Pedido aguardando confirmação do pagamento';}
   }
  });
  /* modal testar/comprar: RESTAM junto ao título e botão vira Equipar */
@@ -563,7 +568,7 @@ function equipar(f){
   if(f.cat==='especialidade'){localStorage.setItem('bc_especialidade_equip',f.it.n);if(player)player.esp=f.it.n}
  }catch(e){}
 }
-function registrarLog(f){
+function registrarLog(f,skipRpc){
  var m=meObj(),u=getPlayer();
  var log={id:'loja-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
   tipo:f.mode==='pontos'?'resgate_loja':'compra_loja',
@@ -577,7 +582,7 @@ function registrarLog(f){
  /* servidor: RPC grava loja_compras + money_logs (bot posta em
     #logs-dinheiro-site). Sem a RPC aplicada, o log fica na fila local. */
  var preview=location.protocol==='file:'||localStorage.getItem('bc_mock_official')==='1';
- if(!preview&&m&&m.bc_number!=null&&typeof api==='function'){
+ if(!skipRpc&&!preview&&m&&m.bc_number!=null&&typeof api==='function'){
   api('/rest/v1/rpc/bc_loja_comprar',{m:'POST',json:{p_item_id:f.it.id,p_categoria:f.cat,p_modo:f.mode}})
    .then(function(r){
     if(r&&r.ok){
@@ -613,20 +618,185 @@ window.addEventListener('click',function(e){
  if(typeof toast==='function')toast(f.it.n+' — '+rotuloEquipado(f).toLowerCase()+' na sua conta. Pra trocar, é só equipar outro item.');
  run();
 },true);
+
+/* ================= compra paga: Pix + confirmação antes de equipar/estoque =================
+   Clique em Comprar NUNCA concede posse/equipar/estoque. Item premium abre
+   o modal Pix; "já paguei" registra pedido pendente. Só a confirmação da
+   diretoria no servidor (bc_loja_confirm_purchase) libera: aí o front
+   grava bc_owned + bc_conta_itens (estoque) + equipar + log local. */
+function pedidosPendentes(){return lsGet('bc_pedidos_pendentes',[])}
+function pedidoPendente(id){return pedidosPendentes().filter(function(x){return x.item_id===id&&x.status==='pendente'})[0]||null}
+function brlCents(c){return 'R$ '+(c/100).toFixed(2).replace('.',',')}
+function conceder(f,skipRpc){
+ var o=ownedIds();if(o.indexOf(f.it.id)<0){o.push(f.it.id);lsSet('bc_owned',o)}
+ var conta=lsGet('bc_conta_itens',[]);
+ if(!conta.some(function(x){return x.id===f.it.id})){
+  conta.push({id:f.it.id,nome:f.it.n,categoria:f.cat,modo:f.mode,preco:f.it.p,quando:new Date().toISOString()});
+  lsSet('bc_conta_itens',conta);
+ }
+ equipar(f);
+ registrarLog(f,skipRpc);
+ lsSet('bc_pedidos_pendentes',pedidosPendentes().filter(function(x){return x.item_id!==f.it.id}));
+}
+var pixSettingsLoja=null;
+async function loadPixLoja(){
+ if(pixSettingsLoja)return pixSettingsLoja;
+ try{
+  if(typeof api==='function'){
+   var r=await api('/rest/v1/app_settings?key=eq.blue_pass_payment&select=value');
+   var v=r&&r.ok&&r.d&&r.d[0]&&r.d[0].value;
+   if(v&&v.pix_key){pixSettingsLoja=v;return v}
+   var r2=await api('/rest/v1/app_settings?key=eq.donation&select=value');
+   var v2=r2&&r2.ok&&r2.d&&r2.d[0]&&r2.d[0].value;
+   if(v2&&v2.pix_key){pixSettingsLoja=v2;return v2}
+  }
+ }catch(e){}
+ pixSettingsLoja={};return pixSettingsLoja;
+}
+async function abrirPix(f,equiparAoConfirmar){
+ if(typeof modal!=='function')return;
+ var cents=precoCents(f.it.p)||0;
+ var v=await loadPixLoja(),code='',key='';
+ try{
+  if(v.pix_key&&typeof pix==='function'&&typeof pixKey==='function'){
+   key=pixKey(v);code=pix(key,v.pix_name,v.pix_city,cents/100);
+  }
+ }catch(e){}
+ var pend=pedidoPendente(f.it.id);
+ modal('<div style="text-align:center">'
+  +'<div style="font:900 34px var(--font-display,sans-serif);color:var(--gold,#FFC21A);line-height:1.1">'+brlCents(cents)+'</div>'
+  +'<span class="bc-kicker gold">PAGAR VIA PIX • BLUE CASH</span>'
+  +'<h2 style="margin:8px 0 6px">'+esc(f.it.n)+'</h2>'
+  +(f.it.img?'<img src="'+esc(f.it.img)+'" alt="" style="max-width:min(340px,86%);border-radius:12px">':'')
+  +(pend?'<p class="so" style="margin:12px auto 0;max-width:460px;line-height:1.6"><b style="color:#fff">Pedido já enviado pra confirmação.</b> Assim que a diretoria confirmar o recebimento, o item cai na sua conta e equipa. Estoque só baixa na confirmação.</p>':'')
+  +(code
+    ?'<div id="bc-loja-qr" style="background:#fff;padding:10px;border-radius:14px;line-height:0;width:230px;margin:14px auto 10px"></div>'
+     +'<div style="font:12px Consolas,monospace;word-break:break-all;background:var(--p2,rgba(10,18,48,.8));border-radius:10px;padding:12px;max-height:96px;overflow:auto;text-align:left">'+esc(code)+'</div>'
+     +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:12px">'
+     +'<button type="button" class="bc-btn pri" data-f24-copy="'+esc(code)+'">COPIAR PIX COPIA E COLA</button>'
+     +'<button type="button" class="bc-btn" data-f24-copy="'+esc(key)+'">COPIAR SÓ A CHAVE</button></div>'
+    :'<p class="so" style="margin:12px auto;max-width:460px;line-height:1.6">Pague <b style="color:#fff">'+brlCents(cents)+'</b> pelo Pix oficial da BLUE CASH (ticket de Suporte no Discord) e envie o comprovante por lá.</p>')
+  +'<p class="so" style="margin:12px auto 0;max-width:460px;line-height:1.6">O Pix cai <b style="color:#fff">direto na conta da BLUE CASH</b> — confira o recebedor. '
+  +'<b style="color:#fff">Nada equipa antes da confirmação:</b> pagou, toque abaixo e a diretoria confere o recebimento; confirmado, o item cai na sua conta já equipado e o estoque baixa.</p>'
+  +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:12px">'
+  +'<button type="button" class="bc-btn gold" data-f24-paid="'+esc(f.it.id)+'"'+(equiparAoConfirmar?' data-f24-equipnow="1"':'')+'>JÁ PAGUEI — ENVIAR PRA CONFIRMAÇÃO</button>'
+  +'<button type="button" class="bc-btn" onclick="closeM()">Agora não</button></div></div>');
+ if(code){try{var q=qrcode(0,'M');q.addData(code);q.make();
+  document.getElementById('bc-loja-qr').innerHTML='<img src="'+q.createDataURL(6,24)+'" style="width:210px;image-rendering:pixelated" alt="QR Code Pix">';
+ }catch(e){var el=document.getElementById('bc-loja-qr');if(el)el.textContent='QR indisponível — use o copia e cola.'}}
+}
+async function enviarConfirmacao(f,btn,equiparAoConfirmar){
+ btn.disabled=true;btn.textContent='REGISTRANDO PEDIDO…';
+ var m=meObj();
+ var pend=pedidosPendentes().filter(function(x){return x.item_id!==f.it.id});
+ pend.push({item_id:f.it.id,item_nome:f.it.n,categoria:f.cat,modo:f.mode,
+  valor_cents:precoCents(f.it.p),bc_number:(m&&m.bc_number!=null)?m.bc_number:null,
+  status:'pendente',equipar_ao_confirmar:!!equiparAoConfirmar,quando:new Date().toISOString()});
+ lsSet('bc_pedidos_pendentes',pend);
+ var confirmado=false,registradoServidor=false;
+ try{
+  var preview=location.protocol==='file:'||localStorage.getItem('bc_mock_official')==='1';
+  if(!preview&&m&&m.bc_number!=null&&typeof api==='function'){
+   var r=await api('/rest/v1/rpc/bc_loja_request_purchase',
+    {m:'POST',json:{p_item_id:f.it.id,p_categoria:f.cat,p_modo:f.mode}});
+   if(r&&r.ok&&r.d){registradoServidor=true;
+    if(r.d.status==='confirmado'||r.d.status==='paid')confirmado=true;}
+  }
+ }catch(e){}
+ if(confirmado){
+  conceder(f,true);
+  if(typeof closeM==='function')closeM();
+  if(typeof toast==='function')toast(f.it.n+' — pagamento confirmado! Caiu na sua conta, já '+rotuloEquipado(f).toLowerCase()+'.');
+ }else{
+  if(typeof closeM==='function')closeM();
+  if(typeof toast==='function')toast(registradoServidor
+   ?'Pedido registrado! A diretoria confere o Pix e o item cai na sua conta. Nada foi equipado ainda.'
+   :'Pedido anotado aqui. Mande o comprovante no ticket de Suporte do Discord pra diretoria confirmar — nada foi equipado ainda.');
+ }
+ run();
+}
+function saldoPontos(){
+ var m=meObj();
+ if(window.SHOP_PTS!=null)return Number(window.SHOP_PTS)||0;
+ return (m&&m.points!=null)?Number(m.points)||0:0;
+}
+function abrirConfirmarPontos(f){
+ var pts=precoPontos(f.it.p)||0,saldo=saldoPontos();
+ if(typeof modal!=='function')return;
+ if(pts>saldo){
+  modal('<div style="text-align:center"><span class="bc-kicker gold">PONTOS INSUFICIENTES</span>'
+   +'<h2 style="margin:8px 0 6px">'+esc(f.it.n)+' pede '+pts.toLocaleString('pt-BR')+' PTS</h2>'
+   +'<p class="so" style="margin:0 auto 14px;max-width:440px;line-height:1.6">Você tem '+saldo.toLocaleString('pt-BR')+' PTS. Jogue treinos e confrontos pra juntar pontos — nada foi resgatado nem equipado.</p>'
+   +'<button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div>');
+  return;
+ }
+ modal('<div style="text-align:center">'
+  +'<div style="font:900 34px var(--font-display,sans-serif);color:var(--gold,#FFC21A);line-height:1.1">'+(pts?pts.toLocaleString('pt-BR')+' PTS':'GRÁTIS')+'</div>'
+  +'<span class="bc-kicker gold">CONFIRMAR RESGATE</span>'
+  +'<h2 style="margin:8px 0 6px">'+esc(f.it.n)+'</h2>'
+  +(f.it.img?'<img src="'+esc(f.it.img)+'" alt="" style="max-width:min(340px,86%);border-radius:12px">':'')
+  +'<p class="so" style="margin:12px auto 0;max-width:460px;line-height:1.6">'
+  +(pts?'Pontos são requisito: resgatar não gasta seus '+saldo.toLocaleString('pt-BR')+' PTS. ':'')
+  +'Confirmando, o item cai na sua conta já '+rotuloEquipado(f).toLowerCase()+' e o estoque baixa.</p>'
+  +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:12px">'
+  +'<button type="button" class="bc-btn gold" data-f24-confirm-resgate="'+esc(f.it.id)+'">CONFIRMAR RESGATE</button>'
+  +'<button type="button" class="bc-btn" onclick="closeM()">Agora não</button></div></div>');
+}
+window.addEventListener('click',function(e){
+ var cp=e.target.closest&&e.target.closest('[data-f24-copy]');
+ if(cp){e.preventDefault();e.stopImmediatePropagation();
+  navigator.clipboard.writeText(cp.dataset.f24Copy).then(function(){
+   if(typeof toast==='function')toast('Copiado! No app do banco: Pix → Copia e Cola.');});return}
+ var pd=e.target.closest&&e.target.closest('[data-f24-paid]');
+ if(pd){e.preventDefault();e.stopImmediatePropagation();
+  var f=findItem(pd.dataset.f24Paid);
+  if(!f){ /* especialidade paga: nao esta no catalogo da loja */
+   var esp=(window.BC_ESPECIALIDADES||[]).filter(function(x){return x.id===pd.dataset.f24Paid})[0];
+   if(esp)f={it:{id:esp.id,n:esp.name,p:esp.price||(window.BC_RARIDADES&&BC_RARIDADES[esp.rar]&&BC_RARIDADES[esp.rar].preco)||'GRÁTIS',img:''},cat:'especialidade',mode:'premium'};
+  }
+  if(f)enviarConfirmacao(f,pd,pd.dataset.f24Equipnow==='1');
+  return}
+ var cr=e.target.closest&&e.target.closest('[data-f24-confirm-resgate]');
+ if(cr){e.preventDefault();e.stopImmediatePropagation();
+  var f2=findItem(cr.dataset.f24ConfirmResgate);if(!f2)return;
+  if(!jogadorOficial()){gateOficial(f2);return}
+  var pts=precoPontos(f2.it.p)||0;
+  if(pts>saldoPontos()){abrirConfirmarPontos(f2);return}
+  conceder(f2,false);
+  if(typeof closeM==='function')closeM();
+  if(typeof toast==='function')toast(f2.it.n+' caiu direto na sua conta, já '+rotuloEquipado(f2).toLowerCase()+'!');
+  run();return}
+},true);
+
 /* especialidade (aba própria): confirmar compra / equipar grátis também
    cai na conta e registra log, sem bloquear o fluxo original */
 window.addEventListener('click',function(e){
  var conf=e.target.closest&&e.target.closest('[data-bc-esp-confirm]');
  var eq=e.target.closest&&e.target.closest('[data-bc-esp-equip]');
- var btn=conf||eq;if(!btn||btn.dataset.f24dLog)return;
+ var btn=conf||eq;if(!btn)return;
  var id=conf?conf.dataset.bcEspConfirm:eq.dataset.bcEspEquip;
  var esp=(window.BC_ESPECIALIDADES||[]).filter(function(x){return x.id===id})[0];
  if(!esp)return;
+ var precos={padrao:'GRÁTIS',comum:'R$ 4,90',rara:'R$ 4,90',epica:'R$ 6,90',lendaria:'R$ 9,90',mitica:'R$ 14,90'};
+ var preco=esp.price||precos[esp.rar]||'GRÁTIS';
+ var tem=esp.rar==='padrao'||ownedIds().indexOf(esp.id)>=0;
+ if(eq&&!tem){ /* equipar sem ter: nunca */
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(typeof toast==='function')toast(esp.name+' ainda não é sua — compre e aguarde a confirmação do Pix pra equipar.');
+  return;
+ }
+ if(conf&&!tem&&(precoCents(preco)||0)>0){
+  /* especialidade paga: Pix primeiro, posse/equipar só após confirmação */
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(!jogadorOficial()){gateOficial({it:{n:esp.name}});return}
+  abrirPix({it:{id:esp.id,n:esp.name,p:preco,img:''},cat:'especialidade',mode:'premium'},
+   conf.dataset.bcEspEquipnow==='1');
+  return;
+ }
+ if(btn.dataset.f24dLog)return;
  if(!jogadorOficial())return; /* fluxo original mostra o aviso de jogador oficial */
  if(lsGet('bc_conta_itens',[]).some(function(x){return x.id===esp.id}))return;
  btn.dataset.f24dLog='1';
- var precos={padrao:'GRÁTIS',comum:'R$ 4,90',rara:'R$ 4,90',epica:'R$ 6,90',lendaria:'R$ 9,90',mitica:'R$ 14,90'};
- var preco=esp.price||precos[esp.rar]||'GRÁTIS';
  var conta=lsGet('bc_conta_itens',[]);
  conta.push({id:esp.id,nome:esp.name,categoria:'especialidade',modo:'premium',preco:preco,quando:new Date().toISOString()});
  lsSet('bc_conta_itens',conta);
@@ -656,17 +826,14 @@ window.addEventListener('click',function(e){
   if(typeof modal==='function')modal('<div style="text-align:center"><span class="bc-kicker gold">LIMITADA ESGOTADA</span><h2 style="margin:8px 0 6px">'+esc(f.it.n)+' esgotou</h2><p class="so" style="margin:0 auto 14px;max-width:440px;line-height:1.6">Eram só '+estoqueTotal(f.it)+' unidades dessa edição limitada.</p><button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div>');
   return;
  }
- /* conta: posse + registro na conta + equipar */
- var o=ownedIds();o.push(f.it.id);lsSet('bc_owned',o);
- var conta=lsGet('bc_conta_itens',[]);
- conta.push({id:f.it.id,nome:f.it.n,categoria:f.cat,modo:f.mode,preco:f.it.p,quando:new Date().toISOString()});
- lsSet('bc_conta_itens',conta);
- equipar(f);
- registrarLog(f);
- if(typeof closeM==='function')closeM();
- if(typeof toast==='function')toast(f.it.n+' caiu direto na sua conta, já '+rotuloEquipado(f).toLowerCase()+'! Pra trocar depois, botão Equipar no item. Compra registrada no log.');
- /* sem show(): atualizar o card no lugar mantém o scroll onde estava */
- run();
+ delete bb.dataset.f24dBusy;
+ var cents=precoCents(f.it.p);
+ if(f.mode==='premium'&&cents!=null&&cents>0){
+  /* pago: Pix + confirmação da diretoria ANTES de posse/equipar/estoque */
+  abrirPix(f,true);return;
+ }
+ /* grátis ou pontos: confirmação no modal (pontos conferem saldo) */
+ abrirConfirmarPontos(f);
 },true);
 
 /* ================= performance: scroll sem vazio =================
@@ -711,5 +878,6 @@ loadPlayer();
 run();setTimeout(run,500);setTimeout(run,1500);
 window.BC_FIX24D={layouts:LAYOUTS,entradasOk:ENTRADAS_OK,bannerLimitados:BANNER_LIMITADOS,
  estoqueGif:ESTOQUE_GIF,estoqueTotal:estoqueTotal,restam:restam,
- equipado:equipado,jogadorOficial:jogadorOficial,player:getPlayer,run:run};
+ equipado:equipado,jogadorOficial:jogadorOficial,player:getPlayer,run:run,
+ abrirPix:abrirPix,pedidoPendente:pedidoPendente,conceder:conceder};
 })();

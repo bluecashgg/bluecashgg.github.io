@@ -107,7 +107,7 @@ function passTimer(){
   var d=document.createElement('div');d.className='bc-pass-timer';
   if(aberto)d.innerHTML='<b>Temporada aberta! </b> Todos começam no <b> Nível 1</b> — jogue, ganhe pontos e colete as recompensas.';
   else d.innerHTML='⏳ <b>O BLUE PASS começa dia 01/01/2027.</b><br><b class="cd" data-bc-cd></b><br>'+
-   'Você já pode comprar no <b> pré-acesso </b> pra não precisar comprar no dia — o passe cai na sua conta na hora. '+
+   'Você já pode comprar no <b> pré-acesso </b> pra não precisar comprar no dia — pagou no Pix e a diretoria confirmou, o passe ativa na sua conta. '+
    'Até lá todo mundo fica no <b> Nível 0</b>, com as recompensas travadas. As coletas abrem dia 01/01, todo mundo começa no <b> Nível 1 </b> e os pontos resetam. '+
    'A cada mês novo: pontos zeram e entra um passe novo.';
   h.parentNode.insertBefore(d,h.nextSibling);

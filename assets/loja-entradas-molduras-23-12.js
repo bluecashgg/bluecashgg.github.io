@@ -174,10 +174,13 @@ function equipar(f){
  }catch(e){}
  syncFrames();
 }
-/* comprar equipa (o handler da loja continua: posse + aviso) */
+/* Comprar NÃO equipa: item pago só equipa após Pix confirmado pela
+   diretoria (fix24e concede + equipa). Aqui só equipa quem já tem. */
 document.addEventListener('click',function(e){
  var bb=e.target.closest('[data-l4buy]');if(!bb)return;
- var f=findItem(bb.dataset.l4buy);if(f)equipar(f);
+ var f=findItem(bb.dataset.l4buy);if(!f)return;
+ var owned=[];try{owned=JSON.parse(localStorage.getItem('bc_owned')||'[]')}catch(x){}
+ if(owned.indexOf(f.it.id)>=0)equipar(f);
 },true);
 
 /* ---------- 4) testar moldura: perfil + ficha base + ficha nova ---------- */
