@@ -8,15 +8,16 @@ function setFotoBox(foto,left,top,w,h){
  foto.style.width=w+'%';foto.style.height=h+'%';
  foto.style.objectFit='cover';foto.style.clipPath='';foto.style.zIndex='1';
 }
-var _busy=false;
-function fix(){if(_busy)return;_busy=true;try{
+var _busy=false,_obs=null;
+function setCss(el,css){if(el.dataset.bcCss===css)return;el.dataset.bcCss=css;el.style.cssText=css}
+function fix(){if(_busy)return;_busy=true;if(_obs)_obs.disconnect();try{
  /* 1) card/testar moldura: foto inteira atrás, moldura transparente por cima */
  document.querySelectorAll('.bc-l4-framebox').forEach(function(box){
   var frame=box.querySelector('img.frame'),foto=box.querySelector('.foto');
   if(!frame||!foto)return;
-  foto.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:1;clip-path:none;border-radius:0';
-  frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;background:transparent';
-  box.style.overflow='hidden';frame.loading='lazy';frame.decoding='async';
+  setCss(foto,'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:1;clip-path:none;border-radius:0;animation:none');foto.dataset.bcFotoLock='1';
+  setCss(frame,'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;background:transparent;animation:none');
+  if(box.style.overflow!=='hidden')box.style.overflow='hidden';frame.loading='lazy';frame.decoding='async';
  });
  /* 2) avatar perfil: foto inteira atrás da moldura transparente */
  document.querySelectorAll('.pf-head .plav,.bc-em-av').forEach(function(av){
@@ -24,11 +25,11 @@ function fix(){if(_busy)return;_busy=true;try{
   var lav=av.querySelector('.lav')||av.querySelector('img:not(.bc-f24-frame-ov):not(.bc-em-frame-ov):not(.bc-n23-frame-ov)');
   if(!frame||!lav)return;
   if(av.classList.contains('plav')){av.style.width='96px';av.style.height='96px';av.style.position='relative';av.style.flex='none'}
-  lav.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;border:none;border-radius:0;overflow:hidden;box-shadow:none;z-index:1;display:grid;place-items:center';
+  setCss(lav,'position:absolute;left:0;top:0;width:100%;height:100%;border:none;border-radius:0;overflow:hidden;box-shadow:none;z-index:1;display:grid;place-items:center');
   var im=lav.tagName==='IMG'?lav:lav.querySelector('img');
-  if(im&&im!==lav)im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+  if(im&&im!==lav)setCss(im,'width:100%;height:100%;object-fit:cover;display:block;animation:none');
   if(lav.tagName==='IMG')lav.style.objectFit='cover';
-  frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;background:transparent';
+  setCss(frame,'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;background:transparent;animation:none');
  });
  /* 3) ficha: janela INDIVIDUAL de cada ficha (medida na arte), nunca caixa
        genérica — Kaneki/Hollow/etc. à direita, Uruma/Subaru à esquerda */
@@ -59,18 +60,20 @@ function fix(){if(_busy)return;_busy=true;try{
   if(!frame){
    /* foto DENTRO das linhas da moldura da arte: recuo interno, nunca por cima da borda */
    var ix=box[2]*0.045,iy=box[3]*0.045;
-   foto.style.left=(box[0]+ix)+'%';foto.style.top=(box[1]+iy)+'%';
-   foto.style.width=(box[2]-ix*2)+'%';foto.style.height=(box[3]-iy*2)+'%';
-   foto.style.objectFit='cover';foto.style.borderRadius='6%';foto.style.zIndex='2';
-   foto.style.clipPath='';return;
+   setCss(foto,'position:absolute;left:'+(box[0]+ix)+'%;top:'+(box[1]+iy)+'%;width:'+(box[2]-ix*2)+'%;height:'+(box[3]-iy*2)+'%;object-fit:cover;border-radius:6%;z-index:2;clip-path:none;animation:none');
+   foto.dataset.bcFotoLock='1';return;
   }
-  frame.style.cssText='position:absolute;left:'+box[0]+'%;top:'+box[1]+'%;width:'+box[2]+'%;height:'+box[3]+'%;object-fit:contain;z-index:4;pointer-events:none;background:transparent';
-  setFotoBox(foto,box[0],box[1],box[2],box[3]);
+  setCss(frame,'position:absolute;left:'+box[0]+'%;top:'+box[1]+'%;width:'+box[2]+'%;height:'+box[3]+'%;object-fit:contain;z-index:4;pointer-events:none;background:transparent;animation:none');
+  setCss(foto,'position:absolute;left:'+box[0]+'%;top:'+box[1]+'%;width:'+box[2]+'%;height:'+box[3]+'%;object-fit:cover;z-index:1;clip-path:none;animation:none');foto.dataset.bcFotoLock='1';
  });
-}finally{_busy=false}}
+}finally{_busy=false;if(_obs)_obs.observe(document.body,{childList:true,subtree:true})}}
 var t=null;
-new MutationObserver(function(){clearTimeout(t);t=setTimeout(fix,40)})
- .observe(document.body,{childList:true,subtree:true});
+_obs=new MutationObserver(function(muts){
+ /* só reage se entrou ficha/moldura/foto nova — mutação de texto/contador não re-renderiza */
+ var rel=muts.some(function(m){return Array.prototype.some.call(m.addedNodes,function(n){
+  return n.nodeType===1&&(n.matches&&n.matches('.bc-l4-media,.bc-l4-testwrap,.bc-l4-foto,.bc-em-foto,.bc-l4-framebox,.pf-head,.bc-em-box')||n.querySelector&&n.querySelector('.bc-l4-foto,.bc-em-foto,.bc-l4-framebox'))})});
+ if(!rel)return;clearTimeout(t);t=setTimeout(fix,60)});
+_obs.observe(document.body,{childList:true,subtree:true});
 fix();setTimeout(fix,300);setTimeout(fix,1000);
 window.BC_MOLDURA_FOTO_FIX=fix;
 })();

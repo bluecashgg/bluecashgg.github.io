@@ -361,7 +361,7 @@ function decorate(host){
   host.querySelectorAll('.bc-fx23-outer,.bc-n23-outer,.bc-n23-flames,.bc-fx23-ov,.bc-fx23-esp,.bc-n23-esp-nome')
    .forEach(function(n){n.remove()});
   var ft=host.querySelector('.bc-l4-foto');
-  if(ft){ft.style.cssText='position:absolute;z-index:3;object-fit:cover;border-radius:4%;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%';alignFrame(host,L,ft)}
+  if(ft&&!ft.dataset.bcFotoLock){ft.style.cssText='position:absolute;z-index:3;object-fit:cover;border-radius:4%;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%';alignFrame(host,L,ft)}
   return;
  }
  host.dataset.f24dSig=sig;host.dataset.f24dFicha=key;
@@ -390,7 +390,7 @@ function decorate(host){
  }
  if(foto){
   if(u.foto&&foto.getAttribute('src')!==u.foto)foto.src=u.foto;
-  foto.style.cssText='position:absolute;z-index:3;object-fit:cover;border-radius:4%;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%';alignFrame(host,L,foto);
+  if(!foto.dataset.bcFotoLock){foto.style.cssText='position:absolute;z-index:3;object-fit:cover;border-radius:4%;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%';alignFrame(host,L,foto)}
  }
  /* infos: remove as antigas (bc-fichas) e põe as dinâmicas */
  host.querySelectorAll('.bc-fx23-ov,.bc-fx23-esp,.bc-n23-esp-nome,.bc-f24d-info,.bc-f24d-esp,.bc-f24d-esp-aura').forEach(function(n){n.remove()});
