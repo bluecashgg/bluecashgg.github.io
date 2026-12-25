@@ -16,8 +16,8 @@
 (function(){
 'use strict';
 var PRICE_CENTS=890, WITHDRAW_MIN=500, SEASON=1;
-varFREE_C=[1,2,1,3,2,3,1,2,2,4,2,2,3,2,4,2,3];
-varPAID_C=[4,7,4,9,5,11,4,8,7,12,5,9,10,6,14,8,16];
+var FREE_C=[1,2,1,3,2,3,1,2,2,4,2,2,3,2,4,2,3];
+var PAID_C=[4,7,4,9,5,11,4,8,7,12,5,9,10,6,14,8,16];
 /* economia fechada: 39 + 139 = 178 centavos = R$ 1,78 = 20% de R$ 8,90 */
 window.BC_BLUEPASS={priceCents:PRICE_CENTS,freeCents:FREE_C,paidCents:PAID_C,
  totalCents:FREE_C.concat(PAID_C).reduce(function(a,b){return a+b},0),withdrawMinCents:WITHDRAW_MIN};
@@ -35,7 +35,7 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 /* ---------- estado (servidor manda; local só na prévia) ---------- */
 var stateCache=null,statePromise=null;
 function localState(){
- return {official:isOfficial(),has_pass:lsGet('bc_pass_bought',false)===true||localStorage.getItem('bc_pass_bought')==='1',
+ return {official:isOfficial(),has_pass:preview()&&(lsGet('bc_pass_bought',false)===true||localStorage.getItem('bc_pass_bought')==='1'),
   pending_purchase:false,level:(Date.now()>=new Date('2027-01-01T00:00:00-03:00').getTime()?1:0),balance_cents:lsGet('bc_wallet_cents',0),
   claimed:lsGet('bc_bp_claimed',[]),preview:true};
 }
@@ -46,7 +46,7 @@ function loadState(force){
   try{
    if(typeof api==='function'&&isOfficial()&&!preview()){
     var r=await api('/rest/v1/rpc/bc_pass_state',{m:'POST',json:{p_season:SEASON}});
-    if(r&&r.ok&&r.d){stateCache=r.d;stateCache.preview=false;return stateCache}
+    if(r&&r.ok&&r.d){stateCache=r.d;stateCache.preview=false;if(!stateCache.has_pass){try{localStorage.removeItem('bc_pass_bought')}catch(e){}}return stateCache}
    }
   }catch(e){}
   stateCache=localState();return stateCache;
@@ -109,6 +109,10 @@ function passFix(root){
   var btn=document.querySelector('[data-bp-withdraw]');
   if(btn){var ok=(st.balance_cents||0)>=WITHDRAW_MIN;btn.disabled=!ok;btn.style.opacity=ok?'':'.45'}
   collectButtons(st);
+  document.querySelectorAll('#r3-buy-pass,[data-r3-buy-pass],[data-qa-buy-pass]').forEach(function(b){
+   if(st.has_pass){b.textContent='PASSE ATIVO \u2713';b.disabled=true}
+   else if(st.pending_purchase){b.textContent='AGUARDANDO CONFIRMA\u00c7\u00c3O DO PIX';b.disabled=true}
+  });
  });
 }
 function collectButtons(st){
@@ -148,6 +152,7 @@ async function collect(track,lv,btn){
    }
    throw new Error((r&&r.d&&r.d.message)||'servidor recusou');
   }
+  if(!preview())throw new Error('coleta indisponível agora');
   /* prévia local: mesma regra, sem dinheiro real */
   var st2=await loadState(),key=claimedKey(track,lv);
   if((st2.claimed||[]).indexOf(key)>=0)throw new Error('já coletado');
@@ -251,6 +256,7 @@ async function confirmPaid(btn){
    }
    throw new Error((r&&r.d&&r.d.message)||'servidor recusou');
   }
+  if(!preview())throw new Error('confirmação indisponível agora');
   lsSet('bc_pass_bought',true);try{localStorage.setItem('bc_pass_bought','1')}catch(e){}
   stateCache=null;await loadState(true);
   if(typeof toast==='function')toast('BLUE PASS ativo! Não dá pra comprar duplicado.');
@@ -283,6 +289,7 @@ async function withdrawConfirm(btn){
    if(!(r&&r.ok&&r.d))throw new Error((r&&r.d&&r.d.message)||'servidor recusou');
    if(typeof toast==='function')toast('Saque de '+brl(r.d.amount_cents||0)+' pedido! A diretoria paga via Pix.');
   }else{
+   if(!preview())throw new Error('saque indisponível agora');
    var bal=lsGet('bc_wallet_cents',0);
    if(bal<WITHDRAW_MIN)throw new Error('abaixo do mínimo');
    lsSet('bc_wallet_cents',0);
