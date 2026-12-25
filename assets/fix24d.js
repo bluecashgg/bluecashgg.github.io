@@ -45,7 +45,7 @@ function restam(it){
  if(!compradas&&ownedIds().indexOf(it.id)>=0)compradas=1;
  return Math.max(0,ESTOQUE_GIF[it.id]-compradas);
 }
-if(cat.premium&&cat.premium.ficha&&!cat.premium.ficha.some(function(x){return x.id==='f-uruma-v5'}))cat.premium.ficha.push({id:'f-uruma-v5',n:'Ficha Uruma Shun Vingança em Tinta',p:'R$ 39,90',r:'limitada',gif:1,img:'assets/ficha-uruma-v5-limpa.jpg',d:'Uruma Shun em tinta, vermelho e branco, com a sua foto e os seus atributos.'});
+if(cat.premium&&cat.premium.ficha&&!cat.premium.ficha.some(function(x){return x.id==='f-uruma-v5'}))cat.premium.ficha.push({id:'f-uruma-v5',n:'Ficha Uruma Shun Vingança em Tinta',p:'R$ 19,90',r:'limitada',gif:1,img:'assets/ficha-uruma-v5-limpa.jpg',d:'Uruma Shun em tinta, vermelho e branco, com a sua foto e os seus atributos.'});
 if(cat.premium&&cat.premium.ficha)cat.premium.ficha.forEach(function(it){
  if(ESTOQUE_GIF[it.id]!=null){it.r='limitada';it.gif=1;it.estoqueTotal=ESTOQUE_GIF[it.id]}
 });
@@ -55,8 +55,8 @@ function patchBanners(list){
  (list||[]).forEach(function(it){
   var chave=norm(it.id+' '+it.n+' '+(it.img||''));
   var lim=BANNER_LIMITADOS.some(function(k){return chave.indexOf(k)>=0});
-  if(lim){it.r='limitada';it.p='R$ 9,90';if(/hello|kuromi/.test(chave))it.gif=1;else delete it.gif}
-  else if(it.r==='limitada'){it.r='rara';if(it.p==='R$ 9,90')it.p='R$ 8,90'}
+  if(lim){it.r='limitada';it.p='R$ 6,90';if(/hello|kuromi/.test(chave))it.gif=1;else delete it.gif}
+  else if(it.r==='limitada'){it.r='rara';if(it.p==='R$ 6,90')it.p='R$ 5,90'}
  });
  var ordem={limitada:0,rara:1};
  (list||[]).sort(function(a,b){
@@ -483,7 +483,7 @@ window.addEventListener('click',function(e){
  if(!official)return;
  if(lsGet('bc_conta_itens',[]).some(function(x){return x.id===esp.id}))return;
  btn.dataset.f24dLog='1';
- var precos={padrao:'GRÁTIS',comum:'R$ 4,90',rara:'R$ 7,90',epica:'R$ 9,90',lendaria:'R$ 14,90',mitica:'R$ 24,90'};
+ var precos={padrao:'GRÁTIS',comum:'R$ 4,90',rara:'R$ 4,90',epica:'R$ 6,90',lendaria:'R$ 9,90',mitica:'R$ 14,90'};
  var preco=esp.price||precos[esp.rar]||'GRÁTIS';
  var conta=lsGet('bc_conta_itens',[]);
  conta.push({id:esp.id,nome:esp.name,categoria:'especialidade',modo:'premium',preco:preco,quando:new Date().toISOString()});

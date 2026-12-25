@@ -101,16 +101,16 @@
 
   /* ---------- loja visível (BC_LOJA4_CAT): banners premium completos ---------- */
   var LOJA_BANNERS = [
-    { id: 'b-hello', n: 'Banner Hello Kitty Pink Animado', p: 'R$ 9,90', r: 'limitada', gif: 1, img: 'assets/catalogo-gfx/banners/hello-kitty-pink-animado.webp?v=hk-original1', d: DESC['banner-v2-hello-kitty-pink'] },
-    { id: 'b-kuromi', n: 'Banner Kuromi Chaos Animado', p: 'R$ 8,90', r: 'rara', gif: 1, img: 'assets/catalogo-gfx/banners/kuromi-chaos-animado.webp', d: DESC['banner-v2-kuromi-chaos'] },
-    { id: 'b-2b', n: 'Banner 2B YoRHa', p: 'R$ 9,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/2b-yorha.webp', d: DESC['banner-v2-2b-yorha'] },
-    { id: 'b-zero-two', n: 'Banner Zero Two 002', p: 'R$ 9,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/zero-two-002.webp', d: DESC['banner-v2-zero-two-002'] },
-    { id: 'b-imperial', n: 'Banner Imperial de Gelo', p: 'R$ 8,90', r: 'rara', img: 'assets/catalogo-gfx/banners/imperial-gelo.webp', d: DESC['banner-v2-imperial-gelo'] },
-    { id: 'b-rainha', n: 'Banner Rainha do Tabuleiro', p: 'R$ 8,90', r: 'rara', img: 'assets/catalogo-gfx/banners/rainha-tabuleiro.webp', d: DESC['banner-v2-rainha-tabuleiro'] },
-    { id: 'b-rize', n: 'Banner Rize Devoradora', p: 'R$ 9,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/rize-devoradora.webp', d: DESC['banner-v2-rize-devoradora'] },
-    { id: 'b-sae', n: 'Banner Sae Maestro', p: 'R$ 9,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/sae-maestro.webp', d: DESC['banner-v2-sae-maestro'] },
-    { id: 'b-hollow', n: 'Banner Hollow Hallownest', p: 'R$ 8,90', r: 'rara', img: 'assets/catalogo-gfx/banners/hollow-hallownest.webp', d: DESC['banner-v2-hollow-hallownest'] },
-    { id: 'b-playtime', n: 'Banner Playtime REC', p: 'R$ 7,90', r: 'rara', img: 'assets/catalogo-gfx/banners/playtime-rec.webp', d: DESC['banner-v2-playtime-rec'] }
+    { id: 'b-hello', n: 'Banner Hello Kitty Pink Animado', p: 'R$ 6,90', r: 'limitada', gif: 1, img: 'assets/catalogo-gfx/banners/hello-kitty-pink-animado.webp?v=hk-original1', d: DESC['banner-v2-hello-kitty-pink'] },
+    { id: 'b-kuromi', n: 'Banner Kuromi Chaos Animado', p: 'R$ 5,90', r: 'rara', gif: 1, img: 'assets/catalogo-gfx/banners/kuromi-chaos-animado.webp', d: DESC['banner-v2-kuromi-chaos'] },
+    { id: 'b-2b', n: 'Banner 2B YoRHa', p: 'R$ 6,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/2b-yorha.webp', d: DESC['banner-v2-2b-yorha'] },
+    { id: 'b-zero-two', n: 'Banner Zero Two 002', p: 'R$ 6,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/zero-two-002.webp', d: DESC['banner-v2-zero-two-002'] },
+    { id: 'b-imperial', n: 'Banner Imperial de Gelo', p: 'R$ 5,90', r: 'rara', img: 'assets/catalogo-gfx/banners/imperial-gelo.webp', d: DESC['banner-v2-imperial-gelo'] },
+    { id: 'b-rainha', n: 'Banner Rainha do Tabuleiro', p: 'R$ 5,90', r: 'rara', img: 'assets/catalogo-gfx/banners/rainha-tabuleiro.webp', d: DESC['banner-v2-rainha-tabuleiro'] },
+    { id: 'b-rize', n: 'Banner Rize Devoradora', p: 'R$ 6,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/rize-devoradora.webp', d: DESC['banner-v2-rize-devoradora'] },
+    { id: 'b-sae', n: 'Banner Sae Maestro', p: 'R$ 6,90', r: 'limitada', img: 'assets/catalogo-gfx/banners/sae-maestro.webp', d: DESC['banner-v2-sae-maestro'] },
+    { id: 'b-hollow', n: 'Banner Hollow Hallownest', p: 'R$ 5,90', r: 'rara', img: 'assets/catalogo-gfx/banners/hollow-hallownest.webp', d: DESC['banner-v2-hollow-hallownest'] },
+    { id: 'b-playtime', n: 'Banner Playtime REC', p: 'R$ 4,90', r: 'rara', img: 'assets/catalogo-gfx/banners/playtime-rec.webp', d: DESC['banner-v2-playtime-rec'] }
   ];
   function patchLoja4() {
     var CAT = window.BC_LOJA4_CAT;

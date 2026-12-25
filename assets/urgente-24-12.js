@@ -13,7 +13,7 @@ if(cat){['premium','pontos'].forEach(function(mode){if(!cat[mode])return;
 /* moldura Réveillon também na loja premium */
 if(cat&&cat.premium){cat.premium.moldura=cat.premium.moldura||[];
  if(!cat.premium.moldura.some(function(x){return x.id==='moldura-reveillon-2027'}))
-  cat.premium.moldura.unshift({id:'moldura-reveillon-2027',n:'Moldura Réveillon 2027',p:'R$ 13,90',r:'limitada',gif:0,
+  cat.premium.moldura.unshift({id:'moldura-reveillon-2027',n:'Moldura Réveillon 2027',p:'R$ 9,90',r:'limitada',gif:0,
    img:'assets/eventos/moldura-reveillon-2027.webp',d:'Dourado, fogos e meia-noite ao redor da sua foto. Pra começar 2027 brilhando.'});}
 
 var css=document.createElement('style');css.textContent=[

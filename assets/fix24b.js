@@ -8,11 +8,11 @@ function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var cat=window.BC_LOJA4_CAT||{};
 /* --- fichas padrão de volta na premium (merge das ondas tinha tirado) --- */
 var PADRAO=[
- {id:'f-hello',n:'Ficha Hello Kitty animada',p:'R$ 49,90',r:'limitada',gif:1,img:'assets/gif/ficha-hello-kitty-animada.gif',flame:'rosa',d:'Hello Kitty animada em rosa vivo, com a sua foto e os seus atributos. Edição limitada.'},
- {id:'f-kaneki',n:'Ficha Kaneki Ken animada',p:'R$ 39,90',r:'limitada',gif:1,img:'assets/gif/ficha-kaneki-animada.gif',flame:'branco',d:'Kaneki animado em preto e branco, presença pesada na ficha. Edição limitada.'},
- {id:'f-kuromi-gif',n:'Ficha Kuromi animada',p:'R$ 44,90',r:'limitada',gif:1,img:'assets/gif/ficha-kuromi-animada.gif',flame:'roxo',d:'Kuromi animada em roxo e preto: fofa, caótica e com a sua foto na ficha. Edição limitada.'},
- {id:'f-hollow',n:'Ficha Hollow Knight Ultimate',p:'R$ 15,00',r:'lock',img:'ficha-template-hallow.webp',flame:'preto',d:'O cavaleiro do vazio numa ficha escura e elegante, com a sua foto e os seus atributos.'},
- {id:'f-kuromi-dark',n:'Ficha Kuromi Dark',p:'R$ 15,00',r:'rara',img:'ficha-template-kuromi.webp',flame:'roxo',d:'Kuromi em versão dark, roxo profundo e presença pesada na ficha.'}];
+ {id:'f-hello',n:'Ficha Hello Kitty animada',p:'R$ 23,00',r:'limitada',gif:1,img:'assets/gif/ficha-hello-kitty-animada.gif',flame:'rosa',d:'Hello Kitty animada em rosa vivo, com a sua foto e os seus atributos. Edição limitada.'},
+ {id:'f-kaneki',n:'Ficha Kaneki Ken animada',p:'R$ 19,90',r:'limitada',gif:1,img:'assets/gif/ficha-kaneki-animada.gif',flame:'branco',d:'Kaneki animado em preto e branco, presença pesada na ficha. Edição limitada.'},
+ {id:'f-kuromi-gif',n:'Ficha Kuromi animada',p:'R$ 21,90',r:'limitada',gif:1,img:'assets/gif/ficha-kuromi-animada.gif',flame:'roxo',d:'Kuromi animada em roxo e preto: fofa, caótica e com a sua foto na ficha. Edição limitada.'},
+ {id:'f-hollow',n:'Ficha Hollow Knight Ultimate',p:'R$ 10,90',r:'lock',img:'ficha-template-hallow.webp',flame:'preto',d:'O cavaleiro do vazio numa ficha escura e elegante, com a sua foto e os seus atributos.'},
+ {id:'f-kuromi-dark',n:'Ficha Kuromi Dark',p:'R$ 10,90',r:'rara',img:'ficha-template-kuromi.webp',flame:'roxo',d:'Kuromi em versão dark, roxo profundo e presença pesada na ficha.'}];
 if(cat.premium)cat.premium.ficha=PADRAO.slice();
 /* --- loja de pontos: listar os banners reais do catálogo GFX --- */
 var appCfg=ls('bc_app_loja_config',{});
@@ -38,10 +38,10 @@ if(cat.premium&&cat.premium.moldura){
 var ESP_EXTRA=[
  {id:'esp-cacador-p',n:'Caçador',p:'R$ 4,90',r:'comum',col:'#9FB0CF',col2:'#38E1FF',d:'Persegue até o fim da rodada.'},
  {id:'esp-muralha-p',n:'Muralha',p:'R$ 4,90',r:'comum',col:'#8FE3B0',col2:'#1FAe6B',d:'Segura posição e não cai.'},
- {id:'esp-headshot-p',n:'Headshot',p:'R$ 7,90',r:'rara',col:'#4DA3FF',col2:'#B26BFF',d:'Uma bala, uma capa.'},
- {id:'esp-rushador-p',n:'Rushador',p:'R$ 7,90',r:'rara',col:'#38E1FF',col2:'#FF2E9E',d:'Primeiro a entrar no rush.'},
- {id:'esp-easy-p',n:'EASY GAME',p:'R$ 9,90',r:'epica',col:'#B26BFF',col2:'#38E1FF',d:'Confronto como treino.'},
- {id:'esp-predador-p',n:'Predador',p:'R$ 9,90',r:'epica',col:'#FF2E9E',col2:'#FF8A1F',d:'Caça em silêncio e finaliza.'}];
+ {id:'esp-headshot-p',n:'Headshot',p:'R$ 4,90',r:'rara',col:'#4DA3FF',col2:'#B26BFF',d:'Uma bala, uma capa.'},
+ {id:'esp-rushador-p',n:'Rushador',p:'R$ 4,90',r:'rara',col:'#38E1FF',col2:'#FF2E9E',d:'Primeiro a entrar no rush.'},
+ {id:'esp-easy-p',n:'EASY GAME',p:'R$ 6,90',r:'epica',col:'#B26BFF',col2:'#38E1FF',d:'Confronto como treino.'},
+ {id:'esp-predador-p',n:'Predador',p:'R$ 6,90',r:'epica',col:'#FF2E9E',col2:'#FF8A1F',d:'Caça em silêncio e finaliza.'}];
 if(cat.premium&&cat.premium.especialidade){
  ESP_EXTRA.forEach(function(x){if(!cat.premium.especialidade.some(function(y){return y.id===x.id}))cat.premium.especialidade.push(x)});
  var cores={'2QN':['#FFC21A','#FF8A1F'],'IMPERADOR':['#FF8A1F','#FF2D55'],'EGO SUPREMO':['#B26BFF','#38E1FF'],

@@ -62,24 +62,24 @@ function restam(it){
  if(!compradas&&ownedIds().indexOf(it.id)>=0)compradas=1;
  return Math.max(0,total-compradas);
 }
-if(cat.premium&&cat.premium.ficha&&!cat.premium.ficha.some(function(x){return x.id==='f-uruma-v5'}))cat.premium.ficha.push({id:'f-uruma-v5',n:'Ficha Uruma Shun Vingança em Tinta',p:'R$ 39,90',r:'limitada',img:'assets/ficha-uruma-v5-limpa.jpg',d:'Uruma Shun em tinta, vermelho e branco, com a sua foto e os seus atributos.'});
+if(cat.premium&&cat.premium.ficha&&!cat.premium.ficha.some(function(x){return x.id==='f-uruma-v5'}))cat.premium.ficha.push({id:'f-uruma-v5',n:'Ficha Uruma Shun Vingança em Tinta',p:'R$ 19,90',r:'limitada',img:'assets/ficha-uruma-v5-limpa.jpg',d:'Uruma Shun em tinta, vermelho e branco, com a sua foto e os seus atributos.'});
 
 /* fix24h: 9 fichas novas no modelo/coordenadas Uruma V5 (foto E/D = única variação);
    foguinho/chama pelo sistema existente, brilho sutil com pausa nas v5. */
 var FICHAS_V5=[
- {id:'f-reze-v5',n:'Ficha Reze Flor da Explosão',p:'R$ 44,90',r:'limitada',img:'assets/fichas-v5/ficha-reze-v5-limpa.jpg',d:'Reze em tinta, roxo e rosa, com a sua foto e os seus atributos.'},
- {id:'f-sakayanagi-v5',n:'Ficha Sakayanagi Rainha Silenciosa',p:'R$ 24,90',r:'rara',img:'assets/fichas-v5/ficha-sakayanagi-v5-limpa.jpg',d:'Sakayanagi em azul frio e vermelho, com a sua foto e os seus atributos.'},
- {id:'f-sae-v5',n:'Ficha Sae Maestro Gênio do Campo',p:'R$ 39,90',r:'limitada',img:'assets/fichas-v5/ficha-sae-v5-limpa.jpg',d:'Sae Maestro em vermelho e ciano, com a sua foto e os seus atributos.'},
- {id:'f-rize-v5',n:'Ficha Rize A Devoradora',p:'R$ 24,90',r:'rara',img:'assets/fichas-v5/ficha-rize-v5-limpa.jpg',d:'Rize em roxo profundo e vermelho, com a sua foto e os seus atributos.'},
- {id:'f-kaneki-pb-v5',n:'Ficha Kaneki P&B Máscara Quebrada',p:'R$ 34,90',r:'limitada',img:'assets/fichas-v5/ficha-kaneki-pb-v5-limpa.jpg',d:'Kaneki em preto e branco com vermelho, outra pose, com a sua foto e os seus atributos.'},
- {id:'f-killua-v5',n:'Ficha Killua Relâmpago Branco',p:'R$ 19,90',r:'rara',img:'assets/fichas-v5/ficha-killua-v5-limpa.jpg',d:'Killua em ciano elétrico e roxo, com a sua foto e os seus atributos.'},
- {id:'f-isagi-v5',n:'Ficha Isagi Ego Azul',p:'R$ 19,90',r:'rara',img:'assets/fichas-v5/ficha-isagi-v5-limpa.jpg',d:'Isagi em azul ego e ciano, com a sua foto e os seus atributos.'},
- {id:'f-bachira-v5',n:'Ficha Bachira Dança do Monstro',p:'R$ 17,90',r:'rara',img:'assets/fichas-v5/ficha-bachira-v5-limpa.jpg',d:'Bachira em dourado e azul, com a sua foto e os seus atributos.'},
- {id:'f-kaneki-gif-exemplo',n:'Ficha Kaneki Cena do Dedo',p:'R$ 44,90',r:'limitada',gif:1,img:'assets/fichas-v5/ficha-kaneki-gif-exemplo.webp',d:'Kaneki estalando o dedo em cena real animada, com a sua foto e os seus atributos.'},
- {id:'f-kaneki-gif-ouvido',n:'Ficha Centopeia',p:'R$ 44,90',r:'limitada',gif:1,img:'assets/fichas-v5/ficha-kaneki-gif-ouvido.webp',d:'Kaneki em mangá animado batendo no ouvido, centopeia ao fundo, com a sua foto e os seus atributos.'},
- {id:'f-subaru-gif-manga',n:'Ficha Subaru Retorno da Morte',p:'R$ 39,90',r:'limitada',gif:1,img:'assets/fichas-v5/ficha-subaru-gif-manga.webp',d:'Subaru em animação de mangá, aura verde viva, com a sua foto e os seus atributos.'},
- {id:'f-kokushibo-gif',n:'Ficha Kokushibo Lua Superior Um',p:'R$ 49,90',r:'limitada',gif:1,img:'assets/fichas-v5/ficha-kokushibo-gif-lua-superior.webp',d:'Kokushibo em cena real animada, espada de olhos, com a sua foto e os seus atributos.'},
- {id:'f-sukuna-v5',n:'Ficha Sukuna Rei das Maldições',p:'R$ 49,90',r:'limitada',img:'assets/fichas-v5/ficha-sukuna-v5-limpa.jpg',d:'Sukuna em vermelho e laranja, com a sua foto e os seus atributos.'}];
+ {id:'f-reze-v5',n:'Ficha Reze Flor da Explosão',p:'R$ 21,90',r:'limitada',img:'assets/fichas-v5/ficha-reze-v5-limpa.jpg',d:'Reze em tinta, roxo e rosa, com a sua foto e os seus atributos.'},
+ {id:'f-sakayanagi-v5',n:'Ficha Sakayanagi Rainha Silenciosa',p:'R$ 14,90',r:'rara',img:'assets/fichas-v5/ficha-sakayanagi-v5-limpa.jpg',d:'Sakayanagi em azul frio e vermelho, com a sua foto e os seus atributos.'},
+ {id:'f-sae-v5',n:'Ficha Sae Maestro Gênio do Campo',p:'R$ 19,90',r:'limitada',img:'assets/fichas-v5/ficha-sae-v5-limpa.jpg',d:'Sae Maestro em vermelho e ciano, com a sua foto e os seus atributos.'},
+ {id:'f-rize-v5',n:'Ficha Rize A Devoradora',p:'R$ 14,90',r:'rara',img:'assets/fichas-v5/ficha-rize-v5-limpa.jpg',d:'Rize em roxo profundo e vermelho, com a sua foto e os seus atributos.'},
+ {id:'f-kaneki-pb-v5',n:'Ficha Kaneki P&B Máscara Quebrada',p:'R$ 17,90',r:'limitada',img:'assets/fichas-v5/ficha-kaneki-pb-v5-limpa.jpg',d:'Kaneki em preto e branco com vermelho, outra pose, com a sua foto e os seus atributos.'},
+ {id:'f-killua-v5',n:'Ficha Killua Relâmpago Branco',p:'R$ 12,90',r:'rara',img:'assets/fichas-v5/ficha-killua-v5-limpa.jpg',d:'Killua em ciano elétrico e roxo, com a sua foto e os seus atributos.'},
+ {id:'f-isagi-v5',n:'Ficha Isagi Ego Azul',p:'R$ 12,90',r:'rara',img:'assets/fichas-v5/ficha-isagi-v5-limpa.jpg',d:'Isagi em azul ego e ciano, com a sua foto e os seus atributos.'},
+ {id:'f-bachira-v5',n:'Ficha Bachira Dança do Monstro',p:'R$ 11,90',r:'rara',img:'assets/fichas-v5/ficha-bachira-v5-limpa.jpg',d:'Bachira em dourado e azul, com a sua foto e os seus atributos.'},
+ {id:'f-kaneki-gif-exemplo',n:'Ficha Kaneki Cena do Dedo',p:'R$ 21,90',r:'limitada',gif:1,img:'assets/fichas-v5/ficha-kaneki-gif-exemplo.webp',d:'Kaneki estalando o dedo em cena real animada, com a sua foto e os seus atributos.'},
+ {id:'f-kaneki-gif-ouvido',n:'Ficha Centopeia',p:'R$ 21,90',r:'limitada',gif:1,img:'assets/fichas-v5/ficha-kaneki-gif-ouvido.webp',d:'Kaneki em mangá animado batendo no ouvido, centopeia ao fundo, com a sua foto e os seus atributos.'},
+ {id:'f-subaru-gif-manga',n:'Ficha Subaru Retorno da Morte',p:'R$ 19,90',r:'limitada',gif:1,img:'assets/fichas-v5/ficha-subaru-gif-manga.webp',d:'Subaru em animação de mangá, aura verde viva, com a sua foto e os seus atributos.'},
+ {id:'f-kokushibo-gif',n:'Ficha Kokushibo Lua Superior Um',p:'R$ 23,00',r:'limitada',gif:1,img:'assets/fichas-v5/ficha-kokushibo-gif-lua-superior.webp',d:'Kokushibo em cena real animada, espada de olhos, com a sua foto e os seus atributos.'},
+ {id:'f-sukuna-v5',n:'Ficha Sukuna Rei das Maldições',p:'R$ 23,00',r:'limitada',img:'assets/fichas-v5/ficha-sukuna-v5-limpa.jpg',d:'Sukuna em vermelho e laranja, com a sua foto e os seus atributos.'}];
 if(cat.premium&&cat.premium.ficha)FICHAS_V5.forEach(function(it){
  if(!cat.premium.ficha.some(function(x){return x.id===it.id}))cat.premium.ficha.push(it);});
 /* fix24t: SÓ as 9 fichas aprovadas ficam ativas (Máscara Quebrada
@@ -107,8 +107,8 @@ function patchBanners(list){
  (list||[]).forEach(function(it){
   var chave=norm(it.id+' '+it.n+' '+(it.img||''));
   var lim=BANNER_LIMITADOS.some(function(k){return chave.indexOf(k)>=0});
-  if(lim){it.r='limitada';it.p='R$ 9,90';if(/hello|kuromi/.test(chave))it.gif=1;else delete it.gif}
-  else if(it.r==='limitada'){it.r='rara';if(it.p==='R$ 9,90')it.p='R$ 8,90'}
+  if(lim){it.r='limitada';it.p='R$ 6,90';if(/hello|kuromi/.test(chave))it.gif=1;else delete it.gif}
+  else if(it.r==='limitada'){it.r='rara';if(it.p==='R$ 6,90')it.p='R$ 5,90'}
  });
  var ordem={limitada:0,rara:1};
  (list||[]).sort(function(a,b){
@@ -124,7 +124,7 @@ function patchBanners(list){
 if(cat.premium)cat.premium.banner=patchBanners((cat.premium.banner||[]).filter(function(it){return !/onda[12]\//.test(it.img||'')}));
 /* entradas: só as 5 (premium e pontos); resto desativado p/ o app */
 var ENTRADAS_OK=['entrada-v2-hello-kitty-dark','entrada-v2-glitch-fatal'];
-var ENTRADA_PRECO={'entrada-v2-hello-kitty-dark':'R$ 14,90','entrada-v2-glitch-fatal':'R$ 19,90'};
+var ENTRADA_PRECO={'entrada-v2-hello-kitty-dark':'R$ 9,90','entrada-v2-glitch-fatal':'R$ 12,90'};
 ['premium','pontos'].forEach(function(mode){
  if(!cat[mode]||!cat[mode].entrada)return;
  var keep=[];
@@ -625,7 +625,7 @@ window.addEventListener('click',function(e){
  if(!jogadorOficial())return; /* fluxo original mostra o aviso de jogador oficial */
  if(lsGet('bc_conta_itens',[]).some(function(x){return x.id===esp.id}))return;
  btn.dataset.f24dLog='1';
- var precos={padrao:'GRÁTIS',comum:'R$ 4,90',rara:'R$ 7,90',epica:'R$ 9,90',lendaria:'R$ 14,90',mitica:'R$ 24,90'};
+ var precos={padrao:'GRÁTIS',comum:'R$ 4,90',rara:'R$ 4,90',epica:'R$ 6,90',lendaria:'R$ 9,90',mitica:'R$ 14,90'};
  var preco=esp.price||precos[esp.rar]||'GRÁTIS';
  var conta=lsGet('bc_conta_itens',[]);
  conta.push({id:esp.id,nome:esp.name,categoria:'especialidade',modo:'premium',preco:preco,quando:new Date().toISOString()});

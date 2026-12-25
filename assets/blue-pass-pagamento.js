@@ -1,6 +1,6 @@
 /* ===== BLUE PASS pagamento Pix + carteira + Blue Apostas (24/12/2026) =====
    Front-end apenas. Quem manda no dinheiro é o servidor (Supabase RPC):
-   - compra: bc_pass_request_purchase() cria pedido PENDENTE de R$ 14,90;
+   - compra: bc_pass_request_purchase() cria pedido PENDENTE de R$ 8,90;
      a chave Pix é a da org (app_settings.blue_pass_payment, senão a mesma
      chave de doações já cadastrada) — o pagamento cai direto na conta.
      O passe só ativa quando a diretoria/bot confirma o recebimento
@@ -15,10 +15,10 @@
    o modo local abaixo é só prévia (file:// ou jogador oficial simulado). */
 (function(){
 'use strict';
-var PRICE_CENTS=1490, WITHDRAW_MIN=500, SEASON=1;
-var FREE_C=[2,3,2,4,3,5,2,4,3,6,3,4,5,3,7,4,5];
-var PAID_C=[7,11,6,15,9,18,7,13,11,20,9,15,17,11,24,13,27];
-/* economia fechada: 65 + 233 = 298 centavos = R$ 2,98 = 20% de R$ 14,90 */
+var PRICE_CENTS=890, WITHDRAW_MIN=500, SEASON=1;
+varFREE_C=[1,2,1,3,2,3,1,2,2,4,2,2,3,2,4,2,3];
+varPAID_C=[4,7,4,9,5,11,4,8,7,12,5,9,10,6,14,8,16];
+/* economia fechada: 39 + 139 = 178 centavos = R$ 1,78 = 20% de R$ 8,90 */
 window.BC_BLUEPASS={priceCents:PRICE_CENTS,freeCents:FREE_C,paidCents:PAID_C,
  totalCents:FREE_C.concat(PAID_C).reduce(function(a,b){return a+b},0),withdrawMinCents:WITHDRAW_MIN};
 

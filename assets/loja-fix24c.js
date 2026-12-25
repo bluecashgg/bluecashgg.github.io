@@ -54,7 +54,7 @@ function findItem(id){
  var ent=cat.premium.entrada=cat.premium.entrada||[];
  var gi=ent.findIndex(function(x){return /glitch/i.test(x.id+' '+x.n)});
  if(gi<0){
-  ent.unshift({id:'entrada-v2-glitch-fatal',n:'Entrada Glitch Fatal',p:'R$ 14,90',r:'limitada',gif:1,
+  ent.unshift({id:'entrada-v2-glitch-fatal',n:'Entrada Glitch Fatal',p:'R$ 9,90',r:'limitada',gif:1,
    img:'assets/catalogo-gfx/entradas/glitch-fatal.webp',
    d:'A tela quebra em glitch e a sua ficha surge do erro. Pra quem chega bugando o lobby.'});
  }else if(gi>0){ent.unshift(ent.splice(gi,1)[0])}
