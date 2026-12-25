@@ -6721,8 +6721,7 @@ if(typeof tab!=='undefined'&&(tab==='me'||tab==='rank'||tab==='events'))
 'use strict';
 /* Loja 3 (22/12/2026): Testar = prévia NO PERFIL com marca d'água, sem equipar/salvar nada.
    Molduras/entradas temáticas CSS leves; trocar moldura substitui a anterior (nunca sobrepõe).
-   Preços finais: limitadas 39,90–59,00 · normais 13,90–24,90 · banners 7,90–9,90 ·
-   entradas 9,90–24,90 · molduras 9,90–14,90 · BLUE PASS 14,90. Protótipo, sem cobrança. */
+   Preços finais: tudo até R$ 23,00 · BLUE PASS R$ 8,90. Protótipo, sem cobrança. */
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function owned(){try{return JSON.parse(localStorage.getItem('bc_owned')||'[]')}catch(e){return[]}}
 var ENTRADAS=window.BC_ENTRADAS||[],MOLDURAS=window.BC_MOLDURAS||[];
@@ -8675,7 +8674,7 @@ window.BC_NUCLEO23={runAll:runAll,allSpecs:allSpecs,attrPoints:attrPoints};
 })();
 </script>
 
-<script src="assets/blue-pass-pagamento.js?v=espacos2"></script>
+<script src="assets/blue-pass-pagamento.js?v=pass890"></script>
 <style id="bc-fix24b-css">
 /* ===== FIX 24B: mini perfil publico + performance ===== */
 .bc-mini{position:relative;overflow:hidden;border-radius:18px;border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,rgba(10,16,56,.72),rgba(5,8,26,.96)),url(assets/arte-r2/bg-arena-sm.webp);background-size:cover;background-position:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
