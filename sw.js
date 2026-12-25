@@ -1,5 +1,5 @@
 // Troque VERSION a cada publicação. A atualização é AUTOMÁTICA: a nova versão assume sozinha e vale na próxima vez que o site for aberto.
-const VERSION='3.9.9',C='bc-'+VERSION,F=['./','logo.png','icon-192.png','assets/arte-r2/bg-arena-sm.webp'];
+const VERSION='3.10.0',C='bc-'+VERSION,F=['./','logo.png','icon-192.png','assets/arte-r2/bg-arena-sm.webp'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='SKIP')self.skipWaiting()});

@@ -25,6 +25,8 @@ window.BC_BLUEPASS={priceCents:PRICE_CENTS,freeCents:FREE_C,paidCents:PAID_C,
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function brl(cents){return 'R$ '+(cents/100).toFixed(2).replace('.',',')}
 function preview(){try{return location.protocol==='file:'||localStorage.getItem('bc_mock_official')==='1'}catch(e){return false}}
+/* ninguém comprou ainda: ativação grátis antiga sai da tela de todo mundo */
+if(!preview()){try{localStorage.removeItem('bc_pass_bought')}catch(e){}}
 function isOfficial(){try{
  if(localStorage.getItem('bc_mock_official')==='1')return true;
  return typeof me!=='undefined'&&!!me&&me.bc_number!=null&&!me.banned;
@@ -110,8 +112,9 @@ function passFix(root){
   if(btn){var ok=(st.balance_cents||0)>=WITHDRAW_MIN;btn.disabled=!ok;btn.style.opacity=ok?'':'.45'}
   collectButtons(st);
   document.querySelectorAll('#r3-buy-pass,[data-r3-buy-pass],[data-qa-buy-pass]').forEach(function(b){
-   if(st.has_pass){b.textContent='PASSE ATIVO \u2713';b.disabled=true}
+   if(st.has_pass&&!st.preview){b.textContent='PASSE ATIVO \u2713';b.disabled=true}
    else if(st.pending_purchase){b.textContent='AGUARDANDO CONFIRMA\u00c7\u00c3O DO PIX';b.disabled=true}
+   else{b.textContent='COMPRAR BLUE PASS \u2022 '+brl(PRICE_CENTS);b.disabled=false}
   });
  });
 }
@@ -325,7 +328,7 @@ document.addEventListener('click',function(e){
 
 /* ---------- observer leve ---------- */
 var t=null;
-function run(){try{apostasFix();if(location.hash.indexOf('pass')>=0){passFix();if(stateCache)collectButtons(stateCache)}}catch(e){}}
+function run(){try{if(!preview()&&!(stateCache&&stateCache.has_pass&&!stateCache.preview)){document.querySelectorAll('.bc-pill,button').forEach(function(el){if(/^PASSE ATIVO/.test(el.textContent.trim())&&!el.closest('#modc')){if(el.tagName==='BUTTON'){el.textContent='COMPRAR BLUE PASS \u2022 '+brl(PRICE_CENTS);el.disabled=false}else el.remove()}})}apostasFix();if(location.hash.indexOf('pass')>=0){passFix();if(stateCache)collectButtons(stateCache)}}catch(e){}}
 new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,80)})
  .observe(document.body,{childList:true,subtree:true});
 setTimeout(run,350);setTimeout(run,1300);
