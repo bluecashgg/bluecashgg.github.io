@@ -116,7 +116,21 @@ function passTimer(){
  if(cd){var ms=Math.max(0,INICIO-Date.now()),s=Math.floor(ms/1000);
   cd.textContent=Math.floor(s/86400)+'d '+String(Math.floor(s%86400/3600)).padStart(2,'0')+'h '+
    String(Math.floor(s%3600/60)).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s';}
+ /* fix 25/12: a trava é SÓ do BLUE PASS. Botão de evento
+    (data-bc-nv-coletar) segue a janela própria dele — Natal abre
+    25/12, Ano Novo 01/01 — com oficial/uma-por-pessoa já validados
+    no render e no clique. Sem isso o Natal ficava "COMEÇA 01/01". */
+ document.querySelectorAll('[data-bc-nv-coletar]').forEach(function(b){
+  if(b.dataset.bcLock){delete b.dataset.bcLock;b.disabled=false;b.style.opacity='';
+   b.removeAttribute('title');
+   if(/^COMEÇA 01\/01/i.test(b.textContent.trim()))b.textContent='COLETAR RECOMPENSA';}
+ });
  if(!aberto)document.querySelectorAll('button').forEach(function(b){
+  /* trava SÓ nas trilhas do BLUE PASS: evento/loja seguem janela própria.
+     Sem escopo, o botão do Natal oscilava COLETAR x COMEÇA 01/01 a cada
+     tick do timer brigando com os decoradores do card. */
+  if(!b.closest('.r3-pass-lv,.bc-pass-lv,.r3-pass-wrap,.bc-pass-track'))return;
+  if(b.hasAttribute('data-bc-nv-coletar')||b.closest('.bc-nv-card'))return;
   if(/^COLETAR/i.test(b.textContent.trim())&&!b.dataset.bcLock){
    b.dataset.bcLock='1';b.disabled=true;b.style.opacity=.45;
    b.title='Coletas abrem dia 01/01/2027';b.textContent='COMEÇA 01/01';

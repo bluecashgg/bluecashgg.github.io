@@ -274,9 +274,8 @@
         + (tem ? '<b>Já está na sua coleção.</b>' : 'Perdeu o prazo, perde os dois.') + '</p>'
         + '<div style="margin:8px 0 2px"><button type="button" class="bc-btn cy" data-fb-ev-test="' + esc(evId) + '">Testar banner no perfil</button></div>';
       if (foot) body.insertBefore(div, foot); else body.appendChild(div);
-      /* botão de coleta fala dos dois itens */
-      var collectBtn = card.querySelector('[data-bc-nv-coletar]');
-      if (collectBtn) collectBtn.textContent = 'COLETAR FICHA + BANNER';
+      /* texto do botão é do decorador do card (COLETAR RECOMPENSA):
+         dois escritores = oscilação visível a cada re-render */
       var doneBtn = card.querySelector('.bc-nv-foot button[disabled]');
       if (doneBtn && /FICHA COLETADA/i.test(doneBtn.textContent)) doneBtn.textContent = 'FICHA + BANNER COLETADOS';
     });
@@ -330,6 +329,13 @@
     if (tm) { window.bcLoja2Tab = decodeURIComponent(tm[1]); setTimeout(function () { if (typeof show === 'function') show(); }, 500); }
   } catch (e) {}
   if (typeof tab !== 'undefined' && (tab === 'loja' || tab === 'events')) {
-    setTimeout(function () { if ((tab === 'loja' || tab === 'events') && typeof show === 'function') show(); }, 140);
+    /* reload direto com sessão salva: espera a auth resolver (boot já
+       chama show() depois do loadMe) pra não injetar cards deslogado */
+    setTimeout(function () {
+      var temSessao = false; try { temSessao = !!localStorage.getItem('bc_s'); } catch (e) {}
+      var logado = false; try { logado = typeof me !== 'undefined' && !!me; } catch (e) {}
+      if (temSessao && !logado) return;
+      if ((tab === 'loja' || tab === 'events') && typeof show === 'function') show();
+    }, 140);
   }
 })();

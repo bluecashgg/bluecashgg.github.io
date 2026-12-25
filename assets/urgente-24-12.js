@@ -80,9 +80,17 @@ var KITS={
 function eventosKit(){
  document.querySelectorAll('.bc-nv-card').forEach(function(card){
   var id=card.id.replace('bc-nv-ev-',''),kit=KITS[id];
+  if(!kit){/* fallback 25/12: card sem id esperado, casa pelo título */
+   var h=card.querySelector('h3'),t=h?h.textContent:'';
+   if(/Natal/i.test(t))kit=KITS['ficha-natal-2026'];
+   else if(/Ano Novo/i.test(t))kit=KITS['ficha-ano-novo-2027'];}
   if(!kit||card.querySelector('.bc-ev-kit'))return;
   var div=document.createElement('div');div.className='bc-ev-kit';
-  div.innerHTML='<figure><img loading="lazy" src="'+kit.banner+'" alt="'+kit.bannerNome+'"><figcaption>+ '+kit.bannerNome.toUpperCase()+'</figcaption></figure>'
+  /* frente-banners já injeta banner+texto+testar no card: kit mostra só
+     a moldura pra não duplicar o banner (reload direto deslogado) */
+  var jaTemBanner=!!card.querySelector('[data-fb-ev-banner]');
+  if(jaTemBanner)div.style.gridTemplateColumns='1fr';
+  div.innerHTML=(jaTemBanner?'':'<figure><img loading="lazy" src="'+kit.banner+'" alt="'+kit.bannerNome+'"><figcaption>+ '+kit.bannerNome.toUpperCase()+'</figcaption></figure>')
    +'<figure><img class="mold" loading="lazy" src="'+kit.moldura+'" alt="'+kit.molduraNome+'"><figcaption>+ '+kit.molduraNome.toUpperCase()+'</figcaption></figure>';
   var media=card.querySelector('.bc-nv-media');
   if(media&&media.nextSibling)card.insertBefore(div,media.nextSibling);else card.appendChild(div);
@@ -95,7 +103,9 @@ document.addEventListener('click',function(e){
   kit.ids.forEach(function(id){if(owned.indexOf(id)<0)owned.push(id)});
   localStorage.setItem('bc_owned',JSON.stringify(owned));}catch(x){}
 },true);
-var t=null;function run(){try{selos();eventosKit();pintarFoguinhos(document)}catch(x){}}
+/* 25/12: cada passo isolado — erro num não pode matar o kit do evento */
+var t=null;function run(){[selos,eventosKit,function(){pintarFoguinhos(document)}]
+ .forEach(function(f){try{f()}catch(x){}})}
 new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,80)}).observe(document.body,{childList:true,subtree:true});
 run();setTimeout(run,500);
 window.BC_URGENTE24={padrao:PADRAO,kits:KITS,run:run};
