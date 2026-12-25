@@ -1,4 +1,4 @@
-/* BLUE CASH 25/12 — foto POR BAIXO do recorte da moldura da ficha: camada recorte (borda+ícones, centro transparente) por cima da foto centralizada na janela exata.
+/* BLUE CASH 25/12 — foto POR BAIXO da arte da ficha furada na janela: UMA moldura só (a da arte), ícones/overlays da arte por cima da foto. Sem camada recorte duplicada.
    A moldura é PNG/WebP com centro transparente e fica por cima da foto.
    Vale testar/comprar/equipar: card, modal, prévia de perfil, avatar equipado e ficha. */
 (function(){'use strict';
@@ -53,19 +53,17 @@ function fix(){if(_busy)return;_busy=true;if(_obs)_obs.disconnect();try{
   if(/hollow|hallow/.test(src))return JANELAS.hollow;
   return JANELAS.padrao;
  }
- /* recorte da moldura da arte: [cropL,cropT,cropW,cropH, innerL,innerT,innerW,innerH] % da ficha.
-    Foto fica POR BAIXO do recorte, centralizada na janela interna exata. */
- var RECORTES={
-  hello:[51.46, 0.0, 48.54, 52.5, 59.4, 6.4, 37.3, 39.7],
-  kaneki:[48.91, 0.0, 51.09, 54.22, 58.0, 5.6, 37.4, 39.8],
-  kuromi:[51.5, 0.0, 48.5, 52.5, 59.4, 6.4, 37.0, 39.0],
-  hollow:[51.28, 3.27, 48.72, 54.31, 59.6, 7.6, 36.8, 39.8],
-  'kuromi-dark':[53.35, 7.18, 45.61, 47.13, 60.6, 13.6, 32.8, 33.8],
-  uruma:[0.0, 0.0, 36.71, 36.71, 4.1, 4.1, 26.3, 26.3],
-  'subaru-gif':[0.0, 0.0, 36.67, 36.67, 4.1, 4.1, 26.3, 26.3]};
+ /* arte furada: [innerL,innerT,innerW,innerH] % da ficha (medido na arte).
+    A arte (assets/fichas-furo/*-furo.webp) tem o interior da janela transparente;
+    a foto fica POR BAIXO dela, um pouco maior que o furo. Uma moldura só. */
+ var FUROS={
+  hello:[59.4,6.4,37.3,39.7],kaneki:[58.0,5.6,37.4,39.8],kuromi:[59.4,6.4,37.0,39.0],
+  hollow:[59.6,7.6,36.8,39.8],'kuromi-dark':[60.6,13.6,32.8,33.8],
+  uruma:[4.1,4.1,26.3,26.3],'subaru-gif':[4.1,4.1,26.3,26.3]};
  function chave(host){
-  var k=host.dataset.f24dFicha;if(k&&RECORTES[k])return k;
+  var k=host.dataset.f24dFicha;if(k&&FUROS[k])return k;
   var img=host.querySelector('img.main,img.base'),src=(img&&img.getAttribute('src')||'').toLowerCase();
+  var m=src.match(/fichas-furo\/([a-z-]+)-furo/);if(m&&FUROS[m[1]])return m[1];
   if(/subaru/.test(src))return 'subaru-gif';if(/uruma/.test(src))return 'uruma';
   if(/kaneki/.test(src))return 'kaneki';if(/hello/.test(src))return 'hello';
   if(/kuromi/.test(src))return /template-kuromi|dark/.test(src)?'kuromi-dark':'kuromi';
@@ -73,17 +71,19 @@ function fix(){if(_busy)return;_busy=true;if(_obs)_obs.disconnect();try{
  }
  document.querySelectorAll('.bc-l4-media .bc-l4-foto,.bc-l4-testwrap .bc-l4-foto,.bc-em-box .bc-em-foto').forEach(function(foto){
   var host=foto.parentElement;if(!host)return;
+  /* remove a camada recorte antiga (duplicava a moldura) */
+  host.querySelectorAll('.bc-ficha-recorte').forEach(function(n){n.remove()});
   var frame=host.querySelector('.bc-em-frame-ov,.bc-n23-frame-ov,.bc-f24-frame-ov');
-  var box=janela(host),key=chave(host),rec=key&&RECORTES[key];
-  if(rec){
-   /* foto por baixo, exatamente na janela interna */
-   setCss(foto,'position:absolute;left:'+rec[4]+'%;top:'+rec[5]+'%;width:'+rec[6]+'%;height:'+rec[7]+'%;object-fit:cover;object-position:center;border-radius:3.5%;z-index:2;clip-path:inset(0 round 3.5%);animation:none');
+  var box=janela(host),key=chave(host),furo=key&&FUROS[key];
+  var base=host.querySelector('img.main,img.base');
+  if(furo&&base){
+   var src='assets/fichas-furo/'+key+'-furo.webp?v=furo1';
+   if(base.getAttribute('src')!==src)base.src=src;
+   setCss(base,'position:relative;z-index:2;display:block;width:100%;height:100%;object-fit:cover;border-radius:14px;background:transparent;animation:none');
+   /* foto por baixo da arte, maior que o furo p/ não sobrar vão */
+   var ex=1.5,ey=1.5;
+   setCss(foto,'position:absolute;left:'+(furo[0]-ex)+'%;top:'+(furo[1]-ey)+'%;width:'+(furo[2]+ex*2)+'%;height:'+(furo[3]+ey*2)+'%;object-fit:cover;object-position:center;border-radius:0;z-index:1;clip-path:none;animation:none');
    foto.dataset.bcFotoLock='1';
-   var ov=host.querySelector('.bc-ficha-recorte');
-   if(!ov){ov=document.createElement('img');ov.className='bc-ficha-recorte';ov.alt='';ov.draggable=false;host.appendChild(ov)}
-   var src='assets/fichas-recorte/'+key+'-recorte.webp?v=recorte4';
-   if(ov.getAttribute('src')!==src)ov.src=src;
-   setCss(ov,'position:absolute;left:'+rec[0]+'%;top:'+rec[1]+'%;width:'+rec[2]+'%;height:'+rec[3]+'%;object-fit:fill;z-index:3;pointer-events:none;background:transparent;animation:none');
   }else{
    var ix=box[2]*0.045,iy=box[3]*0.045;
    setCss(foto,'position:absolute;left:'+(box[0]+ix)+'%;top:'+(box[1]+iy)+'%;width:'+(box[2]-ix*2)+'%;height:'+(box[3]-iy*2)+'%;object-fit:cover;object-position:center;border-radius:4%;z-index:2;clip-path:inset(0 round 4%);animation:none');
