@@ -7226,7 +7226,7 @@ function buyEsp(e){
  modal('<div style="text-align:center"><span class="bc-kicker gold">LOJA BLUE CASH • '+RAR[e.rar].n+'</span>'
  +'<h2 style="margin:8px 0 6px;color:'+e.col+'">'+esc(e.name.toUpperCase())+'</h2>'
  +'<div class="bc-l2-price" style="font-size:30px">'+esc(priceOf(e))+'</div>'
- +'<p class="so" style="margin:10px auto 14px;max-width:460px;line-height:1.6">Compra pelo Pix oficial da BLUE CASH. Pagou pelo Pix oficial, a especialidade cai <b style="color:#fff"> direto no seu perfil</b> — equipar ou não você decide lá (ou aqui, agora).</p>'
+ +'<p class="so" style="margin:10px auto 14px;max-width:460px;line-height:1.6">Compra pelo Pix oficial da BLUE CASH. Pagou e a diretoria confirmou o recebimento, a especialidade cai <b style="color:#fff"> direto no seu perfil</b> — antes da confirmação nada equipa.</p>'
  +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
  +'<button type="button" class="bc-btn gold" data-bc-esp-confirm="'+e.id+'" data-bc-esp-equipnow="1">Comprar e equipar</button>'
  +'<button type="button" class="bc-btn" data-bc-esp-confirm="'+e.id+'">Comprar e guardar no perfil</button>'
@@ -8312,7 +8312,7 @@ if(typeof P!=='undefined'&&P.loja){var _loja4=P.loja;P.loja=async function(){
   if(tabs){var n=tabs.nextSibling;while(n){var nx=n.nextSibling;n.remove();n=nx}}
   var note=doc.createElement('div');note.className='bc-panel bc-l4-note';
   note.innerHTML='<b>Só jogador oficial aprovado.</b> <span class="so">Toque em <b style="color:#fff"> Testar </b> pra ver com sua foto antes. '
-   +(mode==='pontos'?'Pontos são requisito: resgatar não gasta seus pontos. Item premium não aparece aqui.':'Comprou, cai direto no seu perfil. Item de pontos não aparece aqui.')
+   +(mode==='pontos'?'Pontos são requisito: resgatar não gasta seus pontos. Item premium não aparece aqui.':'Pagou no Pix e a diretoria confirmou, cai direto no seu perfil já equipado. Item de pontos não aparece aqui.')
    +' Compra pelo Pix oficial da BLUE CASH.</span>';
   view.appendChild(note);
   var grid=doc.createElement('div');grid.className='bc-l4-grid';
@@ -8347,9 +8347,9 @@ document.addEventListener('click',function(e){
  if(bb){var f2=findItem(bb.dataset.l4buy);if(!f2)return;var it2=f2.it;
   var official=false;try{official=localStorage.getItem('bc_mock_official')==='1'||(typeof me!=='undefined'&&me&&me.bc_number!=null)}catch(x){}
   if(!official&&typeof modal==='function'){modal('<div style="text-align:center"><span class="bc-kicker gold">SÓ JOGADOR OFICIAL</span><h2 style="margin:8px 0 6px">'+esc(it2.n)+' é só pra jogador aprovado</h2><p class="so" style="margin:0 auto 14px;max-width:440px;line-height:1.6">Loja premium, loja de pontos e BLUE PASS são exclusivos de quem foi aprovado na Seleção Azul.</p><button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div>');return}
-  var o=owned();if(o.indexOf(it2.id)<0){o.push(it2.id);try{localStorage.setItem('bc_owned',JSON.stringify(o))}catch(x){}}
-  if(typeof toast==='function')toast(it2.n+' caiu direto no seu perfil!');
-  if(typeof show==='function')show();}
+  /* posse/equipar/estoque só após Pix confirmado (assets/fix24e.js);
+     este fallback nunca concede item grátis. */
+  if(typeof toast==='function')toast('Compra pelo Pix oficial: pagou e a diretoria confirmou, o item cai no seu perfil. Nada foi equipado ainda.');}
 });
 /* PASSE centavos: total máximo R$ 1,78 (20% de R$ 8,90) */
 var FREE_C=[2,3,2,4,3,5,2,4,3,6,3,4,5,3,7,4,5],PAID_C=[7,11,6,15,9,18,7,13,11,20,9,15,17,11,24,13,27];
@@ -8649,7 +8649,7 @@ window.BC_NUCLEO23={runAll:runAll,allSpecs:allSpecs,attrPoints:attrPoints};
 
 </script>
 <script src="assets/frente-banners.js?v=espacos2"></script>
-<script src="assets/loja-entradas-molduras-23-12.js?v=moldura-fluida1"></script>
+<script src="assets/loja-entradas-molduras-23-12.js?v=pix-confirm1"></script>
 <script src="assets/bc-fichas-fix23.js"></script>
 <script id="bc-catalogo-merge">
 /* Mescla BC_GFX_CATALOG (embutido) na loja visivel BC_LOJA4_CAT.
@@ -8674,7 +8674,7 @@ window.BC_NUCLEO23={runAll:runAll,allSpecs:allSpecs,attrPoints:attrPoints};
 })();
 </script>
 
-<script src="assets/blue-pass-pagamento.js?v=pass890"></script>
+<script src="assets/blue-pass-pagamento.js?v=pass890-topo1"></script>
 <style id="bc-fix24b-css">
 /* ===== FIX 24B: mini perfil publico + performance ===== */
 .bc-mini{position:relative;overflow:hidden;border-radius:18px;border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,rgba(10,16,56,.72),rgba(5,8,26,.96)),url(assets/arte-r2/bg-arena-sm.webp);background-size:cover;background-position:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
@@ -8825,5 +8825,5 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=stats2"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js?v=espacos2"></script><script src="assets/fix24e.js?v=pontos-banners1"></script><script src="assets/moldura-foto-fix.js?v=foto-atras1"></script><script src="assets/conta-test-fix.js?v=passdup2"></script>
+<script src="assets/loja-fix24c.js?v=stats2"></script><script src="assets/urgente-24-12.js"></script><script src="assets/fix24b.js?v=pix-confirm1"></script><script src="assets/fix24e.js?v=pix-confirm1"></script><script src="assets/moldura-foto-fix.js?v=foto-atras1"></script><script src="assets/conta-test-fix.js?v=passdup2"></script>
 </body></html>
