@@ -212,12 +212,12 @@ function fixReteste2237(){
  nodes.forEach(function(n){
   if(/BC-\d+\s*•\s*COFRE/.test(n.nodeValue))
    n.nodeValue=n.nodeValue.replace(/(BC-\d+\s*•\s*)COFRE/g,'$1BLUE CASH');
-  else if(n.nodeValue.trim()==='COFRE'&&n.parentElement&&n.parentElement.closest('.bc-f24d-info,.pf-head,#plficha'))
+  else if(n.nodeValue.trim()==='COFRE'&&n.parentElement&&n.parentElement.closest('.bc-f24d-info,.pf-head,#plficha,.fc,.bc-panel'))
    n.nodeValue=n.nodeValue.replace('COFRE','BLUE CASH');
  });
  /* subtitulo duplicado na aba Fichas do perfil publico */
  document.querySelectorAll('p,div,span').forEach(function(el){
-  if(el.children.length===0&&el.textContent.trim()==='As fichas do jogador — a equipada é a que aparece no perfil.')el.remove();
+  if(el.children.length===0&&/^A equipada aparece no topo do perfil\.$/.test(el.textContent.trim()))el.remove();
  });
  /* Diario Blue/Blue Apostas: nenhum botao/link de entrada no Discord */
  document.querySelectorAll('[data-lb-discord]').forEach(function(a){a.remove()});

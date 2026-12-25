@@ -57,7 +57,11 @@ function fix(){if(_busy)return;_busy=true;try{
   var frame=host.querySelector('.bc-em-frame-ov,.bc-n23-frame-ov,.bc-f24-frame-ov');
   var box=janela(host);
   if(!frame){
-   foto.style.left=box[0]+'%';foto.style.top=box[1]+'%';foto.style.width=box[2]+'%';foto.style.height=box[3]+'%';
+   /* foto DENTRO das linhas da moldura da arte: recuo interno, nunca por cima da borda */
+   var ix=box[2]*0.045,iy=box[3]*0.045;
+   foto.style.left=(box[0]+ix)+'%';foto.style.top=(box[1]+iy)+'%';
+   foto.style.width=(box[2]-ix*2)+'%';foto.style.height=(box[3]-iy*2)+'%';
+   foto.style.objectFit='cover';foto.style.borderRadius='6%';foto.style.zIndex='2';
    foto.style.clipPath='';return;
   }
   frame.style.cssText='position:absolute;left:'+box[0]+'%;top:'+box[1]+'%;width:'+box[2]+'%;height:'+box[3]+'%;object-fit:contain;z-index:4;pointer-events:none;background:transparent';
