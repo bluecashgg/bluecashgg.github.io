@@ -192,7 +192,44 @@ function fixSpaces(){
   if(nv!==v)n.nodeValue=nv;
  });
 }
-function run(){injectCss();syncPoints();fixBanners();fixPass();fixPassText();fixEntradas();fixCosmeticos();fixEmptyShop();fixAge();fixRanking();fixSpaces();dedupe();fixHollow()}
+
+/* ===== reteste 24/12 22:37 (rodada agendada) ===== */
+function fixReteste2237(){
+ /* item do BLUE PASS fora da loja (banner/moldura/especialidade Cristal/A Origem) */
+ document.querySelectorAll('.bc-l4-card').forEach(function(card){
+  if(card.querySelector('[data-l4pass]')||/VER NO BLUE PASS/i.test(card.textContent))card.remove();
+ });
+ /* especialidade no card: so o nome com aura — sem label ESPECIALIDADE
+    nem o nome repetido embaixo da caixa */
+ document.querySelectorAll('.bc-l4-card .bc-l4-espbox').forEach(function(box){
+  var sm=box.querySelector('small');if(sm)sm.remove();
+  var card=box.closest('.bc-l4-card');
+  var nm=card&&card.querySelector('.bc-l4-name');if(nm)nm.remove();
+ });
+ /* funcao na ficha/perfil e BLUE CASH ou VALKYRIA, nunca COFRE */
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(function(n){
+  if(/BC-\d+\s*•\s*COFRE/.test(n.nodeValue))
+   n.nodeValue=n.nodeValue.replace(/(BC-\d+\s*•\s*)COFRE/g,'$1BLUE CASH');
+  else if(n.nodeValue.trim()==='COFRE'&&n.parentElement&&n.parentElement.closest('.bc-f24d-info,.pf-head,#plficha'))
+   n.nodeValue=n.nodeValue.replace('COFRE','BLUE CASH');
+ });
+ /* subtitulo duplicado na aba Fichas do perfil publico */
+ document.querySelectorAll('p,div,span').forEach(function(el){
+  if(el.children.length===0&&el.textContent.trim()==='As fichas do jogador — a equipada é a que aparece no perfil.')el.remove();
+ });
+ /* Diario Blue/Blue Apostas: nenhum botao/link de entrada no Discord */
+ document.querySelectorAll('[data-lb-discord]').forEach(function(a){a.remove()});
+ /* modal Testar: imagem quebrada/vazia sobreposta a ficha (Kaneki) some */
+ document.querySelectorAll('#modc img').forEach(function(im){
+  var src=im.getAttribute('src');
+  if(!src){im.remove();return}
+  if(im.complete&&im.naturalWidth===0&&!/^data:/.test(src))im.remove();
+ });
+}
+
+function run(){fixReteste2237();injectCss();syncPoints();fixBanners();fixPass();fixPassText();fixEntradas();fixCosmeticos();fixEmptyShop();fixAge();fixRanking();fixSpaces();dedupe();fixHollow()}
 document.addEventListener('click',function(e){
  var locked=e.target.closest('[data-bc-banner-locked]');if(locked){e.preventDefault();e.stopPropagation();location.hash='#loja';if(typeof show==='function')show();return}
  var b=e.target.closest('button');if(b&&b.disabled&&/^Resgatar$/i.test(b.textContent.trim())){e.preventDefault();e.stopPropagation();if(typeof toast==='function')toast(b.title||'Pontos insuficientes.')}
