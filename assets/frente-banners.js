@@ -151,7 +151,8 @@
     '.bc-fb-ficha img{width:100%;display:block}' +
     '.bc-fb-wm{position:absolute;right:10px;bottom:34px;pointer-events:none;font:900 13px var(--font-display,Archivo,sans-serif);letter-spacing:.12em;color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000}' +
     '.bc-fb-strip{position:absolute;left:0;right:0;bottom:0;background:rgba(3,5,15,.85);color:#fff;font:700 11px var(--font-mono,monospace);letter-spacing:.12em;text-align:center;padding:6px 4px;pointer-events:none}' +
-    '.bc-fb-profile .bc-pf-banner{border-radius:18px 18px 0 0;max-height:none}' +
+    '.bc-fb-profile .bc-pf-banner{border-radius:18px 18px 0 0;max-height:none;margin:0;border-bottom:0}' +
+    '.bc-fb-profile .pf-head{border-radius:0 0 18px 18px;margin-top:0}' +
     '.bc-fb-profile .pf-head{overflow:visible;margin-top:0;border-radius:0}' +
     '.bc-fb-profile .pf-id h1{overflow-wrap:anywhere;white-space:normal}' +
     '.bc-fb-profile .plav{flex:none}' +
@@ -168,8 +169,14 @@
       name: (m && (m.nick || m.display_name)) || 'SEU NICK',
       photo: (m && (m.avatar_url || m.photo_url)) || 'logo.png',
       bc: (m && m.bc_number != null) ? ('BC-' + String(m.bc_number).padStart(3, '0')) : 'BC-000',
-      funcao: (m && m.function && String(m.function).toUpperCase() !== 'COFRE') ? String(m.function).toUpperCase()
-        : ((m && m.theme === 'Valkyria') ? 'VALKYRIA' : 'BLUE CASH'),
+      funcao: (m && m.theme === 'Valkyria') ? 'VALKYRIA' : 'BLUE CASH',
+      esp: (function () {
+        var e = '';
+        try { e = localStorage.getItem('bc_especialidade_equip') || ''; } catch (x) {}
+        if (!e && m && m.function && !/^(BLUE CASH|VALKYRIA|COFRE)$/i.test(m.function)) e = m.function;
+        if (!e && m && m.specialty) e = m.specialty;
+        return e ? String(e).toUpperCase() : '';
+      })(),
       pontos: st.points != null ? st.points : (m && m.points != null ? m.points : '—'),
       posicao: st.rank != null ? '#' + st.rank : '—',
       semana: st.week_points != null ? st.week_points : '—',
@@ -193,7 +200,9 @@
       + '<div class="card pf-head"><div class="plav"><span class="lav pl" style="width:96px;height:96px;font-size:37px"><img src="' + esc(u.photo) + '" alt="" draggable="false"></span></div>'
       + '<div class="pf-id"><div class="so" style="letter-spacing:2px;font-size:12px">' + esc(u.bc) + ' • ' + esc(u.funcao) + '</div>'
       + '<h1>' + esc(u.name) + '</h1>'
-      + '<div class="pf-ch"><span class="plsp" style="--c:#38E1FF">' + esc(u.funcao) + '</span></div></div>'
+      + '<div class="pf-ch">' + (u.esp
+          ? '<span class="plsp" style="--c:#38E1FF;text-shadow:0 0 10px rgba(56,225,255,.95),0 0 22px rgba(56,225,255,.55)">' + esc(u.esp) + '</span>'
+          : '<span class="plsp" style="--c:#38E1FF">' + esc(u.funcao) + '</span>') + '</div></div>'
       + '<div class="pf-st"><div class="hi"><b>' + esc(u.pontos) + '</b><small>PONTOS</small></div>'
       + '<div><b>' + esc(u.posicao) + '</b><small>POSIÇÃO</small></div>'
       + '<div><b>' + esc(u.semana) + '</b><small>SEMANA</small></div>'

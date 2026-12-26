@@ -93,13 +93,26 @@
       var nome = nameEl ? nameEl.textContent.trim() : '';
       if (/^Ficha /.test(nome) && !NOMES7[nome] && card.closest('.bc-l4-grid,.bc-l2-grid,.shp-g')) { card.remove(); return; }
       if (NOMES7[nome]) {
-        card.querySelectorAll('.bc-l4-price,.bc-l2-price').forEach(function (el) {
+        card.querySelectorAll('.bc-l4-price,.bc-l2-price,.bc-shop-price,.shp-p').forEach(function (el) {
           if (el.textContent.trim() !== NOMES7[nome]) el.textContent = NOMES7[nome];
         });
       }
     });
   }
+  var _lastRescue = 0;
+  function resgatarGradeAntiga() {
+    /* estado degradado (grade shop_items antiga, sem grade canônica):
+       re-renderiza uma vez por janela; show() tem trava de sequência */
+    if (!/loja/.test(location.hash)) return;
+    if (document.querySelector('.bc-l4-grid .bc-l4-card')) return;
+    if (!document.querySelector('.bc-shop-grid .bc-shop-card,.shp-g .shp-i')) return;
+    var now = Date.now();
+    if (now - _lastRescue < 4000) return;
+    _lastRescue = now;
+    if (typeof show === 'function') show();
+  }
   function run() {
+    resgatarGradeAntiga();
     canonico();
     sanitize(window.BC_LOJA4_CAT);
     sanitize(window.BC_GFX_CATALOG);

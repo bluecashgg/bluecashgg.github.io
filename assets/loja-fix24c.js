@@ -91,7 +91,10 @@ css.textContent=[
  '.bc-f24-frame-ov{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:4;pointer-events:none;background:transparent}',
  '.bc-f24-strip{margin-top:10px;text-align:center;font:700 10.5px var(--font-mono,monospace);letter-spacing:.12em;color:var(--so,#9fb0cf)}',
  '.bc-f24-wm{position:absolute;right:10px;bottom:34px;pointer-events:none;z-index:8;font:900 13px var(--font-display,sans-serif);color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000;letter-spacing:.12em}',
- '.bc-f24-profile .pf-id h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
+ '.bc-f24-profile .pf-id h1{white-space:normal;overflow-wrap:anywhere;max-width:100%}',
+ '.bc-f24-profile .bc-pf-banner{border-radius:18px 18px 0 0;margin:0;border-bottom:0}',
+ '.bc-f24-profile .pf-head{border-radius:0 0 18px 18px;margin-top:0;overflow:visible}',
+ '.bc-f24-profile .plsp{text-shadow:0 0 10px rgba(56,225,255,.95),0 0 22px rgba(56,225,255,.55)}',
  '.bc-f24-profile .pf-id{min-width:0}'
 ].join('\n');
 document.head.appendChild(css);

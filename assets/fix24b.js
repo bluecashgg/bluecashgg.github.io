@@ -12,7 +12,9 @@ var PADRAO=[
  {id:'f-kaneki',n:'Ficha Kaneki Ken animada',p:'R$ 19,90',r:'limitada',gif:1,img:'assets/gif/ficha-kaneki-animada.gif',flame:'branco',d:'Kaneki animado em preto e branco, presença pesada na ficha. Edição limitada.'},
  {id:'f-kuromi-gif',n:'Ficha Kuromi animada',p:'R$ 21,90',r:'limitada',gif:1,img:'assets/gif/ficha-kuromi-animada.gif',flame:'roxo',d:'Kuromi animada em roxo e preto: fofa, caótica e com a sua foto na ficha. Edição limitada.'},
  {id:'f-hollow',n:'Ficha Hollow Knight Ultimate',p:'R$ 10,90',r:'lock',img:'ficha-template-hallow.webp',flame:'preto',d:'O cavaleiro do vazio numa ficha escura e elegante, com a sua foto e os seus atributos.'},
- {id:'f-kuromi-dark',n:'Ficha Kuromi Dark',p:'R$ 10,90',r:'rara',img:'ficha-template-kuromi.webp',flame:'roxo',d:'Kuromi em versão dark, roxo profundo e presença pesada na ficha.'}];
+ {id:'f-kuromi-dark',n:'Ficha Kuromi Dark',p:'R$ 10,90',r:'rara',img:'ficha-template-kuromi.webp',flame:'roxo',d:'Kuromi em versão dark, roxo profundo e presença pesada na ficha.'},
+ {id:'f-uruma-v5',n:'Ficha Uruma Shun Vingança em Tinta',p:'R$ 19,90',r:'limitada',img:'assets/ficha-uruma-v5-limpa.jpg',d:'Uruma Shun em tinta, vermelho e branco, com a sua foto e os seus atributos. Edição limitada.'},
+ {id:'f-subaru-gif-manga',n:'Ficha Subaru Retorno da Morte',p:'R$ 19,90',r:'limitada',gif:1,img:'assets/fichas-v5/ficha-subaru-gif-manga.webp',d:'Subaru em animação de mangá, aura verde viva, com a sua foto e os seus atributos. Edição limitada.'}];
 if(cat.premium)cat.premium.ficha=PADRAO.slice();
 /* --- loja de pontos: listar os banners reais do catálogo GFX --- */
 var appCfg=ls('bc_app_loja_config',{});
