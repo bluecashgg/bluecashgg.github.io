@@ -317,6 +317,13 @@ window.addEventListener('click',function(e){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    if(f.cat==='entrada')testarEntrada(f);
    else if(f.cat==='especialidade')testarEspecialidade(f);
+   else if(f.cat==='banner'&&typeof window.bcBannerProfilePreview==='function'){
+    /* prévia fiel do frente-banners; este handler (window capture) roda
+       antes do dele, então delega em vez de abrir o modal antigo */
+    var card=tb.closest('.bc-l4-card');
+    window.bcBannerProfilePreview({name:f.it.n,price:f.it.p,img:f.it.img,
+     buyEl:card?card.querySelector('[data-l4buy]'):null});
+   }
    else testarPerfil(f);
    return;
   }

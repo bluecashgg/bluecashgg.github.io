@@ -23,13 +23,13 @@ function oficial(src){src=String(src||'').split('?')[0];
 window.BC_BANNER_OFICIAL=oficial;
 function limparBanners(){
  try{var eq=localStorage.getItem('bc_banner_equip_img');if(eq&&!oficial(eq))localStorage.removeItem('bc_banner_equip_img')}catch(e){}
- document.querySelectorAll('#pfBn .bc-pf-banner img,#pfBnPrev .bc-pf-banner img,.bc-f24-profile .bc-pf-banner img').forEach(function(im){
+ document.querySelectorAll('.bc-pf-banner img,#pfBn img,#pfBnPrev img').forEach(function(im){
   var s=im.getAttribute('src')||im.currentSrc||'';
   if(s&&!oficial(s)){var box=im.closest('.bc-pf-banner');
    if(box&&box.parentElement&&box.parentElement.id==='pfBnPrev')box.parentElement.innerHTML='<div class="so">Você ainda não tem banner.</div>';
-   else if(box)box.remove();}});
+   else if(box)box.remove();var host=im.closest('#pfBn');if(host)host.innerHTML='';}});
  /* fundo inline custom tambem sai */
- document.querySelectorAll('#pfBn [style*="background"],.pf-head[style*="background-image"]').forEach(function(el){
+ document.querySelectorAll('#pfBn [style*="background"],#pfBnPrev [style*="background"],.pf [style*="background-image"],.pf-head[style*="background-image"]').forEach(function(el){
   var bg=el.style.backgroundImage||'';var m=/url\(["']?([^"')]+)/.exec(bg);
   if(m&&!oficial(m[1])&&/banner|ficha-fotos|storage/.test(m[1]))el.style.backgroundImage='none';});
 }

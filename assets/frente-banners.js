@@ -151,6 +151,10 @@
     '.bc-fb-ficha img{width:100%;display:block}' +
     '.bc-fb-wm{position:absolute;right:10px;bottom:34px;pointer-events:none;font:900 13px var(--font-display,Archivo,sans-serif);letter-spacing:.12em;color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000}' +
     '.bc-fb-strip{position:absolute;left:0;right:0;bottom:0;background:rgba(3,5,15,.85);color:#fff;font:700 11px var(--font-mono,monospace);letter-spacing:.12em;text-align:center;padding:6px 4px;pointer-events:none}' +
+    '.bc-fb-profile .bc-pf-banner{border-radius:18px 18px 0 0;max-height:none}' +
+    '.bc-fb-profile .pf-head{overflow:visible;margin-top:0;border-radius:0}' +
+    '.bc-fb-profile .pf-id h1{overflow-wrap:anywhere;white-space:normal}' +
+    '.bc-fb-profile .plav{flex:none}' +
     '.bc-fb-ev-banner{margin:10px 0 2px;border-radius:12px;overflow:hidden;line-height:0;border:1px solid rgba(255,210,90,.45)}' +
     '.bc-fb-ev-banner img{width:100%;aspect-ratio:1600/420;object-fit:cover;display:block}' +
     '@media(max-width:680px){.bc-fb-name{font-size:20px}.bc-fb-av{width:62px;height:62px}.bc-fb-head{padding:12px 12px 2px}.bc-fb-ficha{margin:10px 12px 14px}}';

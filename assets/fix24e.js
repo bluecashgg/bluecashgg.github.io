@@ -269,7 +269,7 @@ function fichaKey(host,img){
  var chave=norm(src+' '+nome+' '+titulo);
  if(/ficha-kaneki-gif-ouvido/.test(src))return'kaneki-ouvido';
  if(/ficha-kokushibo-gif/.test(src))return'kokushibo-gif';
- if(/ficha-subaru-gif/.test(src))return'subaru-gif';
+ if(/subaru/.test(chave))return'subaru-gif'; /* arte furada vira fichas-furo/subaru-gif-furo.webp: sem isto campos/bolinhas/foguinho/BC somem */
  if(/ficha-kaneki-(pb-v5|gif-exemplo)/.test(src))return'kaneki-pb-v5';
  if(/ficha-reze-v5/.test(src))return'reze-v5';
  if(/ficha-sakayanagi-v5/.test(src))return'sakayanagi-v5';

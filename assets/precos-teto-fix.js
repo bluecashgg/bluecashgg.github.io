@@ -59,7 +59,48 @@
       if (nt !== t) el.textContent = nt;
     });
   }
+  /* fichas canônicas: 7 ativas, preço fixo. Estado antigo alternante
+     (Zoro/5 fichas/Hollow-Kuromi Dark R$15, preços oscilando) é
+     sobrescrito aqui e no render do index; pontos sem ficha. */
+  var FICHAS7 = {
+    'f-hello': 'R$ 23,00', 'f-kaneki': 'R$ 19,90', 'f-kuromi-gif': 'R$ 21,90',
+    'f-hollow': 'R$ 10,90', 'f-kuromi-dark': 'R$ 10,90',
+    'f-uruma-v5': 'R$ 19,90', 'f-subaru-gif-manga': 'R$ 19,90'
+  };
+  var NOMES7 = {
+    'Ficha Hello Kitty animada': 'R$ 23,00', 'Ficha Kaneki Ken animada': 'R$ 19,90',
+    'Ficha Kuromi animada': 'R$ 21,90', 'Ficha Hollow Knight Ultimate': 'R$ 10,90',
+    'Ficha Kuromi Dark': 'R$ 10,90', 'Ficha Uruma Shun Vingança em Tinta': 'R$ 19,90',
+    'Ficha Subaru Retorno da Morte': 'R$ 19,90'
+  };
+  function canonico() {
+    var cat = window.BC_LOJA4_CAT;
+    if (cat && cat.premium && Array.isArray(cat.premium.ficha)) {
+      cat.premium.ficha = cat.premium.ficha.filter(function (it) { return FICHAS7[it.id]; });
+      cat.premium.ficha.forEach(function (it) { it.p = FICHAS7[it.id]; });
+      /* faltando alguma (estado 5), completa a partir do canônico do index */
+      (window.BC_FICHAS7 || []).forEach(function (it) {
+        if (!cat.premium.ficha.some(function (x) { return x.id === it.id; }))
+          cat.premium.ficha.push(Object.assign({}, it));
+      });
+      var ordem = Object.keys(FICHAS7);
+      cat.premium.ficha.sort(function (a, b) { return ordem.indexOf(a.id) - ordem.indexOf(b.id); });
+    }
+    if (cat && cat.pontos) cat.pontos.ficha = [];
+    /* DOM: card Zoro/fora do canônico sai; preço do card canônico é o fixo */
+    document.querySelectorAll('.bc-l4-card,.bc-l2-card,.bc-shop-card').forEach(function (card) {
+      var nameEl = card.querySelector('.bc-l4-name,b');
+      var nome = nameEl ? nameEl.textContent.trim() : '';
+      if (/^Ficha /.test(nome) && !NOMES7[nome] && card.closest('.bc-l4-grid,.bc-l2-grid,.shp-g')) { card.remove(); return; }
+      if (NOMES7[nome]) {
+        card.querySelectorAll('.bc-l4-price,.bc-l2-price').forEach(function (el) {
+          if (el.textContent.trim() !== NOMES7[nome]) el.textContent = NOMES7[nome];
+        });
+      }
+    });
+  }
   function run() {
+    canonico();
     sanitize(window.BC_LOJA4_CAT);
     sanitize(window.BC_GFX_CATALOG);
     sanitizeConfig();
