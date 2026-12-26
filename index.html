@@ -1106,6 +1106,7 @@ const chips=Object.entries(SPEC).filter(([k,v])=>cur===k||(v.rare&&own.includes(
 const other=cur&&!SPEC[cur]?`<div class="spc on" style="--c:#C77DFF"><b>${esc(p.function)}</b><small>ATUAL</small></div>`:'';
 const sp=SPEC[cur]||{c:'#C77DFF'},tn=t=>`<div class="ttl k-${esc(t.k||'outro')}"><b>${esc(t.n)}</b><small>${esc(t.s||'')}${t.d?' • '+esc(t.d):''}</small></div>`;
 const shopNames={};try{const sr=await api('/rest/v1/shop_items?select=*');if(sr.ok)arr(sr.d).forEach(i=>{shopNames[i.id]=i.name;SHOPT[i.id]=i.template;if(i.flame&&i.flame!=='nenhuma')FLAMECOL[i.template]=i.flame})}catch{}
+shopNames['ficha-natal-2026']='Ficha Natal — Noite Mágica';SHOPT['ficha-natal-2026']='natal';shopNames['ficha-ano-novo-2027']='Ficha Ano Novo — Réveillon 2027';SHOPT['ficha-ano-novo-2027']='anonovo';
 const curK=fichaKey(p),NMK={natal:'Noite Mágica (Natal)',anonovo:'Feliz Ano Novo'},col=[{n:'Ficha padrão BLUE CASH',t:'PADRÃO • todo jogador tem',k:(p.theme==='Valkyria'?'fem':'azul'),use:curK==='azul'||curK==='fem'}];
 if(+bc===0)col.push({n:'Ficha exclusiva BC-000',t:'EXCLUSIVA • vale enquanto for o BC-000',k:'top1',use:curK==='top1'});if(+bc===67)col.push({n:'Ficha exclusiva BC-067',t:'EXCLUSIVA • vale enquanto for o BC-067',k:'six',use:curK==='six'});
 if(FSN)col.push({n:NMK[FSN]||'Ficha sazonal',t:'SAZONAL • por tempo limitado',k:FSN,use:curK===FSN});
@@ -8871,5 +8872,5 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=banner-fiel3"></script><script src="assets/urgente-24-12.js?v=natal25b"></script><script src="assets/fix24b.js?v=canon7"></script><script src="assets/fix24e.js?v=subaru26"></script><script src="assets/moldura-foto-fix.js?v=furo2"></script><script src="assets/evento-perfil-fix.js?v=ev26c"></script><script src="assets/conta-test-fix.js?v=perfil2"></script><script src="assets/precos-teto-fix.js?v=teto23-3"></script>
+<script src="assets/loja-fix24c.js?v=banner-fiel3"></script><script src="assets/urgente-24-12.js?v=kit26"></script><script src="assets/fix24b.js?v=canon7"></script><script src="assets/fix24e.js?v=subaru26"></script><script src="assets/moldura-foto-fix.js?v=furo2"></script><script src="assets/evento-perfil-fix.js?v=kit26"></script><script src="assets/conta-test-fix.js?v=perfil2"></script><script src="assets/precos-teto-fix.js?v=teto23-3"></script>
 </body></html>

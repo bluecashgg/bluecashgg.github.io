@@ -97,7 +97,7 @@ function eventosKit(){
  });
 }
 document.addEventListener('click',function(e){
- var b=e.target.closest&&e.target.closest('[data-bc-nv-coletar]');if(!b)return;
+ var b=e.target.closest&&e.target.closest('[data-bc-nv-coletar]');if(!b||!b.dataset.bcEvBusy)return; /* só concede local se o anti-burla validou o clique */
  var kit=KITS[b.dataset.bcNvColetar];if(!kit)return;
  try{var owned=JSON.parse(localStorage.getItem('bc_owned')||'[]');
   kit.ids.forEach(function(id){if(owned.indexOf(id)<0)owned.push(id)});
