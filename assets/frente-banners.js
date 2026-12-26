@@ -138,7 +138,7 @@
   var css = document.createElement('style');
   css.id = 'bc-frente-banners-css';
   css.textContent =
-    '.bc-fb-profile{position:relative;max-width:560px;margin:0 auto;border-radius:18px;overflow:visible;padding-bottom:26px;border:1px solid rgba(76,125,255,.45);background:#070d26;text-align:left;user-select:none;-webkit-user-select:none}' +
+    '.bc-fb-profile{display:block;gap:0;position:relative;max-width:560px;margin:0 auto;border-radius:18px;overflow:hidden;padding-bottom:0;border:1px solid rgba(76,125,255,.45);background:#070d26;text-align:left;user-select:none;-webkit-user-select:none}' +
     '.bc-fb-banner{position:relative;aspect-ratio:1600/420;line-height:0;background:#0b1e5b}' +
     '.bc-fb-banner img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.bc-fb-head{display:flex;gap:14px;align-items:center;padding:14px 16px 4px}' +
@@ -150,10 +150,10 @@
     '.bc-fb-ficha{margin:12px 16px 16px;line-height:0;border-radius:12px;overflow:hidden}' +
     '.bc-fb-ficha img{width:100%;display:block}' +
     '.bc-fb-wm{position:absolute;right:10px;bottom:34px;pointer-events:none;font:900 13px var(--font-display,Archivo,sans-serif);letter-spacing:.12em;color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000}' +
-    '.bc-fb-strip{position:absolute;left:0;right:0;bottom:0;background:rgba(3,5,15,.85);color:#fff;font:700 11px var(--font-mono,monospace);letter-spacing:.12em;text-align:center;padding:6px 4px;pointer-events:none}' +
-    '.bc-fb-profile .bc-pf-banner{border-radius:18px 18px 0 0;max-height:none;margin:0;border-bottom:0}' +
-    '.bc-fb-profile .pf-head{border-radius:0 0 18px 18px;margin-top:0}' +
-    '.bc-fb-profile .pf-head{overflow:visible;margin-top:0;border-radius:0}' +
+    '.bc-fb-strip{position:relative;background:rgba(3,5,15,.85);color:#fff;font:700 11px var(--font-mono,monospace);letter-spacing:.12em;text-align:center;padding:6px 4px;pointer-events:none}' +
+    '.bc-fb-profile .bc-pf-banner{border-radius:0;max-height:none;margin:0;border:0}' +
+    '.bc-fb-profile .pf-head{border-radius:0;margin-top:-34px;border:0;position:relative;z-index:2;background:transparent}' +
+    '.bc-fb-profile .pf-head{overflow:visible}' +
     '.bc-fb-profile .pf-id h1{overflow-wrap:anywhere;white-space:normal}' +
     '.bc-fb-profile .plav{flex:none}' +
     '.bc-fb-ev-banner{margin:10px 0 2px;border-radius:12px;overflow:hidden;line-height:0;border:1px solid rgba(255,210,90,.45)}' +
@@ -201,8 +201,8 @@
       + '<div class="pf-id"><div class="so" style="letter-spacing:2px;font-size:12px">' + esc(u.bc) + ' • ' + esc(u.funcao) + '</div>'
       + '<h1>' + esc(u.name) + '</h1>'
       + '<div class="pf-ch">' + (u.esp
-          ? '<span class="plsp" style="--c:#38E1FF;text-shadow:0 0 10px rgba(56,225,255,.95),0 0 22px rgba(56,225,255,.55)">' + esc(u.esp) + '</span>'
-          : '<span class="plsp" style="--c:#38E1FF">' + esc(u.funcao) + '</span>') + '</div></div>'
+          ? '<span class="plsp" data-fb-esp="1" style="--c:#38E1FF;text-shadow:0 0 10px rgba(56,225,255,.95),0 0 22px rgba(56,225,255,.55)">' + esc(u.esp) + '</span>'
+          : '<span class="plsp" data-fb-esp="1" style="--c:#38E1FF">' + esc(u.funcao) + '</span>') + '</div></div>'
       + '<div class="pf-st"><div class="hi"><b>' + esc(u.pontos) + '</b><small>PONTOS</small></div>'
       + '<div><b>' + esc(u.posicao) + '</b><small>POSIÇÃO</small></div>'
       + '<div><b>' + esc(u.semana) + '</b><small>SEMANA</small></div>'
@@ -219,6 +219,17 @@
     var bb = document.querySelector('[data-fb-buy]');
     if (bb) bb.onclick = function () { var el = item.buyEl; if (typeof closeM === 'function') closeM(); if (el) setTimeout(function () { el.click(); }, 60); };
     killFlames(document);
+    /* especialidade real do perfil (player_prefs_pub), igual ao #me */
+    if (!u.esp && typeof me !== 'undefined' && me && me.bc_number != null && typeof api === 'function') {
+      api('/rest/v1/player_prefs_pub?select=specialty&bc_number=eq.' + me.bc_number).then(function (r) {
+        var row = r && r.ok && r.d && r.d[0];
+        var esp = row && row.specialty ? String(row.specialty).toUpperCase() : '';
+        if (!esp) return;
+        var CORES = { 'MONSTRO': '#FF5C5C', 'FANTASMA': '#B7A6FF', 'RELÂMPAGO': '#FFE066', 'EASY GAME': '#7CFFB2', 'IMPERADOR': '#FFC21A' };
+        var chip = document.querySelector('.bc-fb-profile [data-fb-esp]');
+        if (chip) { chip.textContent = esp; chip.style.setProperty('--c', CORES[esp] || '#C77DFF'); chip.style.textShadow = '0 0 10px ' + (CORES[esp] || '#C77DFF'); }
+      }).catch(function () {});
+    }
   }
   window.bcBannerProfilePreview = profilePreview;
 
