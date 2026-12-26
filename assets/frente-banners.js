@@ -121,7 +121,7 @@
     for (var i = list.length - 1; i >= 0; i--) if (/natal/i.test(list[i].id + ' ' + list[i].n)) list.splice(i, 1);
     LOJA_BANNERS.forEach(function (b) {
       var found = list.filter(function (x) { return x.id === b.id || x.img === b.img; })[0];
-      if (found) { found.n = b.n; found.img = b.img; found.d = b.d; if (b.gif) found.gif = 1; delete found.flame; }
+      if (found) { found.n = b.n; found.p = b.p; found.r = b.r; found.img = b.img; found.d = b.d; if (b.gif) found.gif = 1; delete found.flame; }
       else {
         /* item do passe sempre por último: entra antes dele */
         var passIdx = list.findIndex(function (x) { return x.pass; });
@@ -138,7 +138,7 @@
   var css = document.createElement('style');
   css.id = 'bc-frente-banners-css';
   css.textContent =
-    '.bc-fb-profile{position:relative;max-width:520px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid rgba(76,125,255,.45);background:#070d26;text-align:left;user-select:none;-webkit-user-select:none}' +
+    '.bc-fb-profile{position:relative;max-width:560px;margin:0 auto;border-radius:18px;overflow:visible;padding-bottom:26px;border:1px solid rgba(76,125,255,.45);background:#070d26;text-align:left;user-select:none;-webkit-user-select:none}' +
     '.bc-fb-banner{position:relative;aspect-ratio:1600/420;line-height:0;background:#0b1e5b}' +
     '.bc-fb-banner img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.bc-fb-head{display:flex;gap:14px;align-items:center;padding:14px 16px 4px}' +
@@ -159,27 +159,41 @@
   /* ---------- prévia NO PERFIL ---------- */
   function meInfo() {
     var m = (typeof me !== 'undefined' && me) ? me : null;
+    var st = window.__bcMeStats || {};
     return {
-      name: (m && m.display_name) || 'SEU NICK',
+      name: (m && (m.nick || m.display_name)) || 'SEU NICK',
       photo: (m && (m.avatar_url || m.photo_url)) || 'logo.png',
       bc: (m && m.bc_number != null) ? ('BC-' + String(m.bc_number).padStart(3, '0')) : 'BC-000',
-      pontos: (m && m.points != null) ? m.points : null,
+      funcao: (m && m.function && String(m.function).toUpperCase() !== 'COFRE') ? String(m.function).toUpperCase()
+        : ((m && m.theme === 'Valkyria') ? 'VALKYRIA' : 'BLUE CASH'),
+      pontos: st.points != null ? st.points : (m && m.points != null ? m.points : '—'),
+      posicao: st.rank != null ? '#' + st.rank : '—',
+      semana: st.week_points != null ? st.week_points : '—',
+      partidas: st.games != null ? st.games : '—',
       exemplo: !m
     };
   }
   function profilePreview(item) {
-    /* item: {name, price, img, buyEl, nota} */
+    /* Prévia fiel: MESMA estrutura/classes do perfil real
+       (.pf > .bc-pf-banner + .card.pf-head > .plav/.pf-id/.pf-st),
+       banner 1600/420 conectado ao cabeçalho, avatar sobrepondo.
+       Sem ficha genérica embaixo. Nunca equipa/salva. */
     if (typeof modal !== 'function') return;
     var u = meInfo();
+    var price = (window.BC_PRECO_TETO ? BC_PRECO_TETO.map(item.price || '') : (item.price || ''));
     modal('<div style="text-align:center"><span class="bc-kicker gold">BANNER DO PERFIL • PRÉ-VISUALIZAÇÃO</span>'
       + '<h2 style="margin:8px 0 4px">' + esc(item.name) + '</h2>'
-      + (item.price ? '<div style="font:900 22px var(--font-display,Archivo,sans-serif);color:#FFC21A;margin-bottom:10px">' + esc(item.price) + '</div>' : '')
-      + '<div class="bc-fb-profile" oncontextmenu="return false">'
-      + '<div class="bc-fb-banner"><img src="' + esc(item.img) + '" alt="" draggable="false"></div>'
-      + '<div class="bc-fb-head"><div class="bc-fb-av' + (u.exemplo ? ' exemplo' : '') + '"><img src="' + esc(u.photo) + '" alt="" draggable="false"></div>'
-      + '<div style="min-width:0"><div class="bc-fb-name">' + esc(u.name) + '</div>'
-      + '<div class="bc-fb-sub">' + esc(u.bc) + ' • JOGADOR BLUE CASH' + '</div></div></div>'
-      + '<div class="bc-fb-ficha"><img src="ficha-template.webp" alt="" draggable="false"></div>'
+      + (price ? '<div style="font:900 22px var(--font-display,Archivo,sans-serif);color:#FFC21A;margin-bottom:10px">' + esc(price) + '</div>' : '')
+      + '<div class="pf bc-fb-profile" oncontextmenu="return false" style="position:relative;text-align:left">'
+      + '<div class="bc-pf-banner"><img src="' + esc(item.img) + '" alt="" draggable="false"></div>'
+      + '<div class="card pf-head"><div class="plav"><span class="lav pl" style="width:96px;height:96px;font-size:37px"><img src="' + esc(u.photo) + '" alt="" draggable="false"></span></div>'
+      + '<div class="pf-id"><div class="so" style="letter-spacing:2px;font-size:12px">' + esc(u.bc) + ' • ' + esc(u.funcao) + '</div>'
+      + '<h1>' + esc(u.name) + '</h1>'
+      + '<div class="pf-ch"><span class="plsp" style="--c:#38E1FF">' + esc(u.funcao) + '</span></div></div>'
+      + '<div class="pf-st"><div class="hi"><b>' + esc(u.pontos) + '</b><small>PONTOS</small></div>'
+      + '<div><b>' + esc(u.posicao) + '</b><small>POSIÇÃO</small></div>'
+      + '<div><b>' + esc(u.semana) + '</b><small>SEMANA</small></div>'
+      + '<div><b>' + esc(u.partidas) + '</b><small>PARTIDAS</small></div></div></div>'
       + '<div class="bc-fb-wm" aria-hidden="true">BLUE CASH</div>'
       + '<div class="bc-fb-strip">© BLUE CASH • PRÉ-VISUALIZAÇÃO • NADA FOI EQUIPADO</div>'
       + '</div>'
@@ -187,7 +201,7 @@
       + (u.exemplo ? ' (entre com o Discord para ver com a sua foto e o seu nome)' : '')
       + '. ' + esc(item.nota || 'Testar é só prévia com marca d\'água: não equipa e não salva nada.') + '</p>'
       + '<div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px">'
-      + (item.buyEl ? '<button type="button" class="bc-btn gold" data-fb-buy="1">Comprar' + (item.price && item.price.indexOf('R$') === 0 ? ' • ' + esc(item.price) : '') + '</button>' : '')
+      + (item.buyEl ? '<button type="button" class="bc-btn gold" data-fb-buy="1">Comprar' + (price && price.indexOf('R$') === 0 ? ' • ' + esc(price) : '') + '</button>' : '')
       + '<button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div></div>');
     var bb = document.querySelector('[data-fb-buy]');
     if (bb) bb.onclick = function () { var el = item.buyEl; if (typeof closeM === 'function') closeM(); if (el) setTimeout(function () { el.click(); }, 60); };

@@ -48,8 +48,12 @@ function desativar(it,motivo){
    catálogo/app manda, se vier definido): LOCK 1, LIMITADA GIF 3,
    LIMITADA 5, MÍTICA 5, LENDÁRIA 10. Evento e passe não têm estoque. */
 var ESTOQUE_GIF={'f-hello':3,'f-kaneki':3,'f-kuromi-gif':3};
+/* Kuromi Dark é RARA sem GIF, mas a edição dela tem 3 unidades (descrição
+   da ficha): sem isto o RESTAM sumia porque rara não tem estoque por regra. */
+var ESTOQUE_ESPECIAL={'f-kuromi-dark':3};
 function estoqueTotal(it){
  if(!it||it.evento||it.pass||it.p==='EVENTO')return null;
+ if(ESTOQUE_ESPECIAL[it.id]!=null)return ESTOQUE_ESPECIAL[it.id];
  if(it.estoqueTotal!=null)return it.estoqueTotal;
  if(ESTOQUE_GIF[it.id]!=null)return ESTOQUE_GIF[it.id];
  if(it.r==='lock')return 1;
@@ -305,7 +309,9 @@ css.textContent=[
  '.bc-f24d-fogo{position:absolute;pointer-events:none}',
  /* entrada por cima das infos, selo e marca acima dela */
  '.bc-l4-media img.entrada-gif,.bc-l4-testwrap img.ov{z-index:8!important;transition:opacity .35s ease}',
- '.bc-l4-media .bc-l4-seal{z-index:9!important}',
+ '.bc-l4-media .bc-l4-seal{position:absolute!important;left:10px!important;top:10px!important;right:auto!important;bottom:auto!important;z-index:12!important}',
+ '.bc-l4-media>.bc-n23-outer,.bc-l4-testwrap>.bc-n23-outer{display:block!important;visibility:visible!important;opacity:1!important}',
+ '.bc-f24d-flames .bc-f24d-fogo{display:block!important;visibility:visible!important;opacity:1!important}',
  '.bc-l4-testwrap .bc-l4-wm{z-index:10!important}',
  '.bc-f24d-entrada-off{opacity:0!important}',
  /* estoque limitada + hierarquia banner */
@@ -339,6 +345,33 @@ function alignFrame(host,L,foto){
  var ix=L.foto[2]*v/100,iy=L.foto[3]*v/100;
  foto.style.cssText='position:absolute;z-index:3;object-fit:cover;border-radius:6%;clip-path:inset(0 round 6%);left:'+(L.foto[0]+ix)+'%;top:'+(L.foto[1]+iy)+'%;width:'+(L.foto[2]-2*ix)+'%;height:'+(L.foto[3]-2*iy)+'%';
 }
+/* chama externa + foguinhos: UMA camada de cada, sempre presentes.
+   Foguinho por coluna: dx[coluna] x dy[linha], só nas bolinhas preenchidas
+   (attrs[linha]); asset original recolorido 2 cores pelo filtro do tema. */
+function ensureFx(host,L,u){
+ host.querySelectorAll('.bc-f24d-chama-wrap').forEach(function(n){n.remove()});
+ var outers=host.querySelectorAll(':scope > .bc-n23-outer');
+ var chama=outers[0]||null;
+ for(var oi=1;oi<outers.length;oi++)outers[oi].remove();
+ if(!chama){
+  chama=document.createElement('div');
+  chama.className='bc-n23-outer';chama.setAttribute('aria-hidden','true');
+  host.insertBefore(chama,host.firstChild);
+ }
+ chama.classList.remove('bc-fx23-outer');
+ chama.style.display='block';chama.style.visibility='visible';chama.style.opacity='1';
+ chama.style.filter=L.filtro||'';
+ host.classList.add('bc-f24d-has-chama');host.classList.remove('bc-fx23-hasouter');
+ var esperado=u.attrs.reduce(function(a,b){return a+b},0);
+ var atual=host.querySelector('.bc-f24d-flames');
+ if(atual&&atual.querySelectorAll('.bc-f24d-fogo').length===esperado
+    &&!host.querySelector('.bc-n23-flames'))return;
+ host.querySelectorAll('.bc-n23-flames,.bc-f24d-flames').forEach(function(n){n.remove()});
+ var fh='<div class="bc-f24d-flames" aria-hidden="true">';
+ for(var ri=0;ri<5;ri++)for(var i=0;i<u.attrs[ri];i++)
+  fh+='<img class="bc-f24d-fogo" data-col="'+i+'" data-row="'+ri+'" src="'+(L.fogoSrc||'assets/fx/fogo-ponto-crop.webp')+'" alt="" draggable="false" style="left:'+L.dx[i]+'%;top:'+L.dy[ri]+'%;width:'+L.fogoW+'%;transform:translate(-50%,'+L.fogoY+'%);filter:'+L.filtro+'">';
+ host.insertAdjacentHTML('beforeend',fh+'</div>');
+}
 function decorate(host){
  if(!host||host.classList.contains('banner'))return;
  if(host.querySelector('.bc-l4-framebox'))return; /* moldura: sem ficha */
@@ -353,10 +386,12 @@ function decorate(host){
   var h2=modalBox.querySelector('h2');if(h2&&h2.textContent.trim())espNome=h2.textContent.trim();
  }
  var sig=key+'|'+u.nome+'|'+u.idade+'|'+u.funcao+'|'+espNome+'|'+u.bc+'|'+u.attrs.join(',')+'|'+u.foto;
- if(host.dataset.f24dSig===sig&&host.querySelector('.bc-f24d-flames')){
-  /* camadas antigas podem decorar depois: tira duplicado e reposiciona a foto */
-  host.querySelectorAll('.bc-fx23-outer,.bc-n23-flames,.bc-fx23-ov,.bc-fx23-esp,.bc-n23-esp-nome,.bc-f24d-chama-wrap')
+ if(host.dataset.f24dSig===sig){
+  /* camadas antigas podem decorar depois: tira duplicado, garante chama
+     ao redor + foguinhos por coluna e reposiciona a foto */
+  host.querySelectorAll('.bc-fx23-ov,.bc-fx23-esp,.bc-n23-esp-nome')
    .forEach(function(n){n.remove()});
+  ensureFx(host,L,u);
   var ft=host.querySelector('.bc-l4-foto');
   if(ft&&!ft.dataset.bcFotoLock){ft.style.cssText='position:absolute;z-index:3;object-fit:cover;border-radius:4%;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%';alignFrame(host,L,ft)}
   return;
@@ -364,16 +399,7 @@ function decorate(host){
  host.dataset.f24dSig=sig;host.dataset.f24dFicha=key;
  /* chama ORIGINAL do site: fogo-moldura.webp em border-image (.bc-n23-outer),
     recolorida pelo filtro do tema — sistema que já existia, nada de chama nova */
- host.querySelectorAll('.bc-f24d-chama-wrap').forEach(function(n){n.remove()});
- var chama=host.querySelector('.bc-n23-outer');
- if(!chama){
-  chama=document.createElement('div');
-  chama.className='bc-n23-outer';
-  chama.setAttribute('aria-hidden','true');
-  host.insertBefore(chama,host.firstChild);
- }
- chama.style.filter=L.filtro||'';
- host.classList.add('bc-f24d-has-chama');
+ ensureFx(host,L,u);
  if(/-v5$/.test(key)&&!host.querySelector('.bc-f24h-shine')){
   var shine=document.createElement('div');shine.className='bc-f24h-shine';
   shine.setAttribute('aria-hidden','true');host.appendChild(shine);
@@ -401,12 +427,7 @@ function decorate(host){
   +ov(u.bc,L.num,L.numSize||4.6,'font-weight:900;background:transparent;padding:0')
     +'<div class="bc-f24d-esp" style="left:'+(L.esp[0]-w/2)+'%;top:'+L.esp[1]+'%;width:'+w+'%;font-size:'+fs+'cqw;color:'+cores.col+';background:transparent;padding:0;text-shadow:0 0 .55cqw '+cores.col+',0 0 1.1cqw '+cores.col2+'">'+esc(String(espNome).toUpperCase())+'</div>';
  host.insertAdjacentHTML('beforeend',h);
- /* foguinhos pelos atributos reais, posição individual da ficha */
- host.querySelectorAll('.bc-n23-flames,.bc-f24d-flames').forEach(function(n){n.remove()});
- var fh='<div class="bc-f24d-flames" aria-hidden="true">';
- for(var ri=0;ri<5;ri++)for(var i=0;i<u.attrs[ri];i++)
-  fh+='<img class="bc-f24d-fogo" src="'+(L.fogoSrc||'assets/fx/fogo-ponto-crop.webp')+'" alt="" draggable="false" style="left:'+L.dx[i]+'%;top:'+L.dy[ri]+'%;width:'+L.fogoW+'%;transform:translate(-50%,'+L.fogoY+'%);filter:'+L.filtro+'">';
- host.insertAdjacentHTML('beforeend',fh+'</div>');
+ /* foguinhos/chama já garantidos por ensureFx (uma camada, por coluna) */
 }
 /* aura própria também no contorno do testar especialidade */
 function auraTestar(){
@@ -482,6 +503,22 @@ function cardsLoja(){
   var id=btn&&(btn.dataset.l4buy||btn.dataset.l4test||btn.dataset.f24Equip);if(!id)return;
   var f=findItem(id);if(!f)return;
   if(f.cat==='banner'&&f.it.r==='limitada')card.classList.add('bc-f24d-limitada');
+  /* selo de raridade (LIMITADA/LOCK/etc.) SEMPRE no topo da arte, um só */
+  var media=card.querySelector('.bc-l4-media');
+  if(media){
+   var seals=card.querySelectorAll('.bc-l4-seal');
+   var seal=seals[0]||null;
+   for(var si=1;si<seals.length;si++)seals[si].remove();
+   if(!seal&&f.it.r){
+    seal=document.createElement('span');
+    seal.className='bc-l4-seal bc-rar-'+f.it.r;
+    seal.textContent=String(f.it.r).toUpperCase()+(f.it.gif?' • GIF':'');
+   }
+   if(seal){
+    if(seal.parentElement!==media)media.appendChild(seal);
+    seal.style.cssText='position:absolute;left:10px;top:10px;right:auto;bottom:auto;z-index:12';
+   }
+  }
   /* RESTAM x/y logo abaixo do preço, nunca solto sobre a arte/nome */
   card.querySelectorAll('.bc-l4-media .bc-f24d-stock,.bc-l4-name .bc-f24d-stock').forEach(function(n){n.remove()});
   var price=card.querySelector('.bc-l4-price');
@@ -515,11 +552,23 @@ function cardsLoja(){
      eqBtn.className='bc-btn pri';eqBtn.dataset.f24Equip=f.it.id;eqBtn.textContent='Equipar';
      foot.insertBefore(eqBtn,foot.firstChild)}
    }
-  }else if(buy){
-   var r=restam(f.it);
-   if(r!=null&&r<=0){buy.disabled=true;buy.textContent='Esgotada';buy.style.opacity='.5'}
-   else if(pedidoPendente(f.it.id)){buy.disabled=false;buy.style.opacity='';
-    buy.textContent='Pix pendente — ver';buy.title='Pedido aguardando confirmação do pagamento';}
+  }else{
+   /* sem botão de comprar (ex.: Hollow LOCK): cria antes do Testar.
+      LOCK é raridade, não trava de compra. */
+   if(!buy&&!eqBtn){
+    buy=document.createElement('button');buy.type='button';
+    buy.className='bc-btn gold';buy.dataset.l4buy=f.it.id;buy.textContent='Comprar';
+    var testBtn=foot.querySelector('[data-l4test]');
+    if(testBtn)foot.insertBefore(buy,testBtn);else foot.appendChild(buy);
+   }
+   if(buy){
+    var r=restam(f.it);
+    if(r!=null&&r<=0){buy.disabled=true;buy.textContent='Esgotada';buy.style.opacity='.5'}
+    else if(pedidoPendente(f.it.id)){buy.disabled=false;buy.style.opacity='';
+     buy.textContent='Pix pendente — ver';buy.title='Pedido aguardando confirmação do pagamento';}
+    else{buy.disabled=false;buy.removeAttribute('aria-disabled');buy.style.opacity='';
+     if(/esgotada|lock/i.test(buy.textContent))buy.textContent='Comprar';}
+   }
   }
  });
  /* modal testar/comprar: RESTAM junto ao título e botão vira Equipar */
@@ -535,6 +584,9 @@ function cardsLoja(){
    if(ownedIds().indexOf(mf.it.id)>=0){
     mb.textContent=equipado(mf)?rotuloEquipado(mf):'Equipar';
     mb.disabled=equipado(mf);
+   }else if(restam(mf.it)==null||restam(mf.it)>0){
+    /* LOCK/limitada disponível: Comprar clicável no modal também */
+    mb.disabled=false;mb.removeAttribute('aria-disabled');mb.style.opacity='';
    }
   }
  }
@@ -874,7 +926,7 @@ new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,80)})
 loadPlayer();
 run();setTimeout(run,500);setTimeout(run,1500);
 window.BC_FIX24D={layouts:LAYOUTS,entradasOk:ENTRADAS_OK,bannerLimitados:BANNER_LIMITADOS,
- estoqueGif:ESTOQUE_GIF,estoqueTotal:estoqueTotal,restam:restam,
+ estoqueGif:ESTOQUE_GIF,estoqueEspecial:ESTOQUE_ESPECIAL,estoqueTotal:estoqueTotal,restam:restam,
  equipado:equipado,jogadorOficial:jogadorOficial,player:getPlayer,run:run,
  abrirPix:abrirPix,pedidoPendente:pedidoPendente,conceder:conceder};
 })();

@@ -56,9 +56,11 @@ function fix(){if(_busy)return;_busy=true;if(_obs)_obs.disconnect();try{
  /* arte furada: [innerL,innerT,innerW,innerH] % da ficha (medido na arte).
     A arte (assets/fichas-furo/*-furo.webp) tem o interior da janela transparente;
     a foto fica POR BAIXO dela, um pouco maior que o furo. Uma moldura só. */
+ /* bbox EXATO do alpha transparente de cada arte furada (medido no arquivo):
+    Kaneki/Kuromi puxam p/ direita, Hollow por baixo, Kuromi Dark sem vão */
  var FUROS={
-  hello:[59.4,6.4,37.3,39.7],kaneki:[58.0,5.6,37.4,39.8],kuromi:[59.4,6.4,37.0,39.0],
-  hollow:[59.6,7.6,36.8,39.8],'kuromi-dark':[60.6,13.6,32.8,33.8],
+  hello:[58.75,5.62,38.54,41.04],kaneki:[58.75,5.62,37.19,40.31],kuromi:[58.75,5.75,38.25,40.25],
+  hollow:[58.93,6.94,38.04,40.99],'kuromi-dark':[59.97,13.0,33.97,34.93],
   uruma:[4.1,4.1,26.3,26.3],'subaru-gif':[4.1,4.1,26.3,26.3]};
  function chave(host){
   var k=host.dataset.f24dFicha;if(k&&FUROS[k])return k;
@@ -77,11 +79,13 @@ function fix(){if(_busy)return;_busy=true;if(_obs)_obs.disconnect();try{
   var box=janela(host),key=chave(host),furo=key&&FUROS[key];
   var base=host.querySelector('img.main,img.base');
   if(furo&&base){
-   var src='assets/fichas-furo/'+key+'-furo.webp?v=furo1';
+   var src='assets/fichas-furo/'+key+'-furo.webp?v=furo2';
    if(base.getAttribute('src')!==src)base.src=src;
-   setCss(base,'position:relative;z-index:2;display:block;width:100%;height:100%;object-fit:cover;border-radius:14px;background:transparent;animation:none');
-   /* foto por baixo da arte, maior que o furo p/ não sobrar vão */
-   var ex=1.5,ey=1.5;
+   /* host quadrado + arte absoluta fill: % da foto = % da arte, sem crop */
+   if(host.style.aspectRatio!=='1 / 1'){host.style.aspectRatio='1 / 1';host.style.position='relative'}
+   setCss(base,'position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;object-fit:fill;border-radius:14px;background:transparent;animation:none');
+   /* foto por baixo da arte, 0.8% maior que o furo p/ não sobrar vão nas bordas */
+   var ex=0.8,ey=0.8;
    setCss(foto,'position:absolute;left:'+(furo[0]-ex)+'%;top:'+(furo[1]-ey)+'%;width:'+(furo[2]+ex*2)+'%;height:'+(furo[3]+ey*2)+'%;object-fit:cover;object-position:center;border-radius:0;z-index:1;clip-path:none;animation:none');
    foto.dataset.bcFotoLock='1';
   }else{
@@ -89,16 +93,17 @@ function fix(){if(_busy)return;_busy=true;if(_obs)_obs.disconnect();try{
    setCss(foto,'position:absolute;left:'+(box[0]+ix)+'%;top:'+(box[1]+iy)+'%;width:'+(box[2]-ix*2)+'%;height:'+(box[3]-iy*2)+'%;object-fit:cover;object-position:center;border-radius:4%;z-index:2;clip-path:inset(0 round 4%);animation:none');
    foto.dataset.bcFotoLock='1';
   }
-  if(frame)setCss(frame,'position:absolute;left:'+box[0]+'%;top:'+box[1]+'%;width:'+box[2]+'%;height:'+box[3]+'%;object-fit:contain;z-index:4;pointer-events:none;background:transparent;animation:none');
+  var fb=furo||box;if(frame)setCss(frame,'position:absolute;left:'+fb[0]+'%;top:'+fb[1]+'%;width:'+fb[2]+'%;height:'+fb[3]+'%;object-fit:contain;z-index:4;pointer-events:none;background:transparent;animation:none');
  });
-}finally{_busy=false;if(_obs)_obs.observe(document.body,{childList:true,subtree:true})}}
+}finally{_busy=false;if(_obs)_obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']})}}
 var t=null;
 _obs=new MutationObserver(function(muts){
+ if(muts.some(function(m){return m.type==='attributes'})){clearTimeout(t);t=setTimeout(fix,60);return}
  /* só reage se entrou ficha/moldura/foto nova — mutação de texto/contador não re-renderiza */
  var rel=muts.some(function(m){return Array.prototype.some.call(m.addedNodes,function(n){
   return n.nodeType===1&&(n.matches&&n.matches('.bc-l4-media,.bc-l4-testwrap,.bc-l4-foto,.bc-em-foto,.bc-l4-framebox,.pf-head,.bc-em-box')||n.querySelector&&n.querySelector('.bc-l4-foto,.bc-em-foto,.bc-l4-framebox'))})});
  if(!rel)return;clearTimeout(t);t=setTimeout(fix,60)});
-_obs.observe(document.body,{childList:true,subtree:true});
+_obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 fix();setTimeout(fix,300);setTimeout(fix,1000);
 window.BC_MOLDURA_FOTO_FIX=fix;
 })();

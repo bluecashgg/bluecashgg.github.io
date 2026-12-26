@@ -88,10 +88,31 @@ function dedupe(){
  ['[data-pft]','.pf-pane[data-pf]'].forEach(function(sel){var s={};document.querySelectorAll(sel).forEach(function(el){var k=el.dataset.pft||el.dataset.pf;if(s[k])el.remove();else s[k]=1})});
 }
 function fixHollow(){
- document.querySelectorAll('.bc-l4-card,.bc-panel,.card').forEach(function(card){
+ var owned=arr(ls('bc_owned',[])).map(function(x){return String(x&&x.id||x)});
+ var tem=owned.indexOf('f-hollow')>=0;
+ document.querySelectorAll('.bc-l4-card').forEach(function(card){
   if(!/Hollow Knight Ultimate/i.test(card.textContent))return;
-  card.querySelectorAll('button').forEach(function(b){if(/comprar|equipar/i.test(b.textContent)){b.disabled=false;b.removeAttribute('aria-disabled')}});
-  var badges=card.querySelectorAll('.bc-rar,.bc-pill,[class*="rar"]');badges.forEach(function(x,i){if(i&&/lock/i.test(x.textContent))x.remove()});
+  /* LOCK = raridade no topo da arte, um selo só; não trava a compra */
+  var media=card.querySelector('.bc-l4-media');
+  var badges=card.querySelectorAll('.bc-l4-seal');
+  badges.forEach(function(x,i){
+   if(i){x.remove();return}
+   if(media&&x.parentElement!==media)media.appendChild(x);
+   x.style.cssText='position:absolute;left:10px;top:10px;right:auto;bottom:auto;z-index:12';
+  });
+  var foot=card.querySelector('.bc-l4-btns')||card.querySelector('.bc-l4-foot');
+  if(!foot||tem)return;
+  var buy=foot.querySelector('[data-l4buy="f-hollow"],[data-l4buy]');
+  if(!buy){
+   buy=document.createElement('button');buy.type='button';
+   buy.className='bc-btn gold';buy.dataset.l4buy='f-hollow';buy.textContent='Comprar';
+   var test=foot.querySelector('[data-l4test]');
+   if(test)foot.insertBefore(buy,test);else foot.appendChild(buy);
+  }
+  if(!/esgotada/i.test(buy.textContent)){
+   buy.disabled=false;buy.removeAttribute('aria-disabled');buy.style.opacity='';
+   if(/lock/i.test(buy.textContent))buy.textContent='Comprar';
+  }
  });
 }
 
