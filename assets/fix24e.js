@@ -50,7 +50,7 @@ function desativar(it,motivo){
 var ESTOQUE_GIF={'f-hello':3,'f-kaneki':3,'f-kuromi-gif':3};
 /* Kuromi Dark é RARA sem GIF, mas a edição dela tem 3 unidades (descrição
    da ficha): sem isto o RESTAM sumia porque rara não tem estoque por regra. */
-var ESTOQUE_ESPECIAL={'f-kuromi-dark':3};
+var ESTOQUE_ESPECIAL={'f-kuromi-dark':3,'f-subaru-gif-manga':3}; /* Subaru LIMITADA GIF=3 baseline; sem trava oscilava p/ 5 quando gif caía */
 function estoqueTotal(it){
  if(!it||it.evento||it.pass||it.p==='EVENTO')return null;
  if(ESTOQUE_ESPECIAL[it.id]!=null)return ESTOQUE_ESPECIAL[it.id];
@@ -170,6 +170,7 @@ if(window.BC_GFX_CATALOG&&window.BC_GFX_CATALOG.premium&&window.BC_GFX_CATALOG.p
  window.BC_GFX_CATALOG.premium.ficha=window.BC_GFX_CATALOG.premium.ficha.filter(function(it){return FICHAS_ATIVAS.indexOf(it.id)>=0});
 if(cat.premium&&cat.premium.ficha)cat.premium.ficha.forEach(function(it){
  if(ESTOQUE_GIF[it.id]!=null){it.r='limitada';it.gif=1;it.estoqueTotal=ESTOQUE_GIF[it.id]}
+ if(ESTOQUE_ESPECIAL[it.id]!=null)it.estoqueTotal=ESTOQUE_ESPECIAL[it.id];
 });
 /* banners: limitados só os 3; resto rara; hierarquia na ordem e no preço */
 var BANNER_LIMITADOS=['hello-kitty-pink','kuromi-chaos','sae-maestro'];

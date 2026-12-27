@@ -55,7 +55,7 @@ main{padding:calc(22px + env(safe-area-inset-top)) 28px 60px;max-width:1180px;wi
 .btn.pri{background:linear-gradient(135deg,#0022F8,#2B6BFF);color:#fff;border-color:transparent;box-shadow:0 6px 20px #0022F855}.btn.bad{color:var(--bad);border-color:var(--bad);background:#FF3B5C14}.btn:disabled{opacity:.4;cursor:default}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .card{position:relative;background:#0A0F24E6;border:1px solid var(--ln);border-radius:16px;padding:18px;transition:.22s}.card:hover{border-color:#4FD1FF66;transform:translateY(-2px);box-shadow:0 10px 30px #0022F822}
-.lbl{font:12px Consolas,monospace;color:var(--so);letter-spacing:1px;margin-bottom:8px}.big{font-size:42px;font-weight:700;color:var(--cy);line-height:1}.so{color:var(--so)}
+.lbl{font:12px Consolas,monospace;color:var(--so);letter-spacing:1px;margin-bottom:8px}.big{font-size:42px;font-weight:700;color:var(--cy);line-height:1}.so{color:var(--so);word-spacing:.07em}
 .vs{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,38px);text-align:center;margin:10px 0}.vs .lg{width:clamp(70px,16vw,110px);height:clamp(70px,16vw,110px);margin:auto;display:grid;place-items:center}
 .vs img{width:100%;height:100%;object-fit:contain}.pent{clip-path:polygon(50% 0,100% 36%,81% 95%,19% 95%,0 36%);background:#14226A;color:var(--gold);font-weight:700;font-size:28px;width:100%;height:100%;display:grid;place-items:center}
 .VS{font-size:clamp(40px,9vw,72px);font-weight:700;animation:gl 1.3s infinite alternate}@keyframes gl{from{text-shadow:0 0 8px #4FD1FF}to{text-shadow:0 0 34px #4FD1FF,0 0 8px #4FD1FF}}
@@ -749,9 +749,9 @@ modal(`<h2 style="margin-top:0">Desafiar a BLUE CASH</h2>
 <label class="lbl">PLATAFORMA</label><select id="ch4"><option value="Mobile">Mobile</option><option value="Emulador">Emulador</option><option value="Misto">Misto (mobile + emulador)</option></select>
 <label class="chk"><input type="checkbox" id="ch8"> Nosso time é feminino ♀</label>
 <div id="chEm" style="display:none"><label class="lbl">QUANTOS JOGADORES NO EMULADOR? (1 A 3)</label><select id="ch7"><option>1</option><option>2</option><option>3</option></select></div>
-<div class="infobox"><b>Horário: </b> entre no Discord para decidir um horário. Assim que a staff autorizar, você entra na lista <b>“Na Mira”</b>.</div>
+<div class="infobox"><b>Horário:</b>  entre no Discord para decidir um horário. Assim que a staff autorizar, você entra na lista <b>“Na Mira”</b>.</div>
 <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="chs">ENVIAR DESAFIO</button><button class="btn" data-discord="1">ENTRAR NO DISCORD</button><button class="btn" onclick="closeM()">FECHAR</button></div></div>
-<div id="cm-dc" style="display:none"><div class="infobox">Entre no servidor da BLUE CASH e abra o <b> chat de desafios</b>. Diga o nome da organização, o formato (MD1, MD3 ou MD5), a plataforma e a modalidade. A staff responde por lá e combina o horário com você.</div><div class="row" style="flex-wrap:wrap"><button class="btn pri" data-discord="1">ENTRAR NO DISCORD</button><button class="btn" onclick="closeM()">FECHAR</button></div></div>`);
+<div id="cm-dc" style="display:none"><div class="infobox">Entre no servidor da BLUE CASH e abra o  <b>chat de desafios</b>. Diga o nome da organização, o formato (MD1, MD3 ou MD5), a plataforma e a modalidade. A staff responde por lá e combina o horário com você.</div><div class="row" style="flex-wrap:wrap"><button class="btn pri" data-discord="1">ENTRAR NO DISCORD</button><button class="btn" onclick="closeM()">FECHAR</button></div></div>`);
 const M=$('#modc');M.querySelectorAll('[data-xcm]').forEach(b=>b.onclick=()=>{M.querySelectorAll('[data-xcm]').forEach(x=>x.classList.toggle('on',x===b));$('#cm-site').style.display=b.dataset.xcm==='site'?'':'none';$('#cm-dc').style.display=b.dataset.xcm==='dc'?'':'none'});
 $('#ch4').onchange=()=>$('#chEm').style.display=$('#ch4').value==='Misto'?'':'none';
 const pick=()=>$('#chlf').click();$('#chlp').onclick=pick;$('#chlb').onclick=pick;
@@ -764,7 +764,7 @@ const b=$('#chs');b.disabled=true;b.textContent='ENVIANDO…';const back=()=>{b.
 const u=await upLogo(chLogo);if(!u){back();return toast('Não foi possível enviar a logo. Tente outra imagem.')}
 const r=await api('/rest/v1/challenges',{m:'POST',json:{user_id:me.id,org_name:o,logo_url:u,contact:c,best_of:+$('#ch3').value.slice(2),modality:$('#ch6').value.trim()||'4x4',platform:platStr($('#ch4').value,+$('#ch7').value||1),...($('#ch8').checked?{fem:true}:{})},h:{Prefer:'return=minimal'}});
 if(!r.ok){back();return toast(r.s===403||r.s===401?'Você já tem 3 desafios em análise. Aguarde a staff responder.':'Não foi possível enviar o desafio agora. Tente de novo.')}
-modal(`<h2 style="margin-top:0">Desafio enviado!</h2><p>A staff da BLUE CASH vai analisar. Assim que autorizar, a sua organização entra na lista <b>“Na Mira”</b>.</p><div class="infobox">🕒 <b>Próximo passo: </b> entre no Discord para decidir o horário do confronto.</div><div class="row" style="flex-wrap:wrap"><button class="btn pri" data-discord="1">ENTRAR NO DISCORD</button><button class="btn" onclick="closeM()">FECHAR</button></div>`);
+modal(`<h2 style="margin-top:0">Desafio enviado!</h2><p>A staff da BLUE CASH vai analisar. Assim que autorizar, a sua organização entra na lista <b>“Na Mira”</b>.</p><div class="infobox">🕒 <b>Próximo passo:</b>  entre no Discord para decidir o horário do confronto.</div><div class="row" style="flex-wrap:wrap"><button class="btn pri" data-discord="1">ENTRAR NO DISCORD</button><button class="btn" onclick="closeM()">FECHAR</button></div>`);
 if(tab==='matches')show()}
 
 /* ---- torneios: dados e modelo do chaveamento (qualquer quantidade de times, 2 a 64) ---- */
@@ -894,7 +894,7 @@ function tnEditM(id){const t=id?TN[id]:null;TE={id:t?t.id:null,theme:(t?.data?.t
 modal(`<h2 style="margin-top:0">${t?'Editar torneio':'Novo torneio'}</h2><label class="lbl">NOME DO TORNEIO</label><input id="tn1" maxlength="60" placeholder="Ex.: Copa Revela 2026" value="${esc(t?.name||'')}">
 <div class="two"><div><label class="lbl">QUANTOS TIMES (2 A 64)</label><input id="tn2" type="number" min="2" max="64" inputmode="numeric" value="${TE.size}"></div><div><label class="lbl">FORMATO</label><select id="tn3">${['MD1','MD3','MD5'].map(x=>`<option${x===(t?.format||'MD1')?' selected':''}>${x}</option>`).join('')}</select></div></div>
 <label class="lbl">TEMA DO TORNEIO (SÓ ESTE TORNEIO MUDA DE COR)</label><div class="thsw" id="tnth">${Object.entries(TNTH).map(([k,v])=>`<button type="button" title="${v.n}" data-th="${k}" class="${k===TE.theme?'on':''}" style="background:linear-gradient(135deg,${v.cy},${v.pri});--c:${v.cy}"></button>`).join('')}</div>
-<div class="so" style="font-size:14px">Toque no <b style="color:#FF2E88">♀ </b> para marcar time feminino (fica rosa no chaveamento e no cartão). Qualquer quantidade funciona (ex.: 10, 12, 20). O chaveamento divide em dois lados e, se faltar adversário, o time avança direto (BYE automático). A ordem da lista monta a 1ª fase.</div>
+<div class="so" style="font-size:14px">Toque no <b style="color:#FF2E88">♀</b>  para marcar time feminino (fica rosa no chaveamento e no cartão). Qualquer quantidade funciona (ex.: 10, 12, 20). O chaveamento divide em dois lados e, se faltar adversário, o time avança direto (BYE automático). A ordem da lista monta a 1ª fase.</div>
 <div class="row" style="flex-wrap:wrap"><button class="btn" id="tnbc">+ BLUE CASH</button><button class="btn" id="tnsh">SORTEAR ORDEM</button></div><div id="tnr"></div>
 <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="tns">SALVAR TORNEIO</button><button class="btn" onclick="closeM()">CANCELAR</button></div>`);teRows();
 $('#tnth').onclick=e=>{const b=e.target.closest('button[data-th]');if(!b)return;TE.theme=b.dataset.th;$('#tnth').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
@@ -1128,7 +1128,7 @@ const bm=await createImageBitmap(file),cv=document.createElement('canvas');cv.wi
 const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88)),path=did+'/foto-'+Date.now()+'.jpg',r=await fetch(U+'/storage/v1/object/ficha-fotos/'+path,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+S.a,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});if(!r.ok)throw new Error('Não consegui enviar a foto ('+r.status+').');return path}
 function editPerfil(p,ex,fch,names){const own=arr(ex&&ex.specialties).map(x=>String(x).toUpperCase()),opts=['Monstro','Fantasma','Relâmpago',...Object.values(SPEC).filter(v=>v.rare&&own.includes(v.n.toUpperCase())).map(v=>v.n)],n=Number(p.bc_number),exc=n===0||n===67;
 const fo=[['','Manter como está'],...(FSN?[]:[['padrao','Padrão BLUE CASH (azul)']]),...(exc&&!FSN?[['propria','Minha ficha exclusiva (BC-'+String(n).padStart(3,'0')+')']]:[]),...fch.map(id=>[id,names[id]||id])];
-modal(`<div class="nts"><div class="nts-k">MEU PERFIL</div><h2>Editar minha ficha</h2><div class="so" style="margin-bottom:12px">Só você pode mudar estes dados. O servidor confere se a especialidade e a ficha são suas.${FSN?' <b style="color:var(--cy)">Ficha sazonal ativa: </b> durante o evento só dá para trocar por outra ficha que você tenha.':''}</div>
+modal(`<div class="nts"><div class="nts-k">MEU PERFIL</div><h2>Editar minha ficha</h2><div class="so" style="margin-bottom:12px">Só você pode mudar estes dados. O servidor confere se a especialidade e a ficha são suas.${FSN?' <b style="color:var(--cy)">Ficha sazonal ativa:</b>  durante o evento só dá para trocar por outra ficha que você tenha.':''}</div>
 <label class="lbl">IDADE</label><input id="ep-age" type="number" min="8" max="80" value="${esc(p.age||'')}" style="width:100%;margin-bottom:10px">
 <label class="lbl">ESPECIALIDADE</label><select id="ep-sp" style="width:100%;margin-bottom:10px">${opts.map(o=>`<option ${String(p.function||'').toUpperCase()===o.toUpperCase()?'selected':''}>${esc(o)}</option>`).join('')}</select>
 <label class="lbl">FICHA</label><select id="ep-fi" style="width:100%;margin-bottom:10px">${fo.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>
@@ -1151,7 +1151,7 @@ const SSTAT={disponivel:'DISPONÍVEL',esgotada:'ESGOTADA',evento:'SÓ EM EVENTO'
 P.loja=async()=>{await loadRpl();const[r,own,pp]=await Promise.all([api('/rest/v1/shop_items?select=*&order=sort.asc'),me&&me.bc_number!=null?api('/rest/v1/player_extras?select=fichas&bc_number=eq.'+me.bc_number):{ok:false},me&&me.bc_number!=null?api('/rest/v1/players_public?select=*&bc_number=eq.'+me.bc_number):{ok:false}]);
 if(!r.ok)throw new Error('Loja indisponível. Rode o SQL 25 no Supabase.');
 const L=arr(r.d);L.forEach(i=>{SHOPT[i.id]=i.template});const mine=arr(own.ok&&arr(own.d)[0]&&arr(own.d)[0].fichas),base=(pp.ok&&arr(pp.d)[0])||{bc_number:0,nick:'SEU NOME',age:18,status:'BLUE CASH',function:'Monstro',speed:3,sensi:3,movement:3,positioning:3,defense:3,photo_url:''};
-const aviso=`<div class="card shp-note"><div class="lbl">COMO FUNCIONA</div><div class="so" style="font-size:15px;line-height:1.5">As fichas da loja são <b style="color:var(--tx)"> exclusivas para jogadores da BLUE CASH</b>. Para adquirir, entre no nosso Discord e abra um <b style="color:var(--tx)"> ticket de Suporte</b>: a diretoria confere o pedido e libera a ficha direto na sua conta. Ainda não é jogador? <a href="#recruit" data-go="recruit" style="color:var(--cy)">Conheça o processo e venha jogar com a gente.</a></div></div>`;
+const aviso=`<div class="card shp-note"><div class="lbl">COMO FUNCIONA</div><div class="so" style="font-size:15px;line-height:1.5">As fichas da loja são  <b style="color:var(--tx)">exclusivas para jogadores da BLUE CASH</b>. Para adquirir, entre no nosso Discord e abra um  <b style="color:var(--tx)">ticket de Suporte</b>: a diretoria confere o pedido e libera a ficha direto na sua conta. Ainda não é jogador? <a href="#recruit" data-go="recruit" style="color:var(--cy)">Conheça o processo e venha jogar com a gente.</a></div></div>`;
 const grp=(titulo,arrI)=>arrI.length?`<h2 style="margin:24px 0 10px">${titulo}</h2><div class="shp-g">${arrI.map(it=>{const t=TIERS[it.tier]||TIERS.comum,left=it.stock!=null?Math.max(0,it.stock-(it.sold||0)):null,tem=mine.includes(it.id),est=it.status==='disponivel'&&left===0?'esgotada':it.status;return`<div class="card shp-i ${est==='esgotada'?'off':''}" style="--c:${t.c}" data-shp="${esc(it.id)}"><div class="shp-pv" id="pv-${esc(it.id)}"><div class="so">…</div></div><span class="shp-t" style="--c:${t.c}">${it.tier==='limitada'?'VERSÃO LIMITADA':t.n}</span>${tem?'<span class="shp-own">VOCÊ TEM</span>':''}<b class="shp-n">${esc(it.name)}</b>${it.blurb?`<div class="so" style="font-size:13px">${esc(it.blurb)}</div>`:''}<div class="shp-f"><span class="shp-s s-${est}">${SSTAT[est]||est}</span>${it.price!=null&&est!=='em_breve'&&est!=='evento'?`<b class="shp-p">R$ ${Number(it.price).toFixed(2).replace('.',',')}</b>`:''}</div>${left!=null&&it.stock>0?`<div class="shp-bar"><i style="width:${Math.round(100*left/it.stock)}%"></i></div><div class="so" style="font-size:12px">${est==='esgotada'?'Esgotada':`Restam ${left} de ${it.stock}`}${it.tier==='limitada'?' • edição numerada':''}</div>`:''}</div>`}).join('')}</div>`:'';
 const ord=(a,b)=>(TIERS[b.tier]||TIERS.comum).o-(TIERS[a.tier]||TIERS.comum).o||(a.sort||0)-(b.sort||0),av=x=>x.status==='disponivel'&&!(x.stock!=null&&x.stock-(x.sold||0)<=0);
 const lim=L.filter(x=>x.tier==='limitada'&&x.status!=='em_breve'&&x.status!=='evento').sort(ord),disp=L.filter(x=>x.tier!=='limitada'&&x.kind!=='sazonal'&&av(x)).sort(ord),saz=L.filter(x=>(x.kind==='sazonal'||x.status==='evento')&&x.status!=='em_breve').sort(ord),breve=L.filter(x=>x.status==='em_breve').sort(ord),esg=L.filter(x=>x.tier!=='limitada'&&x.kind!=='sazonal'&&x.status==='disponivel'&&!av(x)||x.status==='esgotada'&&x.tier!=='limitada'&&x.kind!=='sazonal').sort(ord);
@@ -3066,9 +3066,9 @@ const OLD_P={matches:P.matches,lines:P.lines};
           <div style="border-radius:16px;border:1px solid oklch(0.66 0.285 346 / 50%);background:oklch(0.13 0.032 258 / 82%);padding:16px">
             <div style="font:700 11px var(--font-mono);letter-spacing:.15em;color:var(--valk)">O CAMINHO</div>
             <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45">
-              <div><b style="color:var(--valk)">1. </b> Manda clipe → FORJA analisa → vira Aspirante.</div>
-              <div><b style="color:var(--valk)">2. </b> Disputa a Seleção Azul, todo domingo às 15:00.</div>
-              <div><b style="color:var(--valk)">3. </b> Aprovada? Recebe o cargo <b style="color:var(--valk)">@Valkyria</b>, com o mesmo valor de um <b style="color:var(--cy)">@BLUE CASH</b>.</div>
+              <div><b style="color:var(--valk)">1.</b>  Manda clipe → FORJA analisa → vira Aspirante.</div>
+              <div><b style="color:var(--valk)">2.</b>  Disputa a Seleção Azul, todo domingo às 15:00.</div>
+              <div><b style="color:var(--valk)">3.</b>  Aprovada? Recebe o cargo <b style="color:var(--valk)">@Valkyria</b>, com o mesmo valor de um <b style="color:var(--cy)">@BLUE CASH</b>.</div>
             </div>
           </div>
           <div style="border-radius:16px;border:1px solid oklch(0.66 0.285 346 / 50%);background:oklch(0.13 0.032 258 / 82%);padding:16px">
@@ -4706,7 +4706,7 @@ P.pass=async function(){
   +'</div>'
   +'<div class="bc-panel"><span class="bc-kicker gold">TRILHA DA TEMPORADA 1 • RECOMPENSA FINAL</span><h2 style="margin:8px 0 14px;font-size:24px">A Ficha S1 Cristal Real é o boss do Blue Pass</h2>'
   +'<div class="bc-pass-track">'+lv.map(function(x){return '<div class="bc-pass-lv"><img src="'+x[2]+'" alt="'+x[1]+'" style="aspect-ratio:'+x[3]+'" loading="lazy" decoding="async"><div style="font:700 11px var(--font-mono);color:var(--gold);margin-top:10px">'+x[0]+'</div><b>'+x[1]+'</b></div>'}).join('')+'</div>'
-  +'<p class="so" style="margin:14px 0 0;line-height:1.55">Como a skin final de um passe de elite, a <b style="color:#fff"> Ficha S1 Cristal Real </b> fecha a trilha: edição única da primeira temporada oficial, em branco, azul e preto azulado, com espaço limpo para a sua foto e os atributos do seu jogo. Quem não completar a S1 não pega depois.</p></div>'
+  +'<p class="so" style="margin:14px 0 0;line-height:1.55">Como a skin final de um passe de elite, a  <b style="color:#fff">Ficha S1 Cristal Real</b>  fecha a trilha: edição única da primeira temporada oficial, em branco, azul e preto azulado, com espaço limpo para a sua foto e os atributos do seu jogo. Quem não completar a S1 não pega depois.</p></div>'
   +'<div class="bc-panel" style="text-align:center"><b style="font-size:20px">BLUE PASS — Temporada 1</b><div class="so" style="margin:6px 0 14px">Passe de R$ 8,90, só para jogadores oficiais.</div><a class="bc-btn pri" href="https://discord.gg/gAjURBDQ6H" target="_blank" rel="noopener">Entrar no Discord</a></div>'
   +'</div>';
 };
@@ -4715,13 +4715,13 @@ P.pass=async function(){
 P.ligas=async function(){
   return '<div class="bc-view bc-stack">'+bcBanner('ligas')
   +'<div class="bc-panel"><span class="bc-kicker">ABERTO PARA TODOS</span><h2 style="margin:8px 0 6px;font-size:28px">DIÁRIO BLUE — 48 JOGADORES</h2>'
-  +'<p class="so" style="margin:0 0 14px;line-height:1.6;max-width:760px">Confrontos de <b style="color:#fff"> 48 jogadores contra jogadores</b>, abertos para <b style="color:#fff"> todo mundo</b> — não é só para jogadores oficiais da BLUE CASH. Qualquer jogador pode entrar, disputar e tentar levar a premiação.</p>'
+  +'<p class="so" style="margin:0 0 14px;line-height:1.6;max-width:760px">Confrontos de  <b style="color:#fff">48 jogadores contra jogadores</b>, abertos para  <b style="color:#fff">todo mundo</b> — não é só para jogadores oficiais da BLUE CASH. Qualquer jogador pode entrar, disputar e tentar levar a premiação.</p>'
   +'<div class="bc-g3"><div class="bc-pass-lv"><div class="big" style="font-size:34px">48</div><div class="so">jogadores por edição</div></div>'
   +'<div class="bc-pass-lv"><div class="big" style="font-size:34px;color:var(--gold)">R$ 1,50</div><div class="so">inscrição por jogador</div></div>'
   +'<div class="bc-pass-lv"><div class="big" style="font-size:34px;color:var(--ok)">R$ 50</div><div class="so">premiação da edição</div></div></div>'
   +'<p class="so" style="margin:12px 0 0;font-size:13px">Valores oficiais de cada edição serão divulgados quando o Discord sair de produção.</p></div>'
   +'<div class="bc-panel"><span class="bc-kicker">OFICIAL</span><h2 style="margin:8px 0 6px;font-size:24px">BLUE APOSTAS</h2><p class="so" style="margin:0;line-height:1.55">A organização de AP ligada à BLUE CASH: salas 4x4, 3x3, 2x2 e 1v1 com mediador, regras claras contra ghost e calote e placar registrado.</p></div>'
-  +'<div class="bc-panel" style="text-align:center"><b style="font-size:20px">Quer ser avisado da primeira Diário Blue?</b><div class="so" style="margin:6px 0 14px">O Discord ainda está em produção e as entradas ainda não estão abertas.</div><span class="bc-pill gold">EM PRODUÇÃO</span></div>'
+  +'<div class="bc-panel" style="text-align:center"><b style="font-size:20px">Quer ser avisado do primeiro Diário Blue?</b><div class="so" style="margin:6px 0 14px">O Discord ainda está em produção e as entradas ainda não estão abertas.</div><span class="bc-pill gold">EM PRODUÇÃO</span></div>'
   +'</div>';
 };
 
@@ -4900,7 +4900,7 @@ document.addEventListener('click',async function(e){
   try{await api('/rest/v1/rpc/grant_my_banner',{m:'POST',json:{p_banner:id}})}catch(err){}
   modal('<div style="text-align:center"><span class="bc-kicker gold">BANNER NA SUA COLEÇÃO</span><h2 style="margin:8px 0 6px">'+esc2(g.dataset.r3Bname)+'</h2>'
    +'<img src="banners/perfil/'+id+'.webp" alt="" style="width:100%;border-radius:12px;aspect-ratio:1600/420;object-fit:cover">'
-   +'<p class="so" style="margin:12px 0">Ele foi para a aba <b> Banners </b> do seu perfil. Use agora ou troque quando quiser.</p>'
+   +'<p class="so" style="margin:12px 0">Ele foi para a aba  <b>Banners</b>  do seu perfil. Use agora ou troque quando quiser.</p>'
    +'<div class="row" style="justify-content:center;flex-wrap:wrap"><button type="button" class="bc-btn pri" data-usebanner="'+id+'">Usar no meu perfil</button><button type="button" class="bc-btn" onclick="closeM()">Guardar na coleção</button></div></div>');
   return;
  }
@@ -4989,7 +4989,7 @@ P.arsenal=async function(){
  var mode=r3TagMode;
  var sec='<div class="bc-panel"><span class="bc-kicker">TAG OFICIAL • VOCÊ ESCOLHE</span>'
   +'<h2 style="margin:8px 0 6px;font-size:25px">Sua tag: BC ou BLUE?</h2>'
-  +'<p class="so" style="margin:0 0 14px;line-height:1.6">Duas variantes oficiais da mesma casa. Gosta do <b style="color:#fff"> BC</b>? Usa BC. Prefere <b style="color:#fff"> BLUE </b> na frente do nick? Usa BLUE. As duas representam a BLUE CASH nas salas 4x4, 3x3, 2v2 e 1x1.</p>'
+  +'<p class="so" style="margin:0 0 14px;line-height:1.6">Duas variantes oficiais da mesma casa. Gosta do  <b style="color:#fff">BC</b>? Usa BC. Prefere  <b style="color:#fff">BLUE</b>  na frente do nick? Usa BLUE. As duas representam a BLUE CASH nas salas 4x4, 3x3, 2v2 e 1x1.</p>'
   +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">'
   +'<button type="button" class="bc-btn'+(mode==='BC'?' on':'')+'" data-r3tagmode="BC">Variante BC</button>'
   +'<button type="button" class="bc-btn'+(mode==='BLUE'?' on':'')+'" data-r3tagmode="BLUE">Variante BLUE</button></div>'
@@ -5049,17 +5049,17 @@ P.pass=async function(){
  +'<div class="bc-panel bc-panel-gold bc-shimmer" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">'
  +'<div><span class="bc-kicker gold">TEMPORADA 1 • A ORIGEM × CRISTAL REAL</span>'
  +'<h2 style="margin:8px 0 4px;font-size:28px">BLUE PASS — deslize e veja as recompensas</h2>'
- +'<p class="so" style="margin:0;max-width:620px;line-height:1.55">Em cima a trilha gratuita <b style="color:#fff"> A Origem </b>, embaixo a trilha paga <b style="color:#fff"> Cristal Real </b>. Deslize para o lado: as duas andam juntas, nível a nível, até a Ficha S1 Cristal Real no Nv. 20.</p></div>'
+ +'<p class="so" style="margin:0;max-width:620px;line-height:1.55">Em cima a trilha gratuita  <b style="color:#fff">A Origem</b> , embaixo a trilha paga  <b style="color:#fff">Cristal Real</b> . Deslize para o lado: as duas andam juntas, nível a nível, até a Ficha S1 Cristal Real no Nv. 20.</p></div>'
  +'<div style="text-align:center"><div style="font:800 30px var(--font-display);color:var(--gold)">R$ 8,90</div>'
  +'<button type="button" class="bc-btn gold" id="r3-buy-pass" style="font-size:16px;padding:13px 22px">COMPRAR PASSE</button>'
  +'<div class="so" style="font-size:11.5px;margin-top:6px">por temporada</div></div></div>'
  +'<div class="bc-panel"><div class="r3-pass-rowlbl">TRILHA GRATUITA • PASSE A ORIGEM</div>'
  +'<div class="r3-pass-wrap" id="r3-pass-scroll">'+grid+'</div>'
  +'<div class="r3-pass-rowlbl paid" style="margin-top:4px">TRILHA PAGA • PASSE CRISTAL REAL — desbloqueia com o passe</div>'
- +'<p class="so" style="margin:10px 0 0;font-size:13px;line-height:1.6">Você está no <b style="color:#fff"> Nv. '+curLv+'</b>. A cada 120 pontos você sobe 1 nível. <b style="color:#fff">Quem pode coletar: </b> somente jogadores oficiais da organização. <b style="color:#fff">Como coleta: </b> nada cai sozinho na conta — cada recompensa só é sua depois de clicar em <b style="color:#fff"> COLETAR </b> no nível dela. Cadeado = nível ainda não alcançado ou trilha paga sem o passe. Centavos coletados caem direto na sua carteira, o mesmo saldo do Discord. Total máximo da temporada: R$ 1,78.</p></div>'
+ +'<p class="so" style="margin:10px 0 0;font-size:13px;line-height:1.6">Você está no  <b style="color:#fff">Nv. '+curLv+'</b>. A cada 120 pontos você sobe 1 nível. <b style="color:#fff">Quem pode coletar:</b>  somente jogadores oficiais da organização. <b style="color:#fff">Como coleta:</b>  nada cai sozinho na conta — cada recompensa só é sua depois de clicar em  <b style="color:#fff">COLETAR</b>  no nível dela. Cadeado = nível ainda não alcançado ou trilha paga sem o passe. Centavos coletados caem direto na sua carteira, o mesmo saldo do Discord. Total máximo da temporada: R$ 1,78.</p></div>'
  +'<div class="bc-g2 bc-g2-mob1">'
- +'<div class="bc-panel"><span class="bc-kicker">TRILHA GRATUITA • TEMPORADA 1</span><h2 style="margin:8px 0 6px;font-size:24px">Passe A Origem — grátis</h2><ul class="so" style="margin:0;padding-left:18px;line-height:1.7"><li><b style="color:#fff">Nv. 1: </b> Banner A Origem</li><li><b style="color:#fff">Nv. 10: </b> Ficha S1 A Origem</li><li><b style="color:#fff">Pelo caminho: </b> centavos na carteira</li><li><b style="color:#fff">Nv. 20: </b> Título A Origem</li></ul><p class="so" style="margin:10px 0 0;line-height:1.55">Sem pagar nada. Ao subir de nível, a recompensa libera — mas ela só entra na sua conta quando você clicar em <b style="color:#fff"> COLETAR</b>.</p></div>'
- +'<div class="bc-panel bc-panel-gold"><span class="bc-kicker gold">TRILHA PAGA • COSMÉTICA • TEMPORADA 1</span><h2 style="margin:8px 0 6px;font-size:24px">Passe Cristal Real</h2><ul class="so" style="margin:0 0 10px;padding-left:18px;line-height:1.7"><li><b style="color:#fff">Nv. 1: </b> Banner Cristal Real</li><li><b style="color:#fff">Pelo caminho: </b> centavos na carteira</li><li><b style="color:#fff">Nv. 20: </b> Ficha S1 Cristal Real (recompensa final)</li></ul><p class="so" style="margin:0 0 14px;line-height:1.55">Branco, azul e preto azulado. Só cosmético de perfil, nenhuma vantagem dentro do jogo. Comprou o passe e subiu de nível? Clique em <b style="color:#fff"> COLETAR </b> para a recompensa cair na sua conta.</p>'
+ +'<div class="bc-panel"><span class="bc-kicker">TRILHA GRATUITA • TEMPORADA 1</span><h2 style="margin:8px 0 6px;font-size:24px">Passe A Origem — grátis</h2><ul class="so" style="margin:0;padding-left:18px;line-height:1.7"><li><b style="color:#fff">Nv. 1:</b>  Banner A Origem</li><li><b style="color:#fff">Nv. 10:</b>  Ficha S1 A Origem</li><li><b style="color:#fff">Pelo caminho:</b>  centavos na carteira</li><li><b style="color:#fff">Nv. 20:</b>  Título A Origem</li></ul><p class="so" style="margin:10px 0 0;line-height:1.55">Sem pagar nada. Ao subir de nível, a recompensa libera — mas ela só entra na sua conta quando você clicar em  <b style="color:#fff">COLETAR</b>.</p></div>'
+ +'<div class="bc-panel bc-panel-gold"><span class="bc-kicker gold">TRILHA PAGA • COSMÉTICA • TEMPORADA 1</span><h2 style="margin:8px 0 6px;font-size:24px">Passe Cristal Real</h2><ul class="so" style="margin:0 0 10px;padding-left:18px;line-height:1.7"><li><b style="color:#fff">Nv. 1:</b>  Banner Cristal Real</li><li><b style="color:#fff">Pelo caminho:</b>  centavos na carteira</li><li><b style="color:#fff">Nv. 20:</b>  Ficha S1 Cristal Real (recompensa final)</li></ul><p class="so" style="margin:0 0 14px;line-height:1.55">Branco, azul e preto azulado. Só cosmético de perfil, nenhuma vantagem dentro do jogo. Comprou o passe e subiu de nível? Clique em  <b style="color:#fff">COLETAR</b>  para a recompensa cair na sua conta.</p>'
  +'<button type="button" class="bc-btn gold" data-r3-buy-pass="1">COMPRAR PASSE — R$ 8,90</button></div></div>'
  +'</div>';
 };
@@ -5068,7 +5068,7 @@ document.addEventListener('click',function(e){
   modal('<div style="text-align:center"><span class="bc-kicker gold">BLUE PASS • CRISTAL REAL</span>'
    +'<h2 style="margin:8px 0 6px">Comprar o passe da Temporada 1</h2>'
    +'<img src="banners/perfil/banner-cristal-real.webp" alt="" style="width:100%;border-radius:12px;aspect-ratio:1600/420;object-fit:cover">'
-   +'<p class="so" style="margin:12px 0;line-height:1.6">O BLUE PASS custa <b style="color:#fff"> R$ 8,90</b>, pago pelo Pix oficial da BLUE CASH. Confirmado o pagamento, a trilha Cristal Real destrava na sua conta. Quer ser avisado primeiro? Entre no Discord.</p>'
+   +'<p class="so" style="margin:12px 0;line-height:1.6">O BLUE PASS custa  <b style="color:#fff">R$ 8,90</b>, pago pelo Pix oficial da BLUE CASH. Confirmado o pagamento, a trilha Cristal Real destrava na sua conta. Quer ser avisado primeiro? Entre no Discord.</p>'
    +'<div class="row" style="justify-content:center;flex-wrap:wrap"><a class="bc-btn pri" href="https://discord.gg/gAjURBDQ6H" target="_blank" rel="noopener">Entrar no Discord</a>'
    +'<button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div></div>');
  }
@@ -5078,14 +5078,14 @@ P.ligas=async function(){
  return '<div class="bc-view bc-stack">'+bcBanner('ligas')
  +'<div class="bc-panel bc-panel-gold"><span class="bc-kicker gold">EM CRIAÇÃO • SERVIDOR PRÓPRIO DE AP</span>'
  +'<h2 style="margin:8px 0 8px;font-size:28px">BLUE APOSTAS — o servidor de AP da BLUE CASH</h2>'
- +'<p class="so" style="margin:0 0 14px;line-height:1.65;max-width:800px">Servidor de AP é onde jogadores de Free Fire disputam salas valendo — 4x4, 3x3, 2v2 e 1x1 — com fila organizada, mediador conferindo o resultado e pagamento combinado entre os times. A <b style="color:#fff"> BLUE APOSTAS </b> nasce com identidade visual própria da BLUE CASH: salas organizadas pela casa, regras claras contra ghost e calote, placar registrado e a mesma seriedade da Academia.</p>'
+ +'<p class="so" style="margin:0 0 14px;line-height:1.65;max-width:800px">Servidor de AP é onde jogadores de Free Fire disputam salas valendo — 4x4, 3x3, 2v2 e 1x1 — com fila organizada, mediador conferindo o resultado e pagamento combinado entre os times. A  <b style="color:#fff">BLUE APOSTAS</b>  nasce com identidade visual própria da BLUE CASH: salas organizadas pela casa, regras claras contra ghost e calote, placar registrado e a mesma seriedade da Academia.</p>'
  +'<div class="bc-g3">'
  +'<div class="bc-pass-lv"><div style=\'color:var(--cy)\'><svg class=\'r4-ico r4-ico-lg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'1.8\' stroke-linecap=\'round\'><path d=\'M14.5 17.5L3 6V3h3l11.5 11.5\'/><path d=\'M13 19l6-6\'/><path d=\'M16 16l4 4\'/><path d=\'M9.5 17.5L21 6V3h-3L6.5 14.5\'/></svg></div><b>Salas 4x4 • 3x3 • 2v2 • 1x1</b><div class="so" style="font-size:12.5px">Os modos oficiais da casa, sem mapa aberto</div></div>'
  +'<div class="bc-pass-lv"><div style=\'color:var(--ok)\'><svg class=\'r4-ico r4-ico-lg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'1.8\' stroke-linejoin=\'round\'><path d=\'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z\'/><path d=\'M9 12l2 2 4-4\'/></svg></div><b>Mediador e regras claras</b><div class="so" style="font-size:12.5px">Resultado conferido, anti-ghost e anti-calote</div></div>'
  +'<div class="bc-pass-lv"><div style=\'color:#38E1FF\'><svg class=\'r4-ico r4-ico-lg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'1.8\' stroke-linejoin=\'round\'><path d=\'M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z\'/></svg></div><b>Identidade BLUE CASH</b><div class="so" style="font-size:12.5px">Servidor próprio, visual próprio, padrão da org</div></div></div>'
  +'<p class="so" style="margin:14px 0 0;font-size:13px">Salas AP 4x4, 3x3, 2x2 e 1v1 com mediador e regras claras. Discord em produção: entradas ainda não abertas.</p></div>'
  +'<div class="bc-panel"><span class="bc-kicker">ABERTO PARA TODOS</span><h2 style="margin:8px 0 6px;font-size:28px">DIÁRIO BLUE — 48 JOGADORES</h2>'
- +'<p class="so" style="margin:0 0 14px;line-height:1.6;max-width:760px">Confrontos de <b style="color:#fff"> 48 jogadores contra jogadores</b>, abertos para <b style="color:#fff"> todo mundo</b> — não é só para jogadores oficiais da BLUE CASH. Qualquer jogador pode entrar, disputar e tentar levar a premiação.</p>'
+ +'<p class="so" style="margin:0 0 14px;line-height:1.6;max-width:760px">Confrontos de  <b style="color:#fff">48 jogadores contra jogadores</b>, abertos para  <b style="color:#fff">todo mundo</b> — não é só para jogadores oficiais da BLUE CASH. Qualquer jogador pode entrar, disputar e tentar levar a premiação.</p>'
  +'<div class="bc-g3"><div class="bc-pass-lv"><div class="big" style="font-size:34px">48</div><div class="so">jogadores por edição</div></div>'
  +'<div class="bc-pass-lv"><div class="big" style="font-size:34px;color:var(--gold)">R$ 1,50</div><div class="so">inscrição por jogador</div></div>'
  +'<div class="bc-pass-lv"><div class="big" style="font-size:34px;color:var(--ok)">R$ 50</div><div class="so">premiação da edição</div></div></div>'
@@ -5394,7 +5394,7 @@ var STEPS = [
   ['Receba na carteira','Resultado conferido, prêmio creditado na sua carteira do Diário Blue. Depois é só sacar via Pix.']
 ];
 var FAQ = [
-  ['Preciso ser jogador oficial da BLUE CASH para jogar a Diário Blue?','Não. A Diário Blue é aberta para todo mundo: qualquer jogador pode entrar nos diários, subir de patente e disputar as premiações. Ser da Academia é outro caminho — a Seleção Azul.'],
+  ['Preciso ser jogador oficial da BLUE CASH para jogar o Diário Blue?','Não. O Diário Blue é aberto para todo mundo: qualquer jogador pode entrar nos diários, subir de patente e disputar as premiações. Ser da Academia é outro caminho — a Seleção Azul.'],
   ['Como recebo o que eu ganhar?','O prêmio cai na sua carteira do Diário Blue depois que o resultado da sala é conferido. Da carteira, você saca via Pix. Prazos e limites de saque ficam nos termos do Diário Blue.'],
   ['O bônus por kill vale em todos os modos?','Vale no solo, no duo e no solo econômico, conforme a tabela. No squad não há bônus por kill: o prêmio é o booyah.'],
   ['O que são as patentes?','É a sua classificação na ranqueada do Diário Blue. Jogando os diários e somando resultados, você sobe de patente e mostra seu nível para a sala inteira.'],
@@ -5406,7 +5406,7 @@ P.ligas = async function(){
   + bcBanner('ligas',{
       kicker:'DIÁRIO BLUE • DIÁRIOS SOLO • DUO • SQUAD',
       title:'DIÁRIO BLUE — JOGUE O DIÁRIO, LEVE O BOOYAH.',
-      sub:'O Diário Blue da BLUE CASH, aberta para todo mundo: você entra na sala, cada kill soma, o booyah paga o prêmio maior e tudo cai na sua carteira Pix. Ranqueada, patentes, missões e Blue Pass completam a temporada.',
+      sub:'O Diário Blue da BLUE CASH, aberto para todo mundo: você entra na sala, cada kill soma, o booyah paga o prêmio maior e tudo cai na sua carteira Pix. Ranqueada, patentes, missões e Blue Pass completam a temporada.',
       actions: discordBtn('pri') + termosBtn('')
     })
 
@@ -5432,7 +5432,7 @@ P.ligas = async function(){
   + '<p class="so" style="margin:0;line-height:1.6;max-width:760px">Entrada é o valor para disputar a sala. Kill é o bônus por eliminação. Booyah é o prêmio de quem vence a partida.</p>'
   + '<div class="lb-modes">'+MODES.map(modeCard).join('')+'</div>'
   + '<div class="lb-ex">'+lbIco(IC.trophy,20)
-  +   '<span><b>No solo: </b> entrada de R$ 4, você faz 5 kills (5 × R$ 2 = R$ 10) e fecha com o booyah (R$ 40).</span>'
+  +   '<span><b>No solo:</b>  entrada de R$ 4, você faz 5 kills (5 × R$ 2 = R$ 10) e fecha com o booyah (R$ 40).</span>'
   +   '<span class="tot">= R$ 50</span><span>creditados na sua carteira após a conferência do resultado.</span></div>'
   + '<p class="so" style="margin:12px 0 0;font-size:12.5px;line-height:1.55">Valores da tabela do Diário Blue. Horários das salas, divisão de prêmio em duo/squad e regras de cada diário serão divulgados quando o Discord sair de produção e nos <a href="'+DIARIO_BLUE_TERMOS_URL+'" style="color:var(--cy)">termos</a>.</p>'
   + '</section>'
@@ -5442,10 +5442,10 @@ P.ligas = async function(){
   + '<section class="bc-panel"><span class="bc-kicker">CARTEIRA PIX</span>'
   + '<h2 style="margin:8px 0 4px;font-size:24px">Seu saldo, sem fricção</h2>'
   + '<ul class="lb-list">'
-  + '<li><span class="ic">'+lbIco(IC.wallet)+'</span><span><b>Deposite via Pix </b> e deixe o saldo pronto para os diários do dia.</span></li>'
+  + '<li><span class="ic">'+lbIco(IC.wallet)+'</span><span><b>Deposite via Pix</b> e deixe o saldo pronto para os diários do dia.</span></li>'
   + '<li><span class="ic">'+lbIco(IC.ticket)+'</span><span><b>A entrada sai da carteira</b> — nada de pagar sala por sala no aplicativo do banco.</span></li>'
-  + '<li><span class="ic">'+lbIco(IC.trophy)+'</span><span><b>Kill e booyah voltam para a carteira </b> depois que o resultado é conferido.</span></li>'
-  + '<li><span class="ic">'+lbIco(IC.zap)+'</span><span><b>Saque via Pix </b> quando quiser tirar o saldo. Prazos e limites estão nos termos.</span></li>'
+  + '<li><span class="ic">'+lbIco(IC.trophy)+'</span><span><b>Kill e booyah voltam para a carteira</b> depois que o resultado é conferido.</span></li>'
+  + '<li><span class="ic">'+lbIco(IC.zap)+'</span><span><b>Saque via Pix</b> quando quiser tirar o saldo. Prazos e limites estão nos termos.</span></li>'
   + '</ul></section>'
   + '<section class="bc-panel"><span class="bc-kicker">RANQUEADA • PATENTES</span>'
   + '<h2 style="margin:8px 0 4px;font-size:24px">Suba de patente jogando</h2>'
@@ -5459,7 +5459,7 @@ P.ligas = async function(){
   + '<div class="bc-g2 bc-g2-mob1">'
   + '<section class="bc-panel bc-panel-gold bc-shimmer"><span class="bc-kicker gold">BLUE PASS</span>'
   + '<h2 style="margin:8px 0 4px;font-size:24px">Jogar no Diário Blue também avança seu passe</h2>'
-  + '<p class="so" style="margin:0 0 14px;line-height:1.6">Diários, missões e resultados empurram seu progresso no Blue Pass da temporada: trilha gratuita <b style="color:#fff"> A Origem </b> e trilha paga <b style="color:#fff"> Cristal Real </b>, com banners e a ficha rara da temporada. Cosmético de perfil — nenhuma vantagem dentro da partida.</p>'
+  + '<p class="so" style="margin:0 0 14px;line-height:1.6">Diários, missões e resultados empurram seu progresso no Blue Pass da temporada: trilha gratuita  <b style="color:#fff">A Origem</b>  e trilha paga  <b style="color:#fff">Cristal Real</b> , com banners e a ficha rara da temporada. Cosmético de perfil — nenhuma vantagem dentro da partida.</p>'
   + '<button type="button" class="bc-btn gold" data-go="pass">'+lbIco(IC.ticket,15)+' Ver o Blue Pass</button>'
   + '</section>'
   + '<section class="bc-panel"><span class="bc-kicker">MISSÕES</span>'
@@ -5467,7 +5467,7 @@ P.ligas = async function(){
   + '<ul class="lb-list">'
   + '<li><span class="ic">'+lbIco(IC.target)+'</span><span><b>Missões diárias</b>: disputar um diário e somar kills na sala.</span></li>'
   + '<li><span class="ic">'+lbIco(IC.flame)+'</span><span><b>Missões semanais</b>: fechar um booyah ou jogar de duo e squad.</span></li>'
-  + '<li><span class="ic">'+lbIco(IC.check)+'</span><span><b>Recompensa ao completar: </b> progresso no Blue Pass e itens da temporada, conforme o anúncio oficial.</span></li>'
+  + '<li><span class="ic">'+lbIco(IC.check)+'</span><span><b>Recompensa ao completar:</b>  progresso no Blue Pass e itens da temporada, conforme o anúncio oficial.</span></li>'
   + '</ul></section></div>'
 
   /* fair play */
@@ -5696,7 +5696,7 @@ function mb(f){return (f.size/1048576).toFixed(1).replace('.',',')}
 function tooBig(f,limit,kind){
   modal('<div style="text-align:center"><span class="bc-kicker gold">ARQUIVO GRANDE DEMAIS</span>'
   +'<h2 style="margin:8px 0 6px">Esse '+kind+' passou do limite</h2>'
-  +'<p class="so" style="margin:0 auto 14px;max-width:440px;line-height:1.6">O arquivo tem <b style="color:#fff">'+mb(f)+' MB </b> e o máximo aqui é <b style="color:#fff">'+limit+' MB</b>. '
+  +'<p class="so" style="margin:0 auto 14px;max-width:440px;line-height:1.6">O arquivo tem <b style="color:#fff">'+mb(f)+' MB</b>  e o máximo aqui é <b style="color:#fff">'+limit+' MB</b>. '
   +'Comprime o GIF (menos frames ou tamanho menor) e tenta de novo — assim o perfil carrega rápido pra todo mundo.</p>'
   +'<button type="button" class="bc-btn pri" onclick="closeM()">Entendi</button></div>');
 }
@@ -5705,8 +5705,8 @@ window.bcGifGate=function(kind){
   modal('<div style="text-align:center"><span class="bc-kicker gold">GIF • PREMIUM</span>'
   +'<h2 style="margin:8px 0 6px">'+kind+' animado é item premium</h2>'
   +'<img src="assets/gif/ficha-hello-kitty-animada.gif" alt="Exemplo de ficha animada em GIF" loading="lazy" style="width:100%;max-width:300px;aspect-ratio:1/1;object-fit:cover;border-radius:14px;display:block;margin:0 auto">'
-  +'<p class="so" style="margin:12px auto 14px;max-width:460px;line-height:1.6">Imagem normal continua <b style="color:#fff"> grátis</b>. '
-  +'O <b style="color:#fff"> GIF animado</b> (foto de perfil e foto da ficha) desbloqueia como <b style="color:#fff"> recompensa premium do BLUE PASS </b> ou comprando na <b style="color:#fff"> Loja</b>. '
+  +'<p class="so" style="margin:12px auto 14px;max-width:460px;line-height:1.6">Imagem normal continua  <b style="color:#fff">grátis</b>. '
+  +'O  <b style="color:#fff">GIF animado</b> (foto de perfil e foto da ficha) desbloqueia como  <b style="color:#fff">recompensa premium do BLUE PASS</b>  ou comprando na  <b style="color:#fff">Loja</b>. '
   +'Compra pelo Pix oficial da BLUE CASH.</p>'
   +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
   +'<button type="button" class="bc-btn gold" data-bcgif-go="pass">Ver o BLUE PASS</button>'
@@ -5817,7 +5817,7 @@ function decorate(){
     var card=pf.closest('.card');
     if(card&&!card.querySelector('.bc-gif-hint')){
       var d=document.createElement('div');d.className='bc-gif-hint';
-      d.innerHTML='Foto normal é <b> grátis</b>. <b>GIF animado </b> na foto de perfil é premium (BLUE PASS pago ou Loja), até '+LIMITS.avatar+' MB.';
+      d.innerHTML='Foto normal é  <b>grátis</b>. <b>GIF animado</b>  na foto de perfil é premium (BLUE PASS pago ou Loja), até '+LIMITS.avatar+' MB.';
       card.appendChild(d);
     }
   }
@@ -5831,7 +5831,7 @@ function decorate(){
     ep.accept='image/png,image/jpeg,image/webp,image/gif,.gif';
     if(!document.getElementById('ep-gif-hint')){
       var h=document.createElement('div');h.id='ep-gif-hint';h.className='bc-gif-hint';h.style.margin='-6px 0 12px';
-      h.innerHTML='Imagem normal grátis. <b>GIF animado </b> na foto da ficha é premium (BLUE PASS pago ou Loja), até '+LIMITS.ficha+' MB.';
+      h.innerHTML='Imagem normal grátis. <b>GIF animado</b>  na foto da ficha é premium (BLUE PASS pago ou Loja), até '+LIMITS.ficha+' MB.';
       ep.after(h);
       var pv=document.createElement('div');pv.id='ep-gif-prev';h.after(pv);
       ep.addEventListener('change',function(){
@@ -5850,7 +5850,7 @@ function decorate(){
   var pane=document.querySelector('[data-pf="banner"]');
   if(pane&&!pane.querySelector('.bc-gif-hint')){
     var bd=document.createElement('div');bd.className='bc-gif-hint';
-    bd.innerHTML='Banner de perfil é <b> somente oficial</b>: escolha um da sua coleção, da Loja ou do BLUE PASS.';
+    bd.innerHTML='Banner de perfil é  <b>somente oficial</b>: escolha um da sua coleção, da Loja ou do BLUE PASS.';
     var row=pane.querySelector('.row');if(row)row.after(bd);else pane.appendChild(bd);
   }
   /* itens da loja vindos do banco com GIF no nome ganham selo premium */
@@ -6004,7 +6004,7 @@ if(typeof P!=='undefined'&&P.loja){
   if(t==='entrada'||t==='moldura'){
    var items=t==='entrada'?ENTRADAS:MOLDURAS;
    var head=t==='entrada'
-    ?'<h2 style="margin:0 0 6px;font-size:24px">Entradas de ficha</h2><p class="so" style="margin:0 0 14px;line-height:1.6">A animação que roda quando alguém clica e abre a sua ficha, antes dela aparecer — repete a cada abertura, no tamanho da ficha. Uma entrada vem no BLUE PASS, as outras ficam aqui na loja. Toque em <b style="color:#fff"> Testar </b> para ver rodando.</p>'
+    ?'<h2 style="margin:0 0 6px;font-size:24px">Entradas de ficha</h2><p class="so" style="margin:0 0 14px;line-height:1.6">A animação que roda quando alguém clica e abre a sua ficha, antes dela aparecer — repete a cada abertura, no tamanho da ficha. Uma entrada vem no BLUE PASS, as outras ficam aqui na loja. Toque em  <b style="color:#fff">Testar</b>  para ver rodando.</p>'
     :'<h2 style="margin:0 0 6px;font-size:24px">Molduras de perfil</h2><p class="so" style="margin:0 0 14px;line-height:1.6">Moldura ao redor do quadrado da foto da ficha e do avatar do perfil, se adaptando sozinha ao tamanho. Primeiro as cores; temas anime/mangá/desenho e o tema da org vêm em breve.</p>';
    return '<div class="bc-view bc-stack">'+bcBanner('loja')+tabs(t)+lockNote()
     +'<div>'+head+'<div class="bc-l2-grid">'+items.map(t==='entrada'?cardEntrada:cardMoldura).join('')+'</div></div>'
@@ -6019,7 +6019,7 @@ if(typeof P!=='undefined'&&P.loja){
   var extra=lockNote();
   if(t==='ficha'){
    extra+='<div><h2 style="margin:0 0 6px;font-size:24px">Fichas limitadas e normais</h2>'
-   +'<p class="so" style="margin:0 0 14px;line-height:1.6">Toque em <b style="color:#fff"> Testar </b> para ver a ficha com a sua foto antes de comprar. '
+   +'<p class="so" style="margin:0 0 14px;line-height:1.6">Toque em  <b style="color:#fff">Testar</b>  para ver a ficha com a sua foto antes de comprar. '
    +'Comprou, a ficha cai direto no seu perfil — equipar ou não é lá.</p>'
    +'<div class="bc-l2-grid">'+FICHAS_VITRINE.map(cardFicha).join('')+'</div></div>';
   }else{
@@ -6047,7 +6047,7 @@ function passShowcase(){
  ];
  return '<div><h2 style="margin:0 0 6px;font-size:24px">O passe não fica vazio</h2>'
  +'<p class="so" style="margin:0 0 14px;line-height:1.6">Entrada, moldura, GIF, banner, ficha, selo/título e cor de nome na mesma trilha. '
- +'<b style="color:#fff">BLUE PASS: R$ 8,90</b> — e só para <b style="color:#fff"> jogadores oficiais aprovados</b>. Compra pelo Pix oficial da BLUE CASH.</p>'
+ +'<b style="color:#fff">BLUE PASS: R$ 8,90</b> — e só para  <b style="color:#fff">jogadores oficiais aprovados</b>. Compra pelo Pix oficial da BLUE CASH.</p>'
  +'<div class="bc-l2-grid">'+items.map(function(x){
    var media=x[2]?'<img src="'+x[2]+'" alt="" loading="lazy">'
     :'<div class="bc-l2-frame-demo">BC<div class="bc-frame" style="inset:0;--fc:'+x[3]+'"></div></div>';
@@ -6081,7 +6081,7 @@ function buyModal(item,kind){
  modal('<div style="text-align:center"><span class="bc-kicker gold">LOJA BLUE CASH</span>'
  +'<h2 style="margin:8px 0 6px">'+esc(item.name)+'</h2>'
  +'<div class="bc-l2-price" style="font-size:30px">'+esc(item.price)+'</div>'
- +'<p class="so" style="margin:10px auto 14px;max-width:460px;line-height:1.6">Compra pelo Pix oficial da BLUE CASH. Pagou pelo Pix oficial, o item cai <b style="color:#fff"> direto no seu perfil</b> — equipar ou não você decide lá (ou aqui, agora).</p>'
+ +'<p class="so" style="margin:10px auto 14px;max-width:460px;line-height:1.6">Compra pelo Pix oficial da BLUE CASH. Pagou pelo Pix oficial, o item cai  <b style="color:#fff">direto no seu perfil</b> — equipar ou não você decide lá (ou aqui, agora).</p>'
  +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
  +'<button type="button" class="bc-btn gold" data-bcl2confirm="'+item.id+'" data-bcl2kind="'+kind+'" data-bcl2equip="1">Comprar e equipar</button>'
  +'<button type="button" class="bc-btn" data-bcl2confirm="'+item.id+'" data-bcl2kind="'+kind+'">Comprar e guardar no perfil</button>'
@@ -6464,14 +6464,14 @@ function perfilHTML(){
    +'<div style="min-width:0;width:100%"><div class="bc-nv-nome"><b>'+esc(eu.nick)+'</b><span class="bc-nv-titulo">NV. '+n.nivel+' • '+esc(n.titulo.toUpperCase())+'</span></div>'
    +'<div class="bc-nv-barra" role="progressbar" aria-valuenow="'+n.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso pro próximo nível"><i style="width:'+n.pct+'%"></i><span>'
    +(n.maximo?'NÍVEL MÁXIMO — LENDA BLUE CASH':fmt(n.xpNoNivel)+' / '+fmt(n.custoProximo)+' XP pro Nv. '+(n.nivel+1))+'</span></div>'
-   +'<div class="so" style="font-size:13px">'+(n.maximo?'Você chegou onde quase ninguém chega.':'Faltam <b style="color:#fff"> '+fmt(n.faltam)+' XP </b> pro próximo nível.')+'</div>'
+   +'<div class="so" style="font-size:13px">'+(n.maximo?'Você chegou onde quase ninguém chega.':'Faltam  <b style="color:#fff">'+fmt(n.faltam)+' XP</b>  pro próximo nível.')+'</div>'
    +'<div class="bc-nv-stats">'
    +'<div class="bc-nv-stat"><small>PONTOS DO MÊS</small><b>'+fmt(eu.pontosMes)+'</b></div>'
    +'<div class="bc-nv-stat"><small>VIRA XP NO FECHAMENTO</small><b>+'+fmt(eu.pontosMes*BC_NV_XP_POR_PONTO)+' XP</b></div>'
    +'<div class="bc-nv-stat"><small>XP TOTAL ACUMULADO</small><b>'+fmt(n.xpTotal)+' XP</b></div>'
    +'<div class="bc-nv-stat"><small>NÍVEL</small><b>'+n.nivel+' / '+BC_NV_MAX+'</b></div>'
    +'</div></div></div>'
-   +'<p class="bc-nv-nota">Como funciona: no <b> fechamento do mês </b>, seus pontos viram XP (<b> 1 ponto = 1 XP </b>) e somam no seu nível <b> pra sempre </b> — nível não reseta na virada do mês nem da temporada. O selo de nível aparece aqui no perfil e do lado do seu nick no ranking. Subir fica cada vez mais difícil: o <b> Nv. 80 </b> pede <b>'+fmt(xpTotalParaNivel(80))+' XP </b> no total e é pra ser raríssimo.</p>'
+   +'<p class="bc-nv-nota">Como funciona: no  <b>fechamento do mês</b> , seus pontos viram XP ( <b>1 ponto = 1 XP</b> ) e somam no seu nível  <b>pra sempre</b>  — nível não reseta na virada do mês nem da temporada. O selo de nível aparece aqui no perfil e do lado do seu nick no ranking. Subir fica cada vez mais difícil: o  <b>Nv. 80</b>  pede <b>'+fmt(xpTotalParaNivel(80))+' XP</b>  no total e é pra ser raríssimo.</p>'
    +'<details class="bc-nv-det"'+(abrirCurva?' open':'')+'><summary>VER A CURVA ATÉ O NÍVEL 80</summary>'
    +curvaHTML()
    +'<div class="bc-nv-sim"><div class="lbl">SEU NÍVEL — ARRASTA E VÊ A EVOLUÇÃO</div>'
@@ -6489,7 +6489,7 @@ function rankingHTML(){
   return '<section class="bc-panel bc-nv-sec" id="bc-nv-ranking">'
    +'<div class="bc-nv-head"><div><span class="bc-kicker">NÍVEL &amp; XP</span><h2>Selo de nível no ranking</h2></div>'
    +'<span class="bc-nv-tag">EXEMPLO</span></div>'
-   +'<p class="bc-nv-nota" style="margin-top:0">Do lado de cada nick vai o <b> selo do nível</b>: pontos do mês decidem a posição, o nível mostra a história do jogador na org. Quem é novo pode estar no topo do mês com nível baixo — e uma lenda antiga carrega o selo mesmo num mês fraco.</p>'
+   +'<p class="bc-nv-nota" style="margin-top:0">Do lado de cada nick vai o  <b>selo do nível</b>: pontos do mês decidem a posição, o nível mostra a história do jogador na org. Quem é novo pode estar no topo do mês com nível baixo — e uma lenda antiga carrega o selo mesmo num mês fraco.</p>'
    +'<div class="bc-nv-rank-rows">'+rows+'</div>'
    +curvaHTML()
    +'</section>';
@@ -6832,7 +6832,7 @@ function preview(item){
  +'<div class="bc-l3-wm" aria-hidden="true"></div>'
  +'<div class="bc-l3-strip">© BLUE CASH • PRÉ-VISUALIZAÇÃO • NADA FOI EQUIPADO</div>'
  +'</div>'
- +'<p class="so" style="margin:12px auto 14px;max-width:480px;line-height:1.6">É assim que fica <b style="color:#fff"> no seu perfil</b>'+(u.exemplo?' (entre com o Discord para ver com a sua foto e o seu nome)':'')+'. '
+ +'<p class="so" style="margin:12px auto 14px;max-width:480px;line-height:1.6">É assim que fica  <b style="color:#fff">no seu perfil</b>'+(u.exemplo?' (entre com o Discord para ver com a sua foto e o seu nome)':'')+'. '
  +'Testar é só prévia com marca d\'água: <b style="color:#fff">não equipa e não salva nada</b> — o item só é seu depois da compra.</p>'
  +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
  +(item.kind==='entrada'?'<button type="button" class="bc-btn cy" data-bcl3replay="'+esc(item.entradaId)+'">Rodar entrada de novo</button>':'')
@@ -7150,7 +7150,7 @@ function lojaEspHTML(){
   +'As outras têm raridade e preço: quanto mais rara, mais destaque na ficha. Duas são exclusivas do BLUE PASS. '
   +'Loja e passe são só para jogador oficial. Compra pelo Pix oficial da BLUE CASH.</span></div>'
   +'<div><h2 style="margin:0 0 6px;font-size:24px">Especialidades por raridade</h2>'
-  +'<p class="so" style="margin:0 0 12px;line-height:1.6">Toque em <b style="color:#fff"> Testar </b> para ver na ficha de exemplo com marca d\'água. '
+  +'<p class="so" style="margin:0 0 12px;line-height:1.6">Toque em  <b style="color:#fff">Testar</b>  para ver na ficha de exemplo com marca d\'água. '
   +'Comprou, cai direto no seu perfil — equipar troca a especialidade da ficha na hora.</p>'
   +'<div class="bc-esp-legend">'+legend+'</div>'
   +'<div class="bc-esp-grid">'+sorted.map(espCard).join('')+'</div></div>'
@@ -7174,7 +7174,7 @@ function passEspHTML(){
  var items=ESP.filter(function(e){return e.src});
  return '<div><h2 style="margin:0 0 6px;font-size:24px">Especialidades do passe</h2>'
  +'<p class="so" style="margin:0 0 14px;line-height:1.6">O BLUE PASS também entrega especialidade com raridade: '
- +'<b style="color:#fff">A Origem (épica) no Nv. 10 da trilha gratuita </b> e '
+ +'<b style="color:#fff">A Origem (épica) no Nv. 10 da trilha gratuita</b>  e '
  +'<b style="color:#fff">Cristal Real (mítica) no Nv. 20 da trilha paga</b>, junto da ficha boss. '
  +'Elas não vendem na loja — só quem avança no passe e clica em COLETAR equipa na ficha.</p>'
  +'<div class="bc-esp-grid">'+items.map(espCard).join('')+'</div>'
@@ -7242,7 +7242,7 @@ function buyEsp(e){
  modal('<div style="text-align:center"><span class="bc-kicker gold">LOJA BLUE CASH • '+RAR[e.rar].n+'</span>'
  +'<h2 style="margin:8px 0 6px;color:'+e.col+'">'+esc(e.name.toUpperCase())+'</h2>'
  +'<div class="bc-l2-price" style="font-size:30px">'+esc(priceOf(e))+'</div>'
- +'<p class="so" style="margin:10px auto 14px;max-width:460px;line-height:1.6">Compra pelo Pix oficial da BLUE CASH. Pagou e a diretoria confirmou o recebimento, a especialidade cai <b style="color:#fff"> direto no seu perfil</b> — antes da confirmação nada equipa.</p>'
+ +'<p class="so" style="margin:10px auto 14px;max-width:460px;line-height:1.6">Compra pelo Pix oficial da BLUE CASH. Pagou e a diretoria confirmou o recebimento, a especialidade cai  <b style="color:#fff">direto no seu perfil</b> — antes da confirmação nada equipa.</p>'
  +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
  +'<button type="button" class="bc-btn gold" data-bc-esp-confirm="'+e.id+'" data-bc-esp-equipnow="1">Comprar e equipar</button>'
  +'<button type="button" class="bc-btn" data-bc-esp-confirm="'+e.id+'">Comprar e guardar no perfil</button>'
@@ -7323,7 +7323,7 @@ function openEvPreview(id){
  +'<h2 style="margin:14px 0 4px">'+esc(ev.nome)+'</h2>'
  +'<div class="bc-nv-prazo">COLETA • '+esc(ev.prazo)+'</div>'
  +'<div id="bc-ev-prev-ficha" class="bc-ev-prev"><div class="so" style="padding:30px">Montando a prévia…</div></div>'
- +'<p class="so" style="margin:10px auto 14px;max-width:460px;line-height:1.6">Prévia de exemplo com a sua especialidade equipada e <b style="color:#fff"> marca d\'água BLUE CASH</b>. '
+ +'<p class="so" style="margin:10px auto 14px;max-width:460px;line-height:1.6">Prévia de exemplo com a sua especialidade equipada e  <b style="color:#fff">marca d\'água BLUE CASH</b>. '
  +'<b style="color:#fff">Só jogador oficial aprovado coleta</b>, uma vez só, dentro do prazo. Perdeu o prazo, não coleta mais.</p>'
  +'<div style="max-width:460px;margin:0 auto">'+evFoot(ev)+'</div>'
  +'<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="bc-btn" onclick="closeM()">Fechar</button></div></div>');
@@ -7972,7 +7972,7 @@ if(typeof P!=='undefined'&&P.rank){var _rank=P.rank;P.rank=async function(){
   var legs=doc.querySelectorAll('.bc-mov-legenda');
   legs.forEach(function(l,i){
    if(i>0){l.remove();return}
-   l.innerHTML='<b>Movimento:</b> <span style="color:#39e58c">▲ subiu</span> de posição, <b>— manteve </b> a mesma posição, <span style="color:#ff6b6b">▼ desceu</span> de posição. O número ao lado da seta mostra quantas posições mudou.';
+   l.innerHTML='<b>Movimento:</b> <span style="color:#39e58c">▲ subiu</span> de posição, <b>— manteve</b>  a mesma posição, <span style="color:#ff6b6b">▼ desceu</span> de posição. O número ao lado da seta mostra quantas posições mudou.';
   });
   doc.querySelectorAll('p,div').forEach(function(el){
    if(el.children.length===0&&/movimento de exemplo|setas reais ligam|posição anterior estiver registrada/.test(el.textContent))el.remove();
@@ -8077,7 +8077,7 @@ function lojaFix(html){
  /* modo pontos: esconde preços R$? mantém cards, marca */
  if(shopMode==='pontos'){
   var note=doc.createElement('div');note.className='bc-panel';
-  note.innerHTML='<b>Loja de Pontos: </b> <span class="so">resgatar não gasta seus pontos — pontos são o requisito. Itens do BLUE PASS não ficam aqui, só no passe.</span>';
+  note.innerHTML='<b>Loja de Pontos:</b>  <span class="so">resgatar não gasta seus pontos — pontos são o requisito. Itens do BLUE PASS não ficam aqui, só no passe.</span>';
   bar.after(note);
  }
  /* entrada: ficha atual + loop, sem nome/recorte/espaço */
@@ -8146,10 +8146,10 @@ if(typeof P!=='undefined'&&P.pass){var _pass=P.pass;P.pass=async function(){
   var req=doc.createElement('div');req.className='bc-panel';req.id='bc-qa-pass-req';
   var bought=false;/* passe só vale confirmado no servidor (blue-pass-pagamento.js) */
   req.innerHTML='<h3 style="margin:0 0 8px">Como funciona o BLUE PASS</h3>'
-   +'<p style="margin:0;line-height:1.65"><b>Requisito: </b> ser jogador oficial aprovado da BLUE CASH. '
-   +'<b>Trilha gratuita: </b> todo jogador oficial progride e coleta. '
-   +'<b>Trilha premium: </b> desbloqueia com o passe de R$ 8,90. '
-   +'Subiu de nível, toque em <b> COLETAR </b> na recompensa dentro do passe. Clique numa recompensa para ver os detalhes. '
+   +'<p style="margin:0;line-height:1.65"><b>Requisito:</b>  ser jogador oficial aprovado da BLUE CASH. '
+   +'<b>Trilha gratuita:</b>  todo jogador oficial progride e coleta. '
+   +'<b>Trilha premium:</b>  desbloqueia com o passe de R$ 8,90. '
+   +'Subiu de nível, toque em  <b>COLETAR</b>  na recompensa dentro do passe. Clique numa recompensa para ver os detalhes. '
    +'Itens do passe ficam só aqui — não vendem na loja. Coletou, cai direto no perfil.</p>'
    +(bought?'<p style="margin:10px 0 0"><span class="bc-pill" style="color:var(--ok)">PASSE ATIVO ✓</span></p>'
            :'<p style="margin:12px 0 0"><button type="button" class="bc-btn gold" data-qa-buy-pass="1">Comprar BLUE PASS • R$ 8,90</button></p>');
@@ -8357,7 +8357,7 @@ if(typeof P!=='undefined'&&P.loja){var _loja4=P.loja;P.loja=async function(){
   if(tabs){var n=tabs.nextSibling;while(n){var nx=n.nextSibling;n.remove();n=nx}}
   doc.querySelectorAll('.shp-g,.shp-note,.bc-shop-card,.bc-gif-grid,.bc-l2-grid,.bc-banner-grid-shop').forEach(function(el){el.remove()});
   var note=doc.createElement('div');note.className='bc-panel bc-l4-note';
-  note.innerHTML='<b>Só jogador oficial aprovado.</b> <span class="so">Toque em <b style="color:#fff"> Testar </b> pra ver com sua foto antes. '
+  note.innerHTML='<b>Só jogador oficial aprovado.</b> <span class="so">Toque em  <b style="color:#fff">Testar</b>  pra ver com sua foto antes. '
    +(mode==='pontos'?'Pontos são requisito: resgatar não gasta seus pontos. Item premium não aparece aqui.':'Pagou no Pix e a diretoria confirmou, cai direto no seu perfil já equipado. Item de pontos não aparece aqui.')
    +' Compra pelo Pix oficial da BLUE CASH.</span>';
   view.appendChild(note);
@@ -8421,7 +8421,7 @@ if(typeof P!=='undefined'&&P.pass){var _pass4=P.pass;P.pass=async function(){
   var req=doc.getElementById('bc-qa-pass-req');
   if(req&&req.textContent.indexOf('R$ 1,78')<0){
    var p=doc.createElement('p');p.style.cssText='margin:10px 0 0;line-height:1.6';
-   p.innerHTML='<b>Centavos do passe: </b> somando as duas trilhas, o total máximo é <b> R$ 1,78</b> — 20% do valor do passe (R$ 8,90). Coerente com o lucro da org, sem promessa impossível.';
+   p.innerHTML='<b>Centavos do passe:</b>  somando as duas trilhas, o total máximo é  <b>R$ 1,78</b> — 20% do valor do passe (R$ 8,90). Coerente com o lucro da org, sem promessa impossível.';
    req.appendChild(p);
   }
   return out(doc);
@@ -8669,7 +8669,7 @@ function passFix(root){
   strip.innerHTML='<span>SAQUE MÍNIMO R$ 5,00</span><span>CENTAVOS POR NÍVEL</span><span>TOTAL MÁX. R$ 1,78</span><span>20% DO PASSE</span>';
   req.appendChild(strip);
   var p=document.createElement('p');p.style.cssText='margin:10px 0 0;line-height:1.6';
-  p.innerHTML='Os centavos liberam <b> por nível</b> — nem todo mundo coleta tudo, e o saque só abre a partir de <b> R$ 5,00 </b> acumulados. Economia fechada: o passe nunca promete mais do que a org arrecada.';
+  p.innerHTML='Os centavos liberam  <b>por nível</b> — nem todo mundo coleta tudo, e o saque só abre a partir de  <b>R$ 5,00</b>  acumulados. Economia fechada: o passe nunca promete mais do que a org arrecada.';
   req.appendChild(p);
  }
 }
@@ -8880,7 +8880,7 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=hello3117"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=force3111"></script><script src="assets/conta-test-fix.js?v=force3111"></script><script src="assets/precos-teto-fix.js?v=force3111"></script><script src="assets/perfil-eventos-fix27.js?v=fix27c"></script>
+<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=estoque31110"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=force3111"></script><script src="assets/conta-test-fix.js?v=force3111"></script><script src="assets/precos-teto-fix.js?v=force3111"></script><script src="assets/perfil-eventos-fix27.js?v=fix27c"></script>
 
 <style id="bc-critico-3111">
 /* selo nunca sobre a foto: Uruma/Subaru foto a esquerda -> selo a direita */
