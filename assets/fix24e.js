@@ -63,6 +63,69 @@ function estoqueTotal(it){
  return null;
 }
 function ownedIds(){return lsGet('bc_owned',[])}
+/* 27/12 Hello Kitty 2/3 + "equipada" sem compra: posse premium paga
+   gravada só no navegador (bug compra grátis 24/12) NÃO é posse.
+   Verdade = confirmação do servidor (bc_compras_confirmadas, gravado
+   em conceder() após status confirmado / resgate grátis-pontos).
+   Sem prova: revoga bc_owned + bc_conta_itens (estoque volta) e
+   desequipa. Compra real confirmada tem prova e nunca é apagada. */
+function provasCompra(){return lsGet('bc_compras_confirmadas',[])}
+function temProva(id){return provasCompra().some(function(x){return (x&&x.id||x)===id})}
+function gravarProva(id,origem){
+ if(temProva(id))return;
+ var pr=provasCompra();pr.push({id:id,origem:origem||'servidor',quando:new Date().toISOString()});
+ lsSet('bc_compras_confirmadas',pr);
+}
+function itensPremiumPagos(){
+ var out={};
+ ['premium'].forEach(function(m){Object.keys(cat[m]||{}).forEach(function(c){
+  (cat[m][c]||[]).forEach(function(it){
+   if(it&&it.id&&precoCents(it.p)>0&&!it.evento&&!it.pass)out[it.id]=c;
+  });});});
+ return out;
+}
+function sanitizarPossePremium(){
+ try{
+  var pagos=itensPremiumPagos(),revogados=[];
+  var owned=ownedIds().filter(function(id){
+   if(pagos[id]&&!temProva(id)){revogados.push(id);return false}return true});
+  if(revogados.length)lsSet('bc_owned',owned);
+  var conta=lsGet('bc_conta_itens',[]);
+  var contaLimpa=conta.filter(function(x){return !(pagos[x.id]&&!temProva(x.id))});
+  if(contaLimpa.length!==conta.length)lsSet('bc_conta_itens',contaLimpa);
+  [['bc_ficha_equip','bc_ficha_equip_img'],['bc_banner_equip','bc_banner_equip_img'],
+   ['bc_entrada_equip','bc_entrada_equip_img'],['bc_moldura_equip','bc_moldura_equip_img']]
+  .forEach(function(par){
+   var eq=localStorage.getItem(par[0]);
+   if(eq&&pagos[eq]&&!temProva(eq)){localStorage.removeItem(par[0]);localStorage.removeItem(par[1])}
+  });
+  var mine=lsGet('bc_my_banners',[]);
+  var mineLimpo=mine.filter(function(id){return !(pagos[id]&&!temProva(id))});
+  if(mineLimpo.length!==mine.length)lsSet('bc_my_banners',mineLimpo);
+  return revogados;
+ }catch(e){return[]}
+}
+var comprasServidorChecadas=false;
+function sincronizarComprasServidor(){
+ if(comprasServidorChecadas)return;
+ var m=meObj();if(!m||m.bc_number==null||typeof api!=='function')return;
+ comprasServidorChecadas=true;
+ api('/rest/v1/rpc/bc_minhas_compras',{m:'POST',json:{}}).then(function(r){
+  if(!r||!r.ok||!Array.isArray(r.d))return;
+  var mudou=false;
+  r.d.forEach(function(row){
+   var id=row&&(row.item_id||row.id);if(!id)return;
+   gravarProva(id,'servidor');
+   var o=ownedIds();if(o.indexOf(id)<0){o.push(id);lsSet('bc_owned',o);mudou=true}
+   var conta=lsGet('bc_conta_itens',[]);
+   if(!conta.some(function(x){return x.id===id})){
+    conta.push({id:id,categoria:row.categoria||'',modo:row.modo||'premium',quando:row.created_at||new Date().toISOString()});
+    lsSet('bc_conta_itens',conta);mudou=true;
+   }
+  });
+  if(mudou)run();
+ }).catch(function(){});
+}
 function restam(it){
  var total=estoqueTotal(it);if(total==null)return null;
  var compradas=lsGet('bc_conta_itens',[]).filter(function(x){return x.id===it.id}).length;
@@ -343,8 +406,7 @@ function alignFrame(host,L,foto){
  if(!frame||!foto)return;
  var v=/assets\/moldura\//.test(frame.getAttribute('src')||'')?7.42:21.56;
  frame.style.cssText='position:absolute;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%;object-fit:contain;z-index:4;pointer-events:none;background:transparent';
- var ix=L.foto[2]*v/100,iy=L.foto[3]*v/100;
- foto.style.cssText='position:absolute;z-index:3;object-fit:cover;border-radius:6%;clip-path:inset(0 round 6%);left:'+(L.foto[0]+ix)+'%;top:'+(L.foto[1]+iy)+'%;width:'+(L.foto[2]-2*ix)+'%;height:'+(L.foto[3]-2*iy)+'%';
+ foto.style.cssText='position:absolute;z-index:1;object-fit:cover;border-radius:0;clip-path:none;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%';
 }
 /* chama externa + foguinhos: UMA camada de cada, sempre presentes.
    Foguinho por coluna: dx[coluna] x dy[linha], só nas bolinhas preenchidas
@@ -684,6 +746,7 @@ function pedidosPendentes(){return lsGet('bc_pedidos_pendentes',[])}
 function pedidoPendente(id){return pedidosPendentes().filter(function(x){return x.item_id===id&&x.status==='pendente'})[0]||null}
 function brlCents(c){return 'R$ '+(c/100).toFixed(2).replace('.',',')}
 function conceder(f,skipRpc){
+ gravarProva(f.it.id,skipRpc?'servidor':'resgate');
  var o=ownedIds();if(o.indexOf(f.it.id)<0){o.push(f.it.id);lsSet('bc_owned',o)}
  var conta=lsGet('bc_conta_itens',[]);
  if(!conta.some(function(x){return x.id===f.it.id})){
@@ -921,6 +984,7 @@ function perfImgs(){
 var t=null;
 function run(){
  try{
+  sanitizarPossePremium();sincronizarComprasServidor();
   /* login pode terminar depois do script: recarrega os dados do jogador */
   var m=meObj();
   if(m&&m.bc_number!=null&&(!player||player.exemplo)){playerPromise=null;player=null;loadPlayer()}
