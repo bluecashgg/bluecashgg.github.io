@@ -120,7 +120,8 @@ function lazyScan(root){
  });
 }
 
-/* ---------- busca pequena (fichas e itens, modo atual, todas as categorias) ---------- */
+/* ---------- busca pequena (modo atual, SÓ na categoria ativa: aba BANNER
+   buscando "Natal" nunca retorna moldura/ficha de outra categoria) ---------- */
 var RAR={lock:'LOCK',limitada:'LIMITADA',mitica:'MÍTICA',lendaria:'LENDÁRIA',epica:'ÉPICA',rara:'RARA',comum:'COMUM'};
 var CATN={ficha:'Ficha',banner:'Banner',entrada:'Entrada',moldura:'Moldura',especialidade:'Especialidade'};
 var query='';
@@ -153,14 +154,20 @@ function cardHTML(f){
   +'<div class="bc-l4-foot"><span class="bc-l4-price'+(f.mode==='pontos'?' pts':'')+'">'+esc(it.p)+'</span>'
   +'<span class="bc-l4-btns">'+buy+'<button type="button" class="bc-btn cy" data-l4test="'+esc(it.id)+'">Testar</button></span></div></div>';
 }
+function catAtiva(){
+ var c=window.bcLoja2Tab;
+ if(!CATN[c]){
+  var t=document.querySelector('[data-bcl2tab].on');
+  c=t?t.dataset.bcl2tab:'ficha';
+ }
+ return CATN[c]?c:'ficha';
+}
 function buscar(q){
  var mode=window.bcQaShopMode==='pontos'?'pontos':'premium';
  var cat=(window.BC_LOJA4_CAT||{})[mode]||{};
- var out=[],nq=norm(q);
- ['ficha','banner','entrada','moldura','especialidade'].forEach(function(c){
-  (cat[c]||[]).forEach(function(it){
-   if(norm(it.n+' '+(it.d||'')+' '+(CATN[c]||c)).indexOf(nq)>=0)out.push({it:it,mode:mode,cat:c});
-  });
+ var out=[],nq=norm(q),c=catAtiva();
+ (cat[c]||[]).forEach(function(it){
+  if(norm(it.n+' '+(it.d||'')+' '+(CATN[c]||c)).indexOf(nq)>=0)out.push({it:it,mode:mode,cat:c});
  });
  return out;
 }
@@ -179,7 +186,7 @@ function aplicarBusca(){
  var hits=buscar(query),show=hits.slice(0,60);
  grid.style.display='none';res.style.display='';
  res.innerHTML=show.length?show.map(cardHTML).join('')
-  :'<div class="bc-panel bc-f24-empty"><b>Nada com “'+esc(query)+'”</b><p class="so" style="margin:6px 0 0">Tente o nome do personagem ou do item — ficha, banner, entrada, moldura ou especialidade.</p></div>';
+  :'<div class="bc-panel bc-f24-empty"><b>Nada com “'+esc(query)+'” em '+(CATN[catAtiva()]||'Ficha')+'</b><p class="so" style="margin:6px 0 0">A busca fica nesta categoria. Troque de aba pra buscar em outra.</p></div>';
  if(count)count.textContent=hits.length+(hits.length===1?' item':' itens')+(hits.length>60?' • mostrando 60':'');
  lazyScan(res);
  if(window.BC_FICHAS_FIX23)BC_FICHAS_FIX23.run();

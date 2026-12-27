@@ -1,5 +1,5 @@
-// BLUE CASH 3.11.4 — atualizacao forcada: rede primeiro em tudo (HTML, JS, CSS e imagens), cache so como reserva offline. A nova versao assume sozinha (skipWaiting+claim) e a pagina recarrega 1x no controllerchange.
-const VERSION='3.11.4',C='bc-'+VERSION,F=['./','logo.png','icon-192.png'];
+// BLUE CASH 3.11.5 — atualizacao forcada: rede primeiro em tudo (HTML, JS, CSS e imagens), cache so como reserva offline. A nova versao assume sozinha (skipWaiting+claim) e a pagina recarrega 1x no controllerchange.
+const VERSION='3.11.5',C='bc-'+VERSION,F=['./','logo.png','icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(u,{cache:'reload'}).then(r=>c.put(u,r)).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='SKIP')self.skipWaiting()});
