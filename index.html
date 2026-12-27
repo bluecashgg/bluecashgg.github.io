@@ -1106,10 +1106,10 @@ const chips=Object.entries(SPEC).filter(([k,v])=>cur===k||(v.rare&&own.includes(
 const other=cur&&!SPEC[cur]?`<div class="spc on" style="--c:#C77DFF"><b>${esc(p.function)}</b><small>ATUAL</small></div>`:'';
 const sp=SPEC[cur]||{c:'#C77DFF'},tn=t=>`<div class="ttl k-${esc(t.k||'outro')}"><b>${esc(t.n)}</b><small>${esc(t.s||'')}${t.d?' • '+esc(t.d):''}</small></div>`;
 const shopNames={};try{const sr=await api('/rest/v1/shop_items?select=*');if(sr.ok)arr(sr.d).forEach(i=>{shopNames[i.id]=i.name;SHOPT[i.id]=i.template;if(i.flame&&i.flame!=='nenhuma')FLAMECOL[i.template]=i.flame})}catch{}
-shopNames['ficha-natal-2026']='Ficha Natal — Noite Mágica';SHOPT['ficha-natal-2026']='natal';shopNames['ficha-ano-novo-2027']='Ficha Ano Novo — Réveillon 2027';SHOPT['ficha-ano-novo-2027']='anonovo';
+shopNames['ficha-natal-2026']='Ficha Natal — Edição Limitada';SHOPT['ficha-natal-2026']='natal';shopNames['ficha-ano-novo-2027']='Ficha Ano Novo — Réveillon 2027';SHOPT['ficha-ano-novo-2027']='anonovo';
 const curK=fichaKey(p),NMK={natal:'Noite Mágica (Natal)',anonovo:'Feliz Ano Novo'},col=[{n:'Ficha padrão BLUE CASH',t:'PADRÃO • todo jogador tem',k:(p.theme==='Valkyria'?'fem':'azul'),use:curK==='azul'||curK==='fem'}];
 if(+bc===0)col.push({n:'Ficha exclusiva BC-000',t:'EXCLUSIVA • vale enquanto for o BC-000',k:'top1',use:curK==='top1'});if(+bc===67)col.push({n:'Ficha exclusiva BC-067',t:'EXCLUSIVA • vale enquanto for o BC-067',k:'six',use:curK==='six'});
-if(FSN)col.push({n:NMK[FSN]||'Ficha sazonal',t:'SAZONAL • por tempo limitado',k:FSN,use:curK===FSN});
+/* sazonal antiga nao entra na colecao (27/12) */
 fch.forEach(id=>col.push({n:shopNames[id]||id,t:'DA COLEÇÃO',k:SHOPT[id]||'',use:!!SHOPT[id]&&p.ficha_escolhida===id}));
 const colH=col.map(c=>`<div class="ttl k-ficha${c.use?' emuso':''}"><b>${esc(c.n)}</b><small>${esc(c.t)}${c.use?' • EM USO':''}</small></div>`).join('');window.__bcCol={p,col};
 setTimeout(()=>{const w=document.querySelector('.pf');if(w){w._draw=async()=>{try{const cv=await drawFicha(p),h=document.getElementById('plficha');if(h){cv.style.cssText='width:100%;max-width:300px;border-radius:12px;cursor:zoom-in;display:block';h.innerHTML='';h.appendChild(cv);const big=()=>{modal('<div id="fxh" style="text-align:center"></div><div class="row"><button class="btn" onclick="closeM()">FECHAR</button></div>');const b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;b.getContext('2d').drawImage(cv,0,0);b.style.cssText='width:100%;max-width:680px;border-radius:12px';document.getElementById('fxh').appendChild(b)};cv.onclick=big;const bt=document.createElement('button');bt.className='btn';bt.style.marginTop='10px';bt.textContent='EXPANDIR FICHA';bt.onclick=big;h.appendChild(bt)}}catch{}};if(w.querySelector('[data-pft="ficha"].on')){w._draw();w._draw=null}const eb=document.getElementById('pfEdit');if(eb)eb.onclick=()=>editPerfil(p,ex,fch,shopNames);if(window.bcDrawCol)window.bcDrawCol();if(window.bcBannerWire)window.bcBannerWire(p,mine)}},60);
@@ -8880,7 +8880,7 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=force3111"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=force3111"></script><script src="assets/conta-test-fix.js?v=force3111"></script><script src="assets/precos-teto-fix.js?v=force3111"></script>
+<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=force3111"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=force3111"></script><script src="assets/conta-test-fix.js?v=force3111"></script><script src="assets/precos-teto-fix.js?v=force3111"></script><script src="assets/perfil-eventos-fix27.js?v=fix27a"></script>
 
 <style id="bc-critico-3111">
 /* selo nunca sobre a foto: Uruma/Subaru foto a esquerda -> selo a direita */
