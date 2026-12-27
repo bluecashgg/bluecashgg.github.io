@@ -518,10 +518,9 @@ function cardsLoja(){
     if(seal.parentElement!==media)media.appendChild(seal);
     /* foto no canto esquerdo (Uruma/Subaru): selo vai pro canto direito,
        nunca sobre a foto */
-    var fotoEsq=/uruma|subaru/i.test((f.it.img||'')+' '+f.it.n);
-    seal.style.cssText=fotoEsq
-     ?'position:absolute;left:auto;top:10px;right:10px;bottom:auto;z-index:12'
-     :'position:absolute;left:10px;top:10px;right:auto;bottom:auto;z-index:12';
+    /* foto fica no canto direito em todas (medido na arte): selo sempre
+       no canto esquerdo, menor, nunca sobre a foto */
+    seal.style.cssText='position:absolute;left:8px;top:8px;right:auto;bottom:auto;z-index:12;font-size:10px;padding:3px 7px';
    }
   }
   /* RESTAM x/y logo abaixo do preço, nunca solto sobre a arte/nome */

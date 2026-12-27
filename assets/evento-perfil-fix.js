@@ -123,7 +123,7 @@ function injetarColecao(){
  var pf=document.querySelector('.pf');if(!pf)return;
  var proprio=!!document.getElementById('pfEdit');
  var rm=document.getElementById('pfBnRm'),prev=document.getElementById('pfBnPrev');
- if(rm)rm.style.display=(prev&&prev.querySelector('img'))?'':'none';
+ if(rm){var temPrev=!!(prev&&prev.querySelector('img'));rm.style.display=temPrev?'':'none';if(rm.parentElement)rm.parentElement.style.display=temPrev?'':'none'}
  var kits=kitsDoJogador();if(!kits.length)return;
  kits.forEach(function(id){var kit=KITS[id];
   /* Minhas fichas */
@@ -307,6 +307,11 @@ css.textContent+=
 +'@keyframes bcEvConf{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(420px) rotate(560deg)}}'
 +'@keyframes bcEvPop{from{opacity:0;transform:scale(.7) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}'
 +'@media(max-width:640px){.bc-ev-parabens-kit{grid-template-columns:1fr 1fr}.bc-ev-parabens-kit img{height:104px}#bc-pf-acoes .btn{flex:1 1 30%}}';
+css.textContent+='.bc-nv-det summary{list-style:none}.bc-nv-det summary::-webkit-details-marker{display:none}'
++'#modc .bc-fb-profile .pf{display:block;padding:0;margin:0;gap:0}'
++'#modc .bc-fb-profile .bc-pf-banner{margin:0!important;border-radius:16px 16px 0 0!important;line-height:0}'
++'#modc .bc-fb-profile .pf-head{margin:0!important;border-radius:0 0 16px 16px!important;overflow:visible}'
++'#modc .bc-fb-profile .pf-head .plav{margin-top:-34px}';
 document.head.appendChild(css);
 var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){limparBanners();injetarColecao();botoesPerfil()},80)})
  .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style']});
