@@ -3,26 +3,42 @@
    Editar perfil | Editar minha ficha | Sincronizar cargos e sem blocos
    de baixo. Roda por último e corrige as camadas anteriores. */
 (function(){'use strict';
+/* arte da ficha: template antigo trazia NOITE MAGICA embutido; a ficha
+   do evento e a Edicao Limitada oficial ja existente no site */
+try{var _srcDesc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+ if(_srcDesc&&_srcDesc.set&&!window.__bc27ImgSwap){window.__bc27ImgSwap=true;
+  Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:_srcDesc.enumerable,
+   get:_srcDesc.get,set:function(v){if(typeof v==='string'&&/ficha-template-natal\.webp/.test(v))v='assets/eventos/ficha-natal.webp';return _srcDesc.set.call(this,v)}});}}catch(e){}
 var KITS={'ficha-natal-2026':{fichaNome:'Ficha Natal — Edição Limitada',ficha:'assets/eventos/ficha-natal-animada.gif',banner:'assets/eventos/banner-natalino-noite-magica.webp',bannerId:'banner-natalino-noite-magica',bannerNome:'Banner Natalino — Noite Mágica',moldura:'assets/catalogo-gfx/molduras/moldura-natal-noite-magica.webp',molduraId:'moldura-v2-natal-noite-magica',molduraNome:'Moldura Natal Noite Mágica',inicio:'2026-12-25T00:00:00-03:00',fim:'2027-01-05T23:59:59-03:00'},
 'ficha-ano-novo-2027':{fichaNome:'Ficha Ano Novo — Réveillon 2027',ficha:'assets/eventos/ficha-ano-novo-animada.gif',banner:'assets/eventos/banner-ano-novo-reveillon.webp',bannerId:'banner-ano-novo-reveillon',bannerNome:'Banner Ano Novo — Réveillon 2027',moldura:'assets/eventos/moldura-reveillon-2027.webp',molduraId:'moldura-reveillon-2027',molduraNome:'Moldura Réveillon 2027',inicio:'2027-01-01T00:00:00-03:00',fim:'2027-01-05T23:59:59-03:00'}};
 function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function meObj(){try{return typeof me!=='undefined'&&me&&me.bc_number!=null?me:null}catch(e){return null}}
-var serverFichas=null;
+var serverFichas=null,serverBanners=[],serverMolduras=[];
 function grantLocal(id){var kit=KITS[id];if(!kit)return;
  var o=ls('bc_owned',[]);[id,kit.bannerId,kit.molduraId].forEach(function(x){if(o.indexOf(x)<0)o.push(x)});lsSet('bc_owned',o);
  var c=ls('bc_nv_coletadas',{});if(!c[id]){c[id]=new Date().toISOString();lsSet('bc_nv_coletadas',c)}
  var mb=ls('bc_my_banners',[]);if(mb.indexOf(kit.bannerId)<0){mb.push(kit.bannerId);lsSet('bc_my_banners',mb)}}
 function temKit(id){var kit=KITS[id];
  if(serverFichas&&serverFichas.indexOf(id)>=0)return true;
+ if(serverBanners.indexOf(kit.bannerId)>=0||serverMolduras.indexOf(kit.molduraId)>=0)return true;
  if(ls('bc_nv_coletadas',{})[id])return true;
- var o=ls('bc_owned',[]);return o.indexOf(id)>=0||o.indexOf(kit.bannerId)>=0||o.indexOf(kit.molduraId)>=0}
+ var o=ls('bc_owned',[]);if(o.indexOf(id)>=0||o.indexOf(kit.bannerId)>=0||o.indexOf(kit.molduraId)>=0)return true;
+ /* ficha do evento visivel na colecao = kit coletado */
+ var col=document.getElementById('plcol');
+ if(col&&(col.textContent||'').indexOf(kit.fichaNome)>=0)return true;
+ try{for(var i=0;i<localStorage.length;i++){var v=localStorage.getItem(localStorage.key(i))||'';
+  if(v.indexOf(id)>=0||v.indexOf(kit.bannerId)>=0||v.indexOf(kit.molduraId)>=0)return true}}catch(e){}
+ return false}
 /* servidor = verdade; evidência local antiga dispara RPC retroativa */
 var syncFeito=false;
 function syncServidor(){
  if(syncFeito||!meObj()||typeof api!=='function')return;syncFeito=true;
- api('/rest/v1/player_extras?select=fichas&bc_number=eq.'+meObj().bc_number).then(function(r){
-  serverFichas=(r&&r.ok&&r.d&&r.d[0]&&r.d[0].fichas)||[];
+ api('/rest/v1/player_extras?select=fichas,banners,molduras&bc_number=eq.'+meObj().bc_number).then(function(r){
+  if(!(r&&r.ok))return api('/rest/v1/player_extras?select=fichas&bc_number=eq.'+meObj().bc_number);
+  return r}).then(function(r){
+  var row=(r&&r.ok&&r.d&&r.d[0])||{};
+  serverFichas=row.fichas||[];serverBanners=row.banners||[];serverMolduras=row.molduras||[];
   var mudou=false;
   Object.keys(KITS).forEach(function(id){
    if(serverFichas.indexOf(id)>=0){grantLocal(id);mudou=true;return}
@@ -102,27 +118,29 @@ function limparPerfil(){
      +'<small>EVENTO • EDIÇÃO LIMITADA</small><b>'+kit.fichaNome+'</b>'
      +(proprio?'<button type="button" class="bc-btn pri bc27-equip" data-bc27-equip-ficha="'+id+'">Equipar esta ficha</button>':'');
     col.appendChild(card)}}
-  var paneB=pf.querySelector('.pf-pane[data-pf="banner"]');
-  if(paneB&&!paneB.querySelector('[data-bc27-kit-banner="'+id+'"]')){
+  pf.querySelectorAll('.pf-pane[data-pf="banner"]').forEach(function(paneB){
+  if(paneB.querySelector('[data-bc27-kit-banner="'+id+'"]'))return;
    paneB.querySelectorAll('.bc-panel').forEach(function(x){if(/Nenhum banner ainda/.test(x.textContent))x.remove()});
    var bc=document.createElement('div');bc.className='bc-panel bc-banner-card';bc.dataset.bc27KitBanner=id;
    bc.innerHTML='<img src="'+kit.banner+'" alt="" loading="lazy"><div class="bd"><b>'+kit.bannerNome+'</b>'
     +'<div class="so">Recompensa do evento — já é seu.</div>'
     +(proprio?'<button type="button" class="bc-btn cy bc27-equip" data-bc27-equip-banner="'+id+'">Usar no meu perfil</button>':'')+'</div>';
-   var colB=paneB.querySelector('.r3-bcol');if(colB)colB.appendChild(bc);else paneB.appendChild(bc)}
+   var colB=paneB.querySelector('.r3-bcol');if(colB){colB.querySelectorAll('.bc-panel').forEach(function(x){if(/Nenhum banner ainda|Carregando banners/.test(x.textContent))x.remove()});colB.appendChild(bc)}else paneB.appendChild(bc)});
   var paneC=pf.querySelector('.pf-pane[data-pf="cosm"]');
   if(!paneC){ /* aba Entradas e Molduras sempre existe no próprio perfil */
    var tabs=pf.querySelector('.pf-tabs');
    if(tabs&&proprio){var bt=document.createElement('button');bt.dataset.pft='cosm';bt.textContent='ENTRADAS E MOLDURAS';tabs.appendChild(bt);
     paneC=document.createElement('div');paneC.className='pf-pane';paneC.dataset.pf='cosm';
     paneC.innerHTML='<h3 class="bc-pf-sec-h">Entradas e Molduras</h3>';pf.appendChild(paneC)}}
-  if(paneC&&!paneC.querySelector('[data-bc27-kit-moldura="'+id+'"]')){
+  pf.querySelectorAll('.pf-pane[data-pf="cosm"]').forEach(function(paneC){
+   if(paneC.querySelector('[data-bc27-kit-moldura="'+id+'"]'))return;
    var equipada=false;try{equipada=localStorage.getItem('bc_moldura_equip')===kit.molduraId}catch(e){}
    var mc=document.createElement('div');mc.className='bc-panel bc27-mold';mc.dataset.bc27KitMoldura=id;
    mc.innerHTML='<img src="'+kit.moldura+'" alt="">'
     +'<div class="bc27-mold-tx"><b>'+kit.molduraNome+'</b><div class="so">Recompensa do evento — já é sua.'+(equipada?' <b class="bc27-ok">Equipada.</b>':'')+'</div></div>'
     +(proprio?'<button type="button" class="bc-btn cy bc27-equip" data-bc27-equip-moldura="'+id+'">'+(equipada?'Equipada':'Equipar moldura')+'</button>':'');
-   paneC.appendChild(mc)}
+   paneC.querySelectorAll('.bc-panel,.so').forEach(function(x){if(/Nenhuma entrada ou moldura|ainda não tem entradas/.test(x.textContent))x.remove()});
+   paneC.appendChild(mc)});
  });
  botoes(pf,proprio);
 }
@@ -164,9 +182,18 @@ function botoes(pf,proprio){
    }).catch(function(){fim('Não foi possível sincronizar agora.')});
   };
  }
- /* linha antiga de botões (camada anterior) não duplica */
+ /* linha antiga (camada anterior) envolvia a nova e ao remover levava
+    os 3 botoes junto: resgata a row pra fora antes de remover */
  var antiga=document.getElementById('bc-pf-acoes');
- if(antiga&&antiga!==row&&!antiga.contains(edit))antiga.remove();
+ if(antiga&&antiga!==row){
+  if(antiga.contains(row)&&antiga.parentNode)antiga.parentNode.insertBefore(row,antiga);
+  if(!antiga.contains(edit))antiga.remove();}
+ /* os 3 sempre visiveis lado a lado */
+ row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px';
+ ['bc27-edit-perfil','pfEdit','bc27-sync'].forEach(function(bid){
+  var b=document.getElementById(bid);if(!b)return;
+  if(b.parentNode!==row)row.appendChild(b);
+  b.style.display='';b.style.visibility='visible';b.style.opacity='1';});
 }
 document.addEventListener('click',function(e){
  var ef=e.target.closest&&e.target.closest('[data-bc27-equip-ficha]');
