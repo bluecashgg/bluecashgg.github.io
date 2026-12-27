@@ -244,7 +244,7 @@ var LAYOUTS={
   filtro:'grayscale(1) brightness(.3) contrast(1.5) drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(140,120,255,.85))'},
  'kuromi-dark':{foto:[58.9,12.9,34.6,35.7],nome:[19.2,30.2],idade:[21.5,37.6],funcao:[24.0,43.6],esp:[28.3,55.6,44.7],num:[69.5,56.6],numSize:4.6,dx:[38.8,47.7,56.6,65.5,74.4],dy:[65.8,71.6,77.4,83.3,89.1],fogoW:4.4,fogoY:-70,chama:'roxo',
   filtro:'hue-rotate(245deg) saturate(1.6) brightness(.75) drop-shadow(0 0 3px #000) drop-shadow(0 0 7px #8B5CFF)'},
- uruma:{foto:[3.9,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[80.8,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[82.2,86.0,89.8,93.6,97.4],fogoW:4.2,fogoY:-68,chama:'branco',filtro:'hue-rotate(330deg) saturate(1.8) brightness(1.05) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #FF2D55)'},
+ uruma:{foto:[3.9,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[80.8,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[82.2,86.0,89.8,93.6,97.4],fogoW:4.2,fogoY:-50,chama:'branco',filtro:'hue-rotate(330deg) saturate(1.8) brightness(1.05) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #FF2D55)'},
  'reze-v5':{foto:[67.8,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[77.9,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[80.6,84.1,87.7,91.3,94.9],fogoW:5.0,fogoY:-84,chama:'roxo',filtro:'hue-rotate(275deg) saturate(1.9) brightness(1.1) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #FF2D55)'},
  'sakayanagi-v5':{foto:[3.9,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[77.9,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[80.6,84.1,87.7,91.3,94.9],fogoW:5.0,fogoY:-84,chama:'azul',filtro:'hue-rotate(195deg) saturate(1.7) brightness(1.1) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #FF2D55)'},
  'sae-v5':{foto:[67.8,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[77.9,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[80.6,84.1,87.7,91.3,94.9],fogoW:5.0,fogoY:-84,chama:'vermelho',filtro:'hue-rotate(330deg) saturate(1.9) brightness(1.1) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #38E1FF)'},
@@ -256,7 +256,7 @@ var LAYOUTS={
  'sukuna-v5':{foto:[67.8,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[77.9,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[80.6,84.1,87.7,91.3,94.9],fogoW:5.0,fogoY:-84,chama:'vermelho',filtro:'hue-rotate(330deg) saturate(2.2) brightness(1.1) drop-shadow(0 0 3px #FF8A1F) drop-shadow(0 0 7px #fff)'},
  'kaneki-ouvido':{foto:[67.8,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[77.9,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[80.6,84.1,87.7,91.3,94.9],fogoW:5.0,fogoY:-84,chama:'branco',fogoSrc:'assets/fx/fogo-kaneki-branco-preto.webp',filtro:'drop-shadow(0 0 2px #000) drop-shadow(0 0 5px rgba(255,255,255,.55))'},
  'kokushibo-gif':{foto:[3.9,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[77.9,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[80.6,84.1,87.7,91.3,94.9],fogoW:5.0,fogoY:-84,chama:'vermelho',filtro:'hue-rotate(330deg) saturate(2) brightness(1.1) drop-shadow(0 0 3px #FFBE46) drop-shadow(0 0 7px #FF3C28)'},
- 'subaru-gif':{foto:[3.9,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[77.9,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[80.6,84.1,87.7,91.3,94.9],fogoW:4.2,fogoY:-68,chama:'verde',filtro:'hue-rotate(120deg) saturate(1.9) brightness(1.1) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #00DCBE)'},
+ 'subaru-gif':{foto:[3.9,3.9,28.3,28.3],nome:[24.4,53.6],idade:[24.4,60.0],funcao:[24.5,66.3],esp:[31.7,74.4,55.1],num:[77.9,74.9],numSize:5.0,dx:[47.8,56.9,66.0,75.1,84.3],dy:[80.6,84.1,87.7,91.3,94.9],fogoW:4.2,fogoY:-50,chama:'verde',filtro:'hue-rotate(120deg) saturate(1.9) brightness(1.1) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #00DCBE)'},
  padrao:{foto:[55.3,6.7,39.5,41.0],nome:[17.1,25.8],idade:[17.1,32.3],funcao:[19.1,38.9],
   esp:[28.5,51.4,44.7],num:[70.0,55.6],dx:[38.2,47.6,57.0,66.6,76.2],dy:[65.0,71.8,78.5,85.3,92.1],
   fogoW:3.3,fogoY:-80,chama:'azul',
@@ -342,8 +342,7 @@ function alignFrame(host,L,foto){
  if(!frame||!foto)return;
  var v=/assets\/moldura\//.test(frame.getAttribute('src')||'')?7.42:21.56;
  frame.style.cssText='position:absolute;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%;object-fit:contain;z-index:4;pointer-events:none;background:transparent';
- var ix=L.foto[2]*v/100,iy=L.foto[3]*v/100;
- foto.style.cssText='position:absolute;z-index:3;object-fit:cover;border-radius:6%;clip-path:inset(0 round 6%);left:'+(L.foto[0]+ix)+'%;top:'+(L.foto[1]+iy)+'%;width:'+(L.foto[2]-2*ix)+'%;height:'+(L.foto[3]-2*iy)+'%';
+ foto.style.cssText='position:absolute;z-index:1;object-fit:cover;border-radius:0;clip-path:none;left:'+L.foto[0]+'%;top:'+L.foto[1]+'%;width:'+L.foto[2]+'%;height:'+L.foto[3]+'%';
 }
 /* chama externa + foguinhos: UMA camada de cada, sempre presentes.
    Foguinho por coluna: dx[coluna] x dy[linha], só nas bolinhas preenchidas
@@ -364,7 +363,9 @@ function ensureFx(host,L,u){
  host.classList.add('bc-f24d-has-chama');host.classList.remove('bc-fx23-hasouter');
  var esperado=u.attrs.reduce(function(a,b){return a+b},0);
  var atual=host.querySelector('.bc-f24d-flames');
- if(atual&&atual.querySelectorAll('.bc-f24d-fogo').length===esperado
+ var fogoOk=atual&&[].every.call(atual.querySelectorAll('.bc-f24d-fogo'),function(n){
+   return (n.getAttribute('style')||'').indexOf('translate(-50%,'+L.fogoY+'%)')>=0});
+ if(atual&&fogoOk&&atual.querySelectorAll('.bc-f24d-fogo').length===esperado
     &&!host.querySelector('.bc-n23-flames'))return;
  host.querySelectorAll('.bc-n23-flames,.bc-f24d-flames').forEach(function(n){n.remove()});
  var fh='<div class="bc-f24d-flames" aria-hidden="true">';

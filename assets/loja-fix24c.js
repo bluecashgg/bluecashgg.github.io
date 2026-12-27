@@ -120,7 +120,8 @@ function lazyScan(root){
 var RAR={lock:'LOCK',limitada:'LIMITADA',mitica:'MÍTICA',lendaria:'LENDÁRIA',epica:'ÉPICA',rara:'RARA',comum:'COMUM'};
 var CATN={ficha:'Ficha',banner:'Banner',entrada:'Entrada',moldura:'Moldura',especialidade:'Especialidade'};
 var query='';
-function seal(it){return '<span class="bc-l4-seal bc-rar-'+(it.r||'comum')+'">'+(RAR[it.r]||'COMUM')+(it.gif?' • GIF':'')+'</span>'}
+function seal(it){var esq=/uruma|subaru/i.test(it.id+' '+it.n);return '<span class="bc-l4-seal bc-rar-'+(it.r||'comum')+'"'+(esq?' style="left:auto;right:10px;top:10px"':'')+'>'+(RAR[it.r]||'COMUM')+(it.gif?' • GIF':'')+'</span>'}
+function fotoStyle(it){if(/uruma/i.test(it.id+' '+it.n))return ' style="left:4.56%;top:4.56%;width:27.1%;height:27.1%;z-index:1;clip-path:none;border-radius:0"';if(/subaru/i.test(it.id+' '+it.n))return ' style="left:4.2%;top:4.2%;width:27.6%;height:27.6%;z-index:1;clip-path:none;border-radius:0"';return ''}
 function owned(){try{return JSON.parse(localStorage.getItem('bc_owned')||'[]')}catch(e){return[]}}
 function cardHTML(f){
  var it=f.it,cat=f.cat,u=meInfo(),foto=u.photo,media='';
@@ -136,7 +137,7 @@ function cardHTML(f){
    +'<img class="entrada-poster" loading="lazy" decoding="async" data-entrada-src="'+esc(it.img)+'" src="'+esc(/\.webp$/i.test(it.img)?it.img.replace(/\.webp$/i,'-poster.webp'):it.img)+'" alt="'+esc(it.n)+' — toque em Testar para ver a entrada">'+seal(it)+'</div>';
  }else{
   media='<div class="bc-l4-media'+(cat==='banner'?' banner':'')+'"><img class="main" loading="lazy" decoding="async" fetchpriority="low" src="'+esc(it.img)+'" alt="'+esc(it.n)+'"'+(typeof it.flame==='string'?' data-flame="'+esc(it.flame)+'"':'')+'>'
-   +(cat==='ficha'&&foto?'<img class="bc-l4-foto" loading="lazy" decoding="async" src="'+esc(foto)+'" alt="Sua foto">':'')
+   +(cat==='ficha'&&foto?'<img class="bc-l4-foto"'+fotoStyle(it)+' loading="lazy" decoding="async" src="'+esc(foto)+'" alt="Sua foto">':'')
    +seal(it)+'</div>';
  }
  var has=owned().indexOf(it.id)>=0;
