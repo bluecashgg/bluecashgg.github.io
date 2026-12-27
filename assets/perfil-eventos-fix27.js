@@ -38,6 +38,31 @@ function syncServidor(){
 }
 var syncTry=0,syncIv=setInterval(function(){syncTry++;
  if(meObj()||syncTry>60){clearInterval(syncIv);syncServidor()}},750);
+/* Equipar ficha de evento (27/12 print Venom): set_my_prefs recusava
+   "Essa ficha não está na sua coleção" no fluxo Editar minha ficha,
+   que não chamava a coleta antes. Agora TODA chamada set_my_prefs com
+   ficha de evento confirma a posse no servidor (coletar_ficha_evento
+   idempotente: player_extras/event_claims) antes de equipar, e se a
+   validação ainda recusar por coleção, reconfirma e tenta 1x de novo. */
+if(typeof api==='function'&&!window.__bc27ApiWrap){
+ window.__bc27ApiWrap=true;
+ var apiOrig=api;
+ window.api=function(path,opts){
+  var fid=opts&&opts.json&&opts.json.p_ficha;
+  if(path==='/rest/v1/rpc/set_my_prefs'&&fid&&KITS[fid]){
+   return apiOrig('/rest/v1/rpc/coletar_ficha_evento',{m:'POST',json:{p_ficha:fid}})
+    .then(function(rc){if(rc&&rc.ok){grantLocal(fid);
+      if(serverFichas&&serverFichas.indexOf(fid)<0)serverFichas.push(fid)}
+     return apiOrig(path,opts)})
+    .then(function(r){
+     if(r&&!r.ok&&r.d&&/cole/i.test(r.d.message||'')){
+      return apiOrig('/rest/v1/rpc/coletar_ficha_evento',{m:'POST',json:{p_ficha:fid}})
+       .then(function(){return apiOrig(path,opts)})}
+     return r});
+  }
+  return apiOrig(path,opts);
+ };
+}
 
 /* ---------- PERFIL ---------- */
 function limparPerfil(){
