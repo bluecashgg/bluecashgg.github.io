@@ -520,7 +520,7 @@ function cardsLoja(){
        nunca sobre a foto */
     /* foto fica no canto direito em todas (medido na arte): selo sempre
        no canto esquerdo, menor, nunca sobre a foto */
-    seal.style.cssText='position:absolute;left:8px;top:8px;right:auto;bottom:auto;z-index:12;font-size:10px;padding:3px 7px';
+    var fotoEsq=/uruma|subaru/i.test(f.it.id+' '+f.it.n);seal.style.cssText='position:absolute;'+(fotoEsq?'right:8px;left:auto;':'left:8px;right:auto;')+'top:8px;bottom:auto;z-index:12;font-size:10px;padding:3px 7px';
    }
   }
   /* RESTAM x/y logo abaixo do preço, nunca solto sobre a arte/nome */
