@@ -61,7 +61,7 @@ function fix(){if(_busy)return;_busy=true;if(_obs)_obs.disconnect();try{
  var FUROS={
   hello:[58.75,5.62,38.54,41.04],kaneki:[58.75,5.62,37.19,40.31],kuromi:[58.75,5.75,38.25,40.25],
   hollow:[58.93,6.94,38.04,40.99],'kuromi-dark':[59.97,13.0,33.97,34.93],
-  uruma:[4.1,4.1,26.3,26.3],'subaru-gif':[4.1,4.1,26.3,26.3]};
+  uruma:[5.36,5.36,25.5,25.5],'subaru-gif':[5,5,26,26]};
  function chave(host){
   var k=host.dataset.f24dFicha;if(k&&FUROS[k])return k;
   var img=host.querySelector('img.main,img.base'),src=(img&&img.getAttribute('src')||'').toLowerCase();

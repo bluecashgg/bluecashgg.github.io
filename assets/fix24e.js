@@ -309,7 +309,7 @@ css.textContent=[
  '.bc-f24d-fogo{position:absolute;pointer-events:none}',
  /* entrada por cima das infos, selo e marca acima dela */
  '.bc-l4-media img.entrada-gif,.bc-l4-testwrap img.ov{z-index:8!important;transition:opacity .35s ease}',
- '.bc-l4-media .bc-l4-seal{position:absolute!important;left:10px!important;top:10px!important;right:auto!important;bottom:auto!important;z-index:12!important}',
+ '.bc-l4-media .bc-l4-seal{position:absolute!important;top:10px!important;bottom:auto!important;z-index:12!important}',
  '.bc-l4-media>.bc-n23-outer,.bc-l4-testwrap>.bc-n23-outer{display:block!important;visibility:visible!important;opacity:1!important}',
  '.bc-f24d-flames .bc-f24d-fogo{display:block!important;visibility:visible!important;opacity:1!important}',
  '.bc-l4-testwrap .bc-l4-wm{z-index:10!important}',
