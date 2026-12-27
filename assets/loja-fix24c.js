@@ -92,8 +92,12 @@ css.textContent=[
  '.bc-f24-strip{margin-top:10px;text-align:center;font:700 10.5px var(--font-mono,monospace);letter-spacing:.12em;color:var(--so,#9fb0cf)}',
  '.bc-f24-wm{position:absolute;right:10px;bottom:34px;pointer-events:none;z-index:8;font:900 13px var(--font-display,sans-serif);color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000;letter-spacing:.12em}',
  '.bc-f24-profile .pf-id h1{white-space:normal;overflow-wrap:anywhere;max-width:100%}',
- '.bc-f24-profile .bc-pf-banner{border-radius:18px 18px 0 0;margin:0;border-bottom:0}',
- '.bc-f24-profile .pf-head{border-radius:0 0 18px 18px;margin-top:0;overflow:visible}',
+ '.bc-f24-profile .pf-head{border-radius:18px;margin-top:0;overflow:hidden;position:relative;isolation:isolate;background:#070d26;padding:26px 22px}',
+ '.bc-f24-headbg{position:absolute;inset:0;z-index:0;line-height:0}',
+ '.bc-f24-headbg img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}',
+ '.bc-f24-headbg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,28,.74),rgba(4,8,28,.36) 55%,rgba(4,8,28,.6)),linear-gradient(180deg,rgba(4,8,28,.16),rgba(4,8,28,.8))}',
+ '.bc-f24-profile .pf-head>*:not(.bc-f24-headbg){position:relative;z-index:2}',
+ '.bc-f24-profile .pf-id h1,.bc-f24-profile .pf-st{text-shadow:0 2px 10px rgba(0,0,0,.85)}',
  '.bc-f24-profile .plsp{text-shadow:0 0 10px rgba(56,225,255,.95),0 0 22px rgba(56,225,255,.55)}',
  '.bc-f24-profile .pf-id{min-width:0}'
 ].join('\n');
@@ -120,8 +124,7 @@ function lazyScan(root){
 var RAR={lock:'LOCK',limitada:'LIMITADA',mitica:'MÍTICA',lendaria:'LENDÁRIA',epica:'ÉPICA',rara:'RARA',comum:'COMUM'};
 var CATN={ficha:'Ficha',banner:'Banner',entrada:'Entrada',moldura:'Moldura',especialidade:'Especialidade'};
 var query='';
-function seal(it){var esq=/uruma|subaru/i.test(it.id+' '+it.n);return '<span class="bc-l4-seal bc-rar-'+(it.r||'comum')+'"'+(esq?' style="left:auto;right:10px;top:10px"':'')+'>'+(RAR[it.r]||'COMUM')+(it.gif?' • GIF':'')+'</span>'}
-function fotoStyle(it){if(/uruma/i.test(it.id+' '+it.n))return ' style="left:4.56%;top:4.56%;width:27.1%;height:27.1%;z-index:1;clip-path:none;border-radius:0"';if(/subaru/i.test(it.id+' '+it.n))return ' style="left:4.2%;top:4.2%;width:27.6%;height:27.6%;z-index:1;clip-path:none;border-radius:0"';return ''}
+function seal(it){return '<span class="bc-l4-seal bc-rar-'+(it.r||'comum')+'">'+(RAR[it.r]||'COMUM')+(it.gif?' • GIF':'')+'</span>'}
 function owned(){try{return JSON.parse(localStorage.getItem('bc_owned')||'[]')}catch(e){return[]}}
 function cardHTML(f){
  var it=f.it,cat=f.cat,u=meInfo(),foto=u.photo,media='';
@@ -137,7 +140,7 @@ function cardHTML(f){
    +'<img class="entrada-poster" loading="lazy" decoding="async" data-entrada-src="'+esc(it.img)+'" src="'+esc(/\.webp$/i.test(it.img)?it.img.replace(/\.webp$/i,'-poster.webp'):it.img)+'" alt="'+esc(it.n)+' — toque em Testar para ver a entrada">'+seal(it)+'</div>';
  }else{
   media='<div class="bc-l4-media'+(cat==='banner'?' banner':'')+'"><img class="main" loading="lazy" decoding="async" fetchpriority="low" src="'+esc(it.img)+'" alt="'+esc(it.n)+'"'+(typeof it.flame==='string'?' data-flame="'+esc(it.flame)+'"':'')+'>'
-   +(cat==='ficha'&&foto?'<img class="bc-l4-foto"'+fotoStyle(it)+' loading="lazy" decoding="async" src="'+esc(foto)+'" alt="Sua foto">':'')
+   +(cat==='ficha'&&foto?'<img class="bc-l4-foto" loading="lazy" decoding="async" src="'+esc(foto)+'" alt="Sua foto">':'')
    +seal(it)+'</div>';
  }
  var has=owned().indexOf(it.id)>=0;
@@ -210,8 +213,7 @@ function perfilPublicoHTML(opts){
  var av=u.photo?'<img src="'+esc(u.photo)+'" alt="" draggable="false">':'BC';
  return '<div class="bc-f24-profile" data-f24-preview="1" oncontextmenu="return false">'
   +'<div class="pf">'
-  +'<div><div class="bc-pf-banner"><img src="'+esc(banner)+'" alt="" draggable="false"></div></div>'
-  +'<div class="card pf-head"><div class="plav"><div class="lav pl">'+av+'</div>'
+  +'<div class="card pf-head"><div class="bc-f24-headbg" aria-hidden="true"><img src="'+esc(banner)+'" alt="" draggable="false"></div><div class="plav"><div class="lav pl">'+av+'</div>'
   +(frame?'<img class="bc-f24-frame-ov" src="'+esc(frame)+'" alt="" draggable="false">':'')
   +'</div><div class="pf-id"><div class="so" style="letter-spacing:2px;font-size:12px">BC-'+esc(u.bc)+' • '+esc(u.status)+'</div>'
   +'<h1>'+esc(u.nick)+'</h1>'

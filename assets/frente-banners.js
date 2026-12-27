@@ -151,10 +151,13 @@
     '.bc-fb-ficha img{width:100%;display:block}' +
     '.bc-fb-wm{position:absolute;right:10px;bottom:34px;pointer-events:none;font:900 13px var(--font-display,Archivo,sans-serif);letter-spacing:.12em;color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000}' +
     '.bc-fb-strip{position:relative;background:rgba(3,5,15,.85);color:#fff;font:700 11px var(--font-mono,monospace);letter-spacing:.12em;text-align:center;padding:6px 4px;pointer-events:none}' +
-    '.bc-fb-profile .bc-pf-banner{border-radius:0!important;max-height:none!important;margin:0!important;border:0!important;flex:none}' +
-    '.bc-fb-profile .pf-head{border-radius:0!important;margin-top:0!important;border:0!important;position:relative;z-index:2;background:linear-gradient(180deg,rgba(0,140,255,.16),rgba(4,10,32,.96) 55%)}' +
-    '.bc-fb-profile .pf-head .plav{margin-top:-34px}' +
-    '.bc-fb-profile .pf-head{overflow:visible}' +
+    '.bc-fb-profile .pf-head{border-radius:0!important;margin:0!important;border:0!important;position:relative;overflow:hidden!important;isolation:isolate;background:#070d26;padding:26px 22px}' +
+    '.bc-fb-headbg{position:absolute;inset:0;z-index:0;line-height:0}' +
+    '.bc-fb-headbg img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}' +
+    '.bc-fb-headbg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,28,.74),rgba(4,8,28,.36) 55%,rgba(4,8,28,.6)),linear-gradient(180deg,rgba(4,8,28,.16),rgba(4,8,28,.8))}' +
+    '.bc-fb-profile .pf-head>*:not(.bc-fb-headbg){position:relative;z-index:2}' +
+    '.bc-fb-profile .pf-head .plav{margin-top:0}' +
+    '.bc-fb-profile .pf-id h1,.bc-fb-profile .pf-st{text-shadow:0 2px 10px rgba(0,0,0,.85)}' +
     '.bc-fb-profile .pf-id h1{overflow-wrap:anywhere;white-space:normal}' +
     '.bc-fb-profile .plav{flex:none}' +
     '.bc-fb-ev-banner{margin:10px 0 2px;border-radius:12px;overflow:hidden;line-height:0;border:1px solid rgba(255,210,90,.45)}' +
@@ -188,7 +191,7 @@
   function profilePreview(item) {
     /* Prévia fiel: MESMA estrutura/classes do perfil real
        (.pf > .bc-pf-banner + .card.pf-head > .plav/.pf-id/.pf-st),
-       banner 1600/420 conectado ao cabeçalho, avatar sobrepondo.
+       banner como FUNDO do cabeçalho (nunca faixa separada no topo), conteudo por cima.
        Sem ficha genérica embaixo. Nunca equipa/salva. */
     if (typeof modal !== 'function') return;
     var u = meInfo();
@@ -197,8 +200,7 @@
       + '<h2 style="margin:8px 0 4px">' + esc(item.name) + '</h2>'
       + (price ? '<div style="font:900 22px var(--font-display,Archivo,sans-serif);color:#FFC21A;margin-bottom:10px">' + esc(price) + '</div>' : '')
       + '<div class="pf bc-fb-profile" oncontextmenu="return false" style="position:relative;text-align:left">'
-      + '<div class="bc-pf-banner"><img src="' + esc(item.img) + '" alt="" draggable="false"></div>'
-      + '<div class="card pf-head"><div class="plav"><span class="lav pl" style="width:96px;height:96px;font-size:37px"><img src="' + esc(u.photo) + '" alt="" draggable="false"></span></div>'
+      + '<div class="card pf-head"><div class="bc-fb-headbg" aria-hidden="true"><img src="' + esc(item.img) + '" alt="" draggable="false"></div><div class="plav"><span class="lav pl" style="width:96px;height:96px;font-size:37px"><img src="' + esc(u.photo) + '" alt="" draggable="false"></span></div>'
       + '<div class="pf-id"><div class="so" style="letter-spacing:2px;font-size:12px">' + esc(u.bc) + ' • ' + esc(u.funcao) + '</div>'
       + '<h1>' + esc(u.name) + '</h1>'
       + '<div class="pf-ch">' + (u.esp
@@ -211,7 +213,7 @@
       + '<div class="bc-fb-wm" aria-hidden="true">BLUE CASH</div>'
       + '<div class="bc-fb-strip">© BLUE CASH • PRÉ-VISUALIZAÇÃO • NADA FOI EQUIPADO</div>'
       + '</div>'
-      + '<p class="so" style="margin:12px auto 14px;max-width:480px;line-height:1.6">É assim que o banner fica <b style="color:#fff"> no topo do seu perfil</b>'
+      + '<p class="so" style="margin:12px auto 14px;max-width:480px;line-height:1.6">É assim que o banner fica <b style="color:#fff"> de fundo no cabeçalho do seu perfil</b>'
       + (u.exemplo ? ' (entre com o Discord para ver com a sua foto e o seu nome)' : '')
       + '. ' + esc(item.nota || 'Testar é só prévia com marca d\'água: não equipa e não salva nada.') + '</p>'
       + '<div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px">'
