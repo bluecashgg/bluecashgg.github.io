@@ -209,6 +209,7 @@ function fixSpaces(){
   var nv=v.replace(/oficialaprovado/gi,'oficial aprovado')
    .replace(/perfil,resgatável/gi,'perfil, resgatável')
    .replace(/praquando/gi,'pra quando')
+   .replace(/\s+([,.!?;:])/g,'$1')
    .replace(/([a-zà-ÿ]),([a-zà-ÿ])/gi,'$1, $2')
    .replace(/([a-zà-ÿ])\.([A-ZÀ-Ý])/g,'$1. $2');
   if(nv!==v)n.nodeValue=nv;

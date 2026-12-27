@@ -152,7 +152,8 @@
     '.bc-fb-wm{position:absolute;right:10px;bottom:34px;pointer-events:none;font:900 13px var(--font-display,Archivo,sans-serif);letter-spacing:.12em;color:rgba(255,255,255,.55);text-shadow:0 1px 4px #000}' +
     '.bc-fb-strip{position:relative;background:rgba(3,5,15,.85);color:#fff;font:700 11px var(--font-mono,monospace);letter-spacing:.12em;text-align:center;padding:6px 4px;pointer-events:none}' +
     '.bc-fb-profile .bc-pf-banner{border-radius:0;max-height:none;margin:0;border:0}' +
-    '.bc-fb-profile .pf-head{border-radius:0;margin-top:-34px;border:0;position:relative;z-index:2;background:transparent}' +
+    '.bc-fb-profile .pf-head{border-radius:0;margin-top:0;border:0;position:relative;z-index:2;background:linear-gradient(180deg,rgba(0,140,255,.16),rgba(4,10,32,.96) 55%)}' +
+    '.bc-fb-profile .pf-head .plav{margin-top:-34px}' +
     '.bc-fb-profile .pf-head{overflow:visible}' +
     '.bc-fb-profile .pf-id h1{overflow-wrap:anywhere;white-space:normal}' +
     '.bc-fb-profile .plav{flex:none}' +

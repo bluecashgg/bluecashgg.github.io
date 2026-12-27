@@ -122,6 +122,8 @@ function kitsDoJogador(){
 function injetarColecao(){
  var pf=document.querySelector('.pf');if(!pf)return;
  var proprio=!!document.getElementById('pfEdit');
+ var rm=document.getElementById('pfBnRm'),prev=document.getElementById('pfBnPrev');
+ if(rm)rm.style.display=(prev&&prev.querySelector('img'))?'':'none';
  var kits=kitsDoJogador();if(!kits.length)return;
  kits.forEach(function(id){var kit=KITS[id];
   /* Minhas fichas */
@@ -170,7 +172,7 @@ function botoesPerfil(){
  var row=document.createElement('div');row.id='bc-pf-acoes';
  row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px';
  edit.parentNode.insertBefore(row,edit);row.appendChild(edit);
- edit.textContent='✎ EDITAR MINHA FICHA';
+ edit.textContent='EDITAR MINHA FICHA';
  var bp=document.createElement('button');bp.type='button';bp.className='btn';bp.id='bc-edit-perfil';bp.textContent='EDITAR PERFIL';
  var bs=document.createElement('button');bs.type='button';bs.className='btn';bs.id='bc-sync-cargos';bs.textContent='SINCRONIZAR CARGOS';
  row.insertBefore(bp,edit);row.appendChild(bs);
@@ -238,6 +240,7 @@ document.addEventListener('click',function(e){
 /* perfil jogo moderno conectado: banner+avatar+stats um bloco so */
 var css=document.createElement('style');css.textContent=
 '.bc-pf-banner{border-radius:22px 22px 0 0!important;border-bottom:0!important;margin-bottom:0!important}'
++'#pfBn{margin-bottom:-14px!important;line-height:0}.pf-head{margin-top:0!important}'
 +'.pf-head{border-radius:0 0 22px 22px!important;margin-top:0!important;background:linear-gradient(180deg,rgba(0,140,255,.16),rgba(4,10,32,.96) 55%)!important;border:1px solid rgba(0,190,255,.35)!important;box-shadow:0 18px 50px rgba(0,90,255,.25)}'
 +'.pf-head .plav{margin-top:-54px;filter:drop-shadow(0 8px 22px rgba(0,170,255,.55))}'
 +'.bc-ev-colecao{margin:16px 0;padding:16px;border-radius:18px;background:linear-gradient(160deg,rgba(0,120,255,.14),rgba(4,10,32,.95));border:1px solid rgba(0,190,255,.35)}'
