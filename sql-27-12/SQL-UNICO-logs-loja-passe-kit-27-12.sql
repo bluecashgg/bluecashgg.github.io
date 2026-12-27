@@ -133,6 +133,7 @@ on conflict (item_id) do update set nome=excluded.nome,
   categoria=excluded.categoria, modo=excluded.modo,
   valor_cents=excluded.valor_cents, pontos=excluded.pontos,
   estoque_total=excluded.estoque_total;
+drop function if exists public.bc_loja_comprar(text,text,text);
 create or replace function public.bc_loja_comprar(
   p_item_id text, p_categoria text, p_modo text)
 returns jsonb language plpgsql security definer set search_path=public as $$
@@ -338,6 +339,7 @@ create policy wwd_select_own on public.wallet_withdrawals
 -- money_logs: nenhuma policy p/ authenticated/anon (só service_role/bot).
 
 -- ---------- helpers ----------
+drop function if exists public.bc_require_official();
 create or replace function public.bc_require_official()
 returns public.profiles language plpgsql security definer set search_path = public as $$
 declare p public.profiles;
@@ -350,6 +352,7 @@ begin
   return p;
 end $$;
 
+drop function if exists public.bc_money_log(text,uuid,integer,integer,jsonb);
 create or replace function public.bc_money_log(p_kind text, p_user uuid,
   p_amount integer, p_season integer, p_meta jsonb default '{}'::jsonb)
 returns void language sql security definer set search_path = public as $$
@@ -360,6 +363,7 @@ returns void language sql security definer set search_path = public as $$
 $$;
 
 -- ---------- RPC: estado do passe/carteira ----------
+drop function if exists public.bc_pass_state(integer);
 create or replace function public.bc_pass_state(p_season integer default 1)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare p public.profiles; v jsonb;
@@ -384,6 +388,7 @@ begin
 end $$;
 
 -- ---------- RPC: pedir compra (cria pendente; NÃO ativa) ----------
+drop function if exists public.bc_pass_request_purchase(integer);
 create or replace function public.bc_pass_request_purchase(p_season integer default 1)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare p public.profiles; row public.blue_pass_purchases;
@@ -408,6 +413,7 @@ exception when unique_violation then  -- corrida: outro clique ganhou
 end $$;
 
 -- ---------- RPC: confirmar pagamento (SÓ service_role: diretoria/bot/webhook) ----------
+drop function if exists public.bc_pass_confirm_payment(uuid,integer,text,text);
 create or replace function public.bc_pass_confirm_payment(
   p_purchase_id uuid, p_amount_cents integer, p_txid text default null,
   p_confirmed_by text default 'diretoria')
@@ -435,6 +441,7 @@ revoke all on function public.bc_pass_confirm_payment(uuid,integer,text,text)
 -- se não tiver: grant execute ... to service_role).
 
 -- ---------- RPC: coletar centavos -> carteira (atômico) ----------
+drop function if exists public.bc_pass_collect_cents(integer,text,integer);
 create or replace function public.bc_pass_collect_cents(
   p_season integer, p_track text, p_level integer)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -467,6 +474,7 @@ begin
 end $$;
 
 -- ---------- RPC: pedir saque (mín. R$ 5,00, debita na hora) ----------
+drop function if exists public.bc_wallet_request_withdraw(integer);
 create or replace function public.bc_wallet_request_withdraw(p_amount_cents integer default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare p public.profiles; v_balance integer; v_amount integer; v_id uuid; v_pix text;
@@ -490,6 +498,7 @@ begin
 end $$;
 
 -- ---------- RPC: confirmar saque pago (SÓ service_role) ----------
+drop function if exists public.bc_wallet_confirm_withdraw(uuid);
 create or replace function public.bc_wallet_confirm_withdraw(p_withdrawal_id uuid)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare row public.wallet_withdrawals;
@@ -559,6 +568,7 @@ on conflict (item_id) do update set nome=excluded.nome,
   valor_cents=excluded.valor_cents, pontos=excluded.pontos,
   estoque_total=excluded.estoque_total;
 
+drop function if exists public.bc_loja_request_purchase(text,text,text);
 create or replace function public.bc_loja_request_purchase(
   p_item_id text, p_categoria text, p_modo text)
 returns jsonb language plpgsql security definer set search_path=public as $$
@@ -592,6 +602,7 @@ revoke all on function public.bc_loja_request_purchase(text,text,text) from publ
 grant execute on function public.bc_loja_request_purchase(text,text,text) to authenticated;
 
 -- SÓ diretoria/bot (service_role): confirma o Pix, baixa estoque e loga.
+drop function if exists public.bc_loja_confirm_purchase(bigint);
 create or replace function public.bc_loja_confirm_purchase(p_pedido_id bigint)
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare
@@ -634,6 +645,7 @@ revoke all on function public.bc_loja_confirm_purchase(bigint) from authenticate
 -- sem grant p/ authenticated: só service_role (bot/diretoria) confirma.
 
 -- Fecha a porta antiga: bc_loja_comprar só p/ grátis/pontos com saldo.
+drop function if exists public.bc_loja_comprar(text,text,text);
 create or replace function public.bc_loja_comprar(
   p_item_id text, p_categoria text, p_modo text)
 returns jsonb language plpgsql security definer set search_path=public as $$
@@ -695,6 +707,7 @@ alter table public.player_extras
   add column if not exists banners  jsonb not null default '[]'::jsonb,
   add column if not exists molduras jsonb not null default '[]'::jsonb;
 
+drop function if exists public.coletar_ficha_evento(text);
 create or replace function public.coletar_ficha_evento(p_ficha text)
 returns jsonb
 language plpgsql
@@ -795,6 +808,7 @@ on conflict (bc_number) do update set
 --  where fichas @> '["ficha-natal-2026"]'::jsonb;
 
 -- ---------- minhas compras confirmadas (front sincroniza posse) ----------
+drop function if exists public.bc_minhas_compras();
 create or replace function public.bc_minhas_compras()
 returns table(item_id text,categoria text,modo text,created_at timestamptz)
 language sql security definer set search_path=public as $$
@@ -833,6 +847,7 @@ do $$ begin
 end $$;
 
 -- ---------- teste de log (SÓ service_role/bot; jogador não chama) ----------
+drop function if exists public.bc_log_teste();
 create or replace function public.bc_log_teste()
 returns bigint language sql security definer set search_path=public as $$
   insert into public.money_logs(kind,tipo,username,usuario,amount_cents,valor_cents,meta,detalhe)

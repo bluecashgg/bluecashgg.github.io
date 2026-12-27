@@ -35,6 +35,7 @@ alter table public.money_logs add constraint money_logs_kind_check check (kind i
    'doacao','doacao_pendente','teste_log','coleta_evento'));
 
 -- 2) RPC idêntica à do SQL único + log de coleta 1x
+drop function if exists public.coletar_ficha_evento(text);
 create or replace function public.coletar_ficha_evento(p_ficha text)
 returns jsonb
 language plpgsql
