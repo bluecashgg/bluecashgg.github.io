@@ -128,7 +128,7 @@ function injetarColecao(){
  kits.forEach(function(id){var kit=KITS[id];
   /* Minhas fichas */
   var col=document.getElementById('plcol');
-  if(col&&!col.querySelector('[data-ev-kit-ficha="'+id+'"]')&&col.textContent.indexOf(kit.nome)<0){
+  if(col&&!col.querySelector('[data-ev-kit-ficha="'+id+'"],[data-bc27-kit-ficha="'+id+'"]')&&col.textContent.indexOf('Edição Limitada')<0&&col.textContent.indexOf(kit.nome)<0){
    var vazio=col.querySelector('.so');if(vazio&&/Nenhuma ficha|Montando/.test(vazio.textContent))vazio.remove();
    var card=document.createElement('div');card.className='bc-fcol-item';card.dataset.evKitFicha=id;
    card.innerHTML='<div style="aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#05060f"><img src="'+kit.ficha+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
@@ -138,7 +138,7 @@ function injetarColecao(){
   }
   /* Meus banners */
   var paneB=pf.querySelector('.pf-pane[data-pf="banner"]');
-  if(paneB&&!paneB.querySelector('[data-ev-kit-banner="'+id+'"]')){
+  if(paneB&&!paneB.querySelector('[data-ev-kit-banner="'+id+'"],[data-bc27-kit-banner="'+id+'"]')){
    paneB.querySelectorAll('.bc-panel').forEach(function(x){if(/Nenhum banner ainda/.test(x.textContent))x.remove()});
    var bc=document.createElement('div');bc.className='bc-panel bc-banner-card';bc.dataset.evKitBanner=id;
    bc.innerHTML='<img src="'+kit.banner+'" alt="" loading="lazy"><div class="bd"><b style="font-size:17px">'+kit.bannerNome+'</b>'
@@ -149,7 +149,7 @@ function injetarColecao(){
   }
   /* Entradas e Molduras */
   var paneC=pf.querySelector('.pf-pane[data-pf="cosm"]');
-  if(paneC&&!paneC.querySelector('[data-ev-kit-moldura="'+id+'"]')){
+  if(paneC&&!paneC.querySelector('[data-ev-kit-moldura="'+id+'"],[data-bc27-kit-moldura="'+id+'"]')){
    var equipada=false;try{equipada=localStorage.getItem('bc_moldura_equip')===kit.molduraId}catch(e){}
    var mc=document.createElement('div');mc.className='bc-panel';mc.dataset.evKitMoldura=id;
    mc.style.cssText='display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap';
@@ -168,7 +168,7 @@ function botoesPerfil(){
  var edit=document.getElementById('pfEdit');if(!edit)return;
  var sec=document.getElementById('bc-pf-editar');
  if(sec)sec.style.display='none';
- if(document.getElementById('bc-pf-acoes'))return;
+ if(document.getElementById('bc-pf-acoes')||document.getElementById('bc27-acoes'))return;
  var row=document.createElement('div');row.id='bc-pf-acoes';
  row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px';
  edit.parentNode.insertBefore(row,edit);row.appendChild(edit);
@@ -222,19 +222,26 @@ document.addEventListener('click',function(e){
  var eb=e.target.closest&&e.target.closest('[data-ev-equip-banner]');
  if(eb){var kitB=KITS[eb.dataset.evEquipBanner];if(!kitB)return;
   eb.disabled=true;eb.textContent='APLICANDO…';
+  var falhou=function(msg){eb.disabled=false;eb.textContent='Usar no meu perfil';
+   if(typeof toast==='function')toast(msg||'Não foi possível aplicar o banner agora.')};
   var aplicar=function(){try{localStorage.setItem('bc_banner_equip_img',kitB.banner);
     localStorage.setItem('bc_banner_equip',kitB.bannerId)}catch(x){}
-   if(typeof toast==='function')toast('Banner aplicado no seu perfil!');
-   if(typeof show==='function')show()};
+   var host=document.getElementById('pfBn');
+   if(host)host.innerHTML='<div class="bc-pf-banner"><img src="'+kitB.banner+'" alt=""></div>';
+   var pv=document.getElementById('pfBnPrev');
+   if(pv)pv.innerHTML='<div class="bc-pf-banner"><img src="'+kitB.banner+'" alt=""></div>';
+   eb.disabled=false;eb.textContent='Banner em uso';
+   if(typeof toast==='function')toast('Banner aplicado no seu perfil!')};
   if(typeof api==='function')api('/rest/v1/rpc/set_my_banner',{m:'POST',json:{p_path:kitB.banner}})
-   .then(aplicar).catch(aplicar);else aplicar();
-  return}
+   .then(function(r){if(r&&r.ok)aplicar();else falhou(r&&r.d&&r.d.message)}).catch(function(){falhou()});
+  else falhou();return}
  var em=e.target.closest&&e.target.closest('[data-ev-equip-moldura]');
  if(em){var kitM=KITS[em.dataset.evEquipMoldura];if(!kitM)return;
   try{localStorage.setItem('bc_moldura_equip',kitM.molduraId);
    localStorage.setItem('bc_moldura_equip_img',kitM.moldura)}catch(x){}
-  if(typeof toast==='function')toast('Moldura equipada!');
-  if(typeof show==='function')show();
+  if(window.bcAplicarMoldura)window.bcAplicarMoldura();
+  em.textContent='Equipada';
+  if(typeof toast==='function')toast('Moldura equipada no seu perfil!');
   return}
 });
 /* perfil jogo moderno conectado: banner+avatar+stats um bloco so */
@@ -314,6 +321,6 @@ css.textContent+='.bc-nv-det summary{list-style:none}.bc-nv-det summary::-webkit
 +'#modc .bc-fb-profile .pf-head .plav{margin-top:-34px}';
 document.head.appendChild(css);
 var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){limparBanners();injetarColecao();botoesPerfil()},80)})
- .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style']});
+ .observe(document.body,{childList:true,subtree:true});
 limparBanners();injetarColecao();botoesPerfil();
 })();

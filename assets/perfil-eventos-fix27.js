@@ -5,10 +5,6 @@
 (function(){'use strict';
 /* arte da ficha: template antigo trazia NOITE MAGICA embutido; a ficha
    do evento e a Edicao Limitada oficial ja existente no site */
-try{var _srcDesc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
- if(_srcDesc&&_srcDesc.set&&!window.__bc27ImgSwap){window.__bc27ImgSwap=true;
-  Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:_srcDesc.enumerable,
-   get:_srcDesc.get,set:function(v){if(typeof v==='string'&&/ficha-template-natal\.webp/.test(v))v='assets/eventos/ficha-natal.webp';return _srcDesc.set.call(this,v)}});}}catch(e){}
 var KITS={'ficha-natal-2026':{fichaNome:'Ficha Natal — Edição Limitada',ficha:'assets/eventos/ficha-natal-animada.gif',banner:'assets/eventos/banner-natalino-noite-magica.webp',bannerId:'banner-natalino-noite-magica',bannerNome:'Banner Natalino — Noite Mágica',moldura:'assets/catalogo-gfx/molduras/moldura-natal-noite-magica.webp',molduraId:'moldura-v2-natal-noite-magica',molduraNome:'Moldura Natal Noite Mágica',inicio:'2026-12-25T00:00:00-03:00',fim:'2027-01-05T23:59:59-03:00'},
 'ficha-ano-novo-2027':{fichaNome:'Ficha Ano Novo — Réveillon 2027',ficha:'assets/eventos/ficha-ano-novo-animada.gif',banner:'assets/eventos/banner-ano-novo-reveillon.webp',bannerId:'banner-ano-novo-reveillon',bannerNome:'Banner Ano Novo — Réveillon 2027',moldura:'assets/eventos/moldura-reveillon-2027.webp',molduraId:'moldura-reveillon-2027',molduraNome:'Moldura Réveillon 2027',inicio:'2027-01-01T00:00:00-03:00',fim:'2027-01-05T23:59:59-03:00'}};
 function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
@@ -90,8 +86,16 @@ function limparPerfil(){
  var tabConta=pf.querySelector('[data-pft="conta"]');if(tabConta)tabConta.style.display='none';
  var paneConta=pf.querySelector('.pf-pane[data-pf="conta"]');if(paneConta)paneConta.style.display='none';
  /* abas com nome certo */
- var rot={geral:'VISÃO GERAL',titulos:'TÍTULOS E PRÊMIOS',ficha:proprio?'MINHAS FICHAS':'FICHAS',banner:proprio?'MEUS BANNERS':'BANNERS',cosm:'ENTRADAS E MOLDURAS'};
- pf.querySelectorAll('[data-pft]').forEach(function(b){var r=rot[b.dataset.pft];if(r&&b.textContent!==r)b.textContent=r});
+ var geralBtn=pf.querySelector('[data-pft="geral"]'),geralPane=pf.querySelector('.pf-pane[data-pf="geral"]');
+ var geralOn=!!(geralBtn&&geralBtn.classList.contains('on'));
+ if(geralBtn)geralBtn.remove();if(geralPane)geralPane.remove();
+ if(geralOn){var tb=pf.querySelector('[data-pft="titulos"]'),tp=pf.querySelector('.pf-pane[data-pf="titulos"]');
+  pf.querySelectorAll('[data-pft]').forEach(function(b){b.classList.toggle('on',b===tb)});
+  pf.querySelectorAll('.pf-pane').forEach(function(pn){pn.classList.toggle('on',pn===tp)});}
+ var rot={titulos:'TÍTULOS E PRÊMIOS',ficha:proprio?'MINHAS FICHAS':'FICHAS',banner:proprio?'MEUS BANNERS':'BANNERS',cosm:'ENTRADAS E MOLDURAS'};
+ pf.querySelectorAll('[data-pft]').forEach(function(b){var r=rot[b.dataset.pft];if(!r)return;
+  var cnt=(b.textContent.match(/\(\d+\)/)||[''])[0];var novo=r+(cnt?' '+cnt:'');
+  if(b.textContent!==novo)b.textContent=novo});
  /* subtitulo duplicado nas abas (camadas proprio/publico): fica um so */
  pf.querySelectorAll('.pf-pane').forEach(function(pane){
   var hs=pane.querySelectorAll('.bc-pf-sec-h');
@@ -101,16 +105,6 @@ function limparPerfil(){
    var keep=subs[0];
    if(proprio){var own=subs.filter(function(s){return /você|seu|sua/i.test(s.textContent)});if(own.length)keep=own[0]}
    subs.forEach(function(s){if(s!==keep)s.remove()});
-  }});
- /* ficha sazonal antiga (Noite Mágica) não é coleção: some.
-    A do evento chama Edição Limitada. */
- var col=document.getElementById('plcol');
- if(col)col.querySelectorAll('.ttl,.bc-fcol-item').forEach(function(card){
-  var t=card.textContent||'';
-  if(/SAZONAL/.test(t)&&/Noite Mágica|Feliz Ano Novo/.test(t)){card.remove();return}
-  if(/Ficha Natal — Noite Mágica/.test(t)){
-   card.querySelectorAll('b').forEach(function(b){if(/Noite Mágica/.test(b.textContent))b.textContent='Ficha Natal — Edição Limitada'});
-   var sm=card.querySelector('small');if(sm&&/DA COLEÇÃO/.test(sm.textContent))sm.textContent='EVENTO • EDIÇÃO LIMITADA'+(/EM USO/.test(sm.textContent)?' • EM USO':'');
   }});
  /* kit equipável nas 3 abas */
  Object.keys(KITS).forEach(function(id){if(!temKit(id))return;var kit=KITS[id];
@@ -161,8 +155,8 @@ function botoes(pf,proprio){
  var row=document.getElementById('bc27-acoes');
  if(!row){
   row=document.createElement('div');row.id='bc27-acoes';
-  var bp=document.createElement('button');bp.type='button';bp.className='btn';bp.id='bc27-edit-perfil';bp.textContent='EDITAR PERFIL';
-  var bs=document.createElement('button');bs.type='button';bs.className='btn';bs.id='bc27-sync';bs.textContent='SINCRONIZAR CARGOS';
+  var bp=document.createElement('button');bp.type='button';bp.className='btn bc28-act';bp.id='bc27-edit-perfil';bp.textContent='EDITAR PERFIL';
+  var bs=document.createElement('button');bs.type='button';bs.className='btn bc28-act';bs.id='bc27-sync';bs.textContent='SINCRONIZAR CARGOS';
   edit.parentNode.insertBefore(row,edit);
   row.appendChild(bp);row.appendChild(edit);row.appendChild(bs);
  }
@@ -203,12 +197,30 @@ function botoes(pf,proprio){
   if(antiga.contains(row)&&antiga.parentNode)antiga.parentNode.insertBefore(row,antiga);
   if(!antiga.contains(edit))antiga.remove();}
  /* os 3 sempre visiveis lado a lado */
- row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px';
+ row.removeAttribute('style');
  ['bc27-edit-perfil','pfEdit','bc27-sync'].forEach(function(bid){
   var b=document.getElementById(bid);if(!b)return;
   if(b.parentNode!==row)row.appendChild(b);
-  b.style.display='';b.style.visibility='visible';b.style.opacity='1';b.style.order=bid==='bc27-edit-perfil'?'1':bid==='pfEdit'?'2':'3';});
+  b.classList.add('bc28-act');b.classList.remove('pri','bc-edit-big');
+  if(b.style.display)b.style.display='';b.style.order=bid==='bc27-edit-perfil'?'1':bid==='pfEdit'?'2':'3';});
 }
+function aplicarMoldura(){
+ var img='';try{img=localStorage.getItem('bc_moldura_equip_img')||''}catch(e){}
+ document.querySelectorAll('.bc28-frame-ov').forEach(function(n){n.remove()});
+ if(!img)return;
+ document.querySelectorAll('.pf-head .plav').forEach(function(av){
+  if(getComputedStyle(av).position==='static')av.style.position='relative';
+  var ov=document.createElement('img');ov.className='bc28-frame-ov bc28-frame-av';
+  ov.src=img;ov.alt='';av.appendChild(ov)});
+ document.querySelectorAll('#plcol .bc-flamewrap,#plficha .bc-flamewrap').forEach(function(w){
+  var natal=!!w.querySelector('img[src*="ficha-natal-animada"]');
+  var ov=document.createElement('img');ov.className='bc28-frame-ov bc28-frame-ficha';
+  ov.src=img;ov.alt='';
+  ov.style.left=natal?'57.3%':'54.3%';ov.style.top=natal?'5.3%':'5.2%';
+  ov.style.width=natal?'38.3%':'41.9%';ov.style.height=natal?'42.7%':'41.9%';
+  w.appendChild(ov)});
+}
+window.bcAplicarMoldura=aplicarMoldura;
 document.addEventListener('click',function(e){
  var ef=e.target.closest&&e.target.closest('[data-bc27-equip-ficha]');
  if(ef){var id=ef.dataset.bc27EquipFicha;ef.disabled=true;ef.textContent='EQUIPANDO…';
@@ -221,18 +233,31 @@ document.addEventListener('click',function(e){
   .catch(function(){done(false,'Não foi possível equipar agora.')});return}
  var eb=e.target.closest&&e.target.closest('[data-bc27-equip-banner]');
  if(eb){var kitB=KITS[eb.dataset.bc27EquipBanner];if(!kitB)return;
+  eb.disabled=true;eb.textContent='APLICANDO…';
+  var falhou=function(msg){eb.disabled=false;eb.textContent='Usar no meu perfil';
+   if(typeof toast==='function')toast(msg||'Não foi possível aplicar o banner agora.')};
   var aplicar=function(){try{localStorage.setItem('bc_banner_equip_img',kitB.banner);
     localStorage.setItem('bc_banner_equip',kitB.bannerId)}catch(x){}
-   if(typeof toast==='function')toast('Banner aplicado no seu perfil!');
-   if(typeof show==='function')show()};
-  if(typeof api==='function')api('/rest/v1/rpc/set_my_banner',{m:'POST',json:{p_path:kitB.banner}}).then(aplicar).catch(aplicar);
-  else aplicar();return}
+   var host=document.getElementById('pfBn');
+   if(host)host.innerHTML='<div class="bc-pf-banner"><img src="'+kitB.banner+'" alt=""></div>';
+   var pv=document.getElementById('pfBnPrev');
+   if(pv)pv.innerHTML='<div class="bc-pf-banner"><img src="'+kitB.banner+'" alt=""></div>';
+   var rm=document.getElementById('pfBnRm'),rmRow=document.getElementById('pfBnRmRow');
+   if(rm)rm.style.display='';if(rmRow)rmRow.style.display='flex';
+   eb.disabled=false;eb.textContent='Banner em uso';
+   if(typeof toast==='function')toast('Banner aplicado no seu perfil!')};
+  if(typeof api==='function')api('/rest/v1/rpc/set_my_banner',{m:'POST',json:{p_path:kitB.banner}})
+   .then(function(r){if(r&&r.ok)aplicar();else falhou(r&&r.d&&r.d.message)}).catch(function(){falhou()});
+  else falhou();return}
  var em=e.target.closest&&e.target.closest('[data-bc27-equip-moldura]');
  if(em){var kitM=KITS[em.dataset.bc27EquipMoldura];if(!kitM)return;
   try{localStorage.setItem('bc_moldura_equip',kitM.molduraId);
    localStorage.setItem('bc_moldura_equip_img',kitM.moldura)}catch(x){}
-  if(typeof toast==='function')toast('Moldura equipada!');
-  if(typeof show==='function')show();return}
+  aplicarMoldura();
+  document.querySelectorAll('[data-bc27-equip-moldura]').forEach(function(b){
+   b.textContent=b===em?'Equipada':'Equipar moldura'});
+  if(typeof toast==='function')toast('Moldura equipada no seu perfil!');
+  return}
 });
 
 /* ---------- visual limpo: perfil + eventos ---------- */
@@ -241,8 +266,11 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 '.pf{gap:14px}.pf-head{gap:16px;padding:20px}'
 +'.pf-id h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:4px 0 10px}'
 +'.pf-st{gap:10px}.pf-st>div{padding:12px 8px}.pf-st b{font-size:24px}.pf-st small{letter-spacing:.12em}'
-+'#bc27-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}'
-+'#bc27-acoes .btn{flex:1 1 auto;justify-content:center;padding:12px 14px;font-size:13px;letter-spacing:.06em}'
++'#bc27-acoes{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}'
++'#bc27-acoes .btn{flex:0 1 auto;justify-content:center;padding:7px 12px;font-size:11px;letter-spacing:.04em;border-radius:999px;background:rgba(10,25,60,.88);border:1px solid rgba(56,225,255,.45);color:#dff4ff;box-shadow:none}'
++'#bc27-acoes .btn:hover{border-color:rgba(56,225,255,.9);color:#fff}'
++'.bc28-frame-ov{position:absolute;pointer-events:none;object-fit:contain;z-index:6}'
++'.bc28-frame-av{left:-24%;top:-24%;width:148%;height:148%}'
 +'.pf-tabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}'
 +'.pf-tabs button{flex:1 1 auto;padding:12px 10px;font-size:12.5px;letter-spacing:.05em;white-space:normal}'
 +'.pf-pane{padding:18px}.bc-pf-sec-h{font-size:22px;margin:0 0 4px}.bc-pf-sec-sub{margin:0 0 14px;font-size:13.5px;line-height:1.5}'
@@ -276,7 +304,7 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 +'@media(max-width:680px){'
 +'.pf-head{grid-template-columns:1fr!important;text-align:center;padding:16px 14px!important}'
 +'.pf-head .plav{justify-self:center}'
-+'#bc27-acoes .btn{flex:1 1 100%}'
++'#bc27-acoes{justify-content:center}#bc27-acoes .btn{flex:1 1 30%;padding:7px 6px;font-size:10px}'
 +'.pf-tabs button{flex:1 1 30%;font-size:11px;padding:10px 6px}'
 +'.pf-pane{padding:14px}.pf-st{grid-template-columns:repeat(2,minmax(0,1fr))!important}'
 +'.bc-nv-body{padding:14px}.bc-nv-body h3{font-size:21px}'
@@ -284,8 +312,21 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 +'}';
 document.head.appendChild(css);
 
-function aplicar(){try{var e0=document.getElementById('pfEdit');var pf0=e0&&e0.closest('.pf');if(pf0)botoes(pf0,true)}catch(e){} try{limparPerfil()}catch(e){}}
+var _ultimaAssinatura='';
+function aplicar(){
+ var pf=document.querySelector('.pf');if(!pf)return;
+ var col=document.getElementById('plcol');
+ var assinatura=[pf.querySelectorAll('[data-pft]').length,
+  col?col.children.length:0,
+  pf.querySelectorAll('[data-bc27-kit-banner],[data-bc27-kit-moldura],[data-bc27-equip-ficha]').length,
+  document.getElementById('bc27-acoes')?1:0,
+  pf.querySelector('.pf-head .bc28-frame-ov')?1:0].join('|');
+ if(pf.dataset.bc28Assinatura===assinatura)return;
+ try{limparPerfil()}catch(e){}
+ try{aplicarMoldura()}catch(e){}
+ pf.dataset.bc28Assinatura=assinatura;
+}
 var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(aplicar,90)})
  .observe(document.body,{childList:true,subtree:true});
-aplicar();setInterval(aplicar,900);
+aplicar();
 })();
