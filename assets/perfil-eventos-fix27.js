@@ -152,6 +152,7 @@ function limparPerfil(){
    paneC.querySelectorAll('.bc-panel,.so').forEach(function(x){if(/Nenhuma entrada ou moldura|ainda não tem entradas/.test(x.textContent))x.remove()});
    paneC.appendChild(mc)});
  });
+ pf.querySelectorAll('.pf-pane[data-pf="banner"] .so,.pf-pane[data-pf="banner"] .bc-panel,.pf-pane[data-pf="cosm"] .so,.pf-pane[data-pf="cosm"] .bc-panel').forEach(function(x){if(/Você ainda não tem banner|Nenhuma moldura ainda|Nenhum banner ainda|ainda não tem entradas/.test(x.textContent)&&!x.querySelector('[data-bc27-kit-banner],[data-bc27-kit-moldura]')&&x.children.length<3)x.remove()});
  botoes(pf,proprio);
 }
 function botoes(pf,proprio){

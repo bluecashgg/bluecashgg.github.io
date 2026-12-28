@@ -413,7 +413,7 @@ $('#lb').onclick=async()=>{try{const rg=await navigator.serviceWorker?.getRegist
 ['mousemove','keydown','touchstart'].forEach(e=>addEventListener(e,()=>idle=Date.now(),{passive:true}));
 addEventListener('pagehide',()=>{if(me&&S)fetch(`${U}/rest/v1/presence?user_id=eq.${me.id}`,{method:'DELETE',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+S.a}})});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.dip=e});
-if('serviceWorker'in navigator){var _bcHadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(_bcHadCtrl&&!sessionStorage.getItem('bc_sw_reload_31111')){sessionStorage.setItem('bc_sw_reload_31111','1');location.reload()}}catch(e){}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();setInterval(function(){r.update()},6e4);document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update()})}).catch(function(){})}
+if('serviceWorker'in navigator){var _bcHadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(_bcHadCtrl&&!sessionStorage.getItem('bc_sw_reload_31112')){sessionStorage.setItem('bc_sw_reload_31112','1');location.reload()}}catch(e){}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();setInterval(function(){r.update()},6e4);document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update()})}).catch(function(){})}
 /* ===================== v1.8 ===================== */
 const css2=document.createElement('style');css2.textContent=`
 @keyframes flow{to{background-position:200% 0}}
@@ -8882,7 +8882,7 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=estoque31110"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=fix27d"></script><script src="assets/conta-test-fix.js?v=fix27d"></script><script src="assets/precos-teto-fix.js?v=force3111"></script><script src="assets/perfil-eventos-fix27.js?v=fix27d"></script>
+<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=estoque31110"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=fix27e"></script><script src="assets/conta-test-fix.js?v=fix27e"></script><script src="assets/precos-teto-fix.js?v=force3111"></script><script src="assets/perfil-eventos-fix27.js?v=fix27e"></script>
 
 <style id="bc-critico-3111">
 /* selo nunca sobre a foto: Uruma/Subaru foto a esquerda -> selo a direita */
