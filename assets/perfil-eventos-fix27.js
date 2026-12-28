@@ -82,7 +82,7 @@ if(typeof api==='function'&&!window.__bc27ApiWrap){
 
 /* ---------- PERFIL ---------- */
 function limparPerfil(){
- var pf=document.querySelector('.pf');if(!pf)return;
+ var edit0=document.getElementById('pfEdit');var pf=(edit0&&edit0.closest('.pf'))||document.querySelector('.pf');if(!pf)return;
  var proprio=!!document.getElementById('pfEdit');
  /* blocos de baixo fora; conta só pelo botão Editar perfil */
  var sec=document.getElementById('bc-pf-editar');
@@ -92,6 +92,16 @@ function limparPerfil(){
  /* abas com nome certo */
  var rot={geral:'VISÃO GERAL',titulos:'TÍTULOS E PRÊMIOS',ficha:proprio?'MINHAS FICHAS':'FICHAS',banner:proprio?'MEUS BANNERS':'BANNERS',cosm:'ENTRADAS E MOLDURAS'};
  pf.querySelectorAll('[data-pft]').forEach(function(b){var r=rot[b.dataset.pft];if(r&&b.textContent!==r)b.textContent=r});
+ /* subtitulo duplicado nas abas (camadas proprio/publico): fica um so */
+ pf.querySelectorAll('.pf-pane').forEach(function(pane){
+  var hs=pane.querySelectorAll('.bc-pf-sec-h');
+  for(var i=1;i<hs.length;i++)hs[i].remove();
+  var subs=[].slice.call(pane.querySelectorAll('.bc-pf-sec-sub'));
+  if(subs.length>1){
+   var keep=subs[0];
+   if(proprio){var own=subs.filter(function(s){return /você|seu|sua/i.test(s.textContent)});if(own.length)keep=own[0]}
+   subs.forEach(function(s){if(s!==keep)s.remove()});
+  }});
  /* ficha sazonal antiga (Noite Mágica) não é coleção: some.
     A do evento chama Edição Limitada. */
  var col=document.getElementById('plcol');
@@ -121,7 +131,7 @@ function limparPerfil(){
   pf.querySelectorAll('.pf-pane[data-pf="banner"]').forEach(function(paneB){
   if(paneB.querySelector('[data-bc27-kit-banner="'+id+'"]'))return;
    paneB.querySelectorAll('.bc-panel').forEach(function(x){if(/Nenhum banner ainda/.test(x.textContent))x.remove()});
-   var bc=document.createElement('div');bc.className='bc-panel bc-banner-card';bc.dataset.bc27KitBanner=id;
+   var bc=document.createElement('div');bc.className='bc-panel bc27-kit-banner';bc.dataset.bc27KitBanner=id;
    bc.innerHTML='<img src="'+kit.banner+'" alt="" loading="lazy"><div class="bd"><b>'+kit.bannerNome+'</b>'
     +'<div class="so">Recompensa do evento — já é seu.</div>'
     +(proprio?'<button type="button" class="bc-btn cy bc27-equip" data-bc27-equip-banner="'+id+'">Usar no meu perfil</button>':'')+'</div>';
@@ -154,7 +164,10 @@ function botoes(pf,proprio){
   var bs=document.createElement('button');bs.type='button';bs.className='btn';bs.id='bc27-sync';bs.textContent='SINCRONIZAR CARGOS';
   edit.parentNode.insertBefore(row,edit);
   row.appendChild(bp);row.appendChild(edit);row.appendChild(bs);
-  edit.textContent='EDITAR MINHA FICHA';
+ }
+ var bp=document.getElementById('bc27-edit-perfil'),bs=document.getElementById('bc27-sync');
+ edit.textContent='EDITAR MINHA FICHA';
+ if(bp&&!bp.dataset.bc27Bound){bp.dataset.bc27Bound='1';
   bp.onclick=function(){
    if(typeof modal!=='function')return;
    modal('<div class="nts"><div class="nts-k">MEU PERFIL</div><h2>Editar perfil</h2>'
@@ -169,7 +182,8 @@ function botoes(pf,proprio){
     if(sec&&b2){sec.appendChild(b2);sec.style.display='none'}
     if(typeof closeM==='function')closeM();
     if(typeof show==='function')show()};
-  };
+  };}
+ if(bs&&!bs.dataset.bc27Bound){bs.dataset.bc27Bound='1';
   bs.onclick=function(){
    bs.disabled=true;bs.textContent='SINCRONIZANDO…';
    var fim=function(msg){bs.disabled=false;bs.textContent='SINCRONIZAR CARGOS';
@@ -180,8 +194,7 @@ function botoes(pf,proprio){
      if(r&&r.ok&&typeof show==='function')setTimeout(show,600)};
     if(typeof loadMe==='function')loadMe().then(done).catch(done);else done();
    }).catch(function(){fim('Não foi possível sincronizar agora.')});
-  };
- }
+  };}
  /* linha antiga (camada anterior) envolvia a nova e ao remover levava
     os 3 botoes junto: resgata a row pra fora antes de remover */
  var antiga=document.getElementById('bc-pf-acoes');
@@ -193,7 +206,7 @@ function botoes(pf,proprio){
  ['bc27-edit-perfil','pfEdit','bc27-sync'].forEach(function(bid){
   var b=document.getElementById(bid);if(!b)return;
   if(b.parentNode!==row)row.appendChild(b);
-  b.style.display='';b.style.visibility='visible';b.style.opacity='1';});
+  b.style.display='';b.style.visibility='visible';b.style.opacity='1';b.style.order=bid==='bc27-edit-perfil'?'1':bid==='pfEdit'?'2':'3';});
 }
 document.addEventListener('click',function(e){
  var ef=e.target.closest&&e.target.closest('[data-bc27-equip-ficha]');
@@ -270,8 +283,8 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 +'}';
 document.head.appendChild(css);
 
-function aplicar(){try{limparPerfil()}catch(e){}}
+function aplicar(){try{var e0=document.getElementById('pfEdit');var pf0=e0&&e0.closest('.pf');if(pf0)botoes(pf0,true)}catch(e){} try{limparPerfil()}catch(e){}}
 var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(aplicar,90)})
  .observe(document.body,{childList:true,subtree:true});
-aplicar();
+aplicar();setInterval(aplicar,900);
 })();
