@@ -30,11 +30,17 @@ function temKit(id){var kit=KITS[id];
 var syncFeito=false;
 function syncServidor(){
  if(syncFeito||!meObj()||typeof api!=='function')return;syncFeito=true;
- api('/rest/v1/player_extras?select=fichas,banners,molduras&bc_number=eq.'+meObj().bc_number).then(function(r){
+ api('/rest/v1/player_extras?select=fichas,banners,molduras,banner_equip,moldura_equip&bc_number=eq.'+meObj().bc_number).then(function(r){
   if(!(r&&r.ok))return api('/rest/v1/player_extras?select=fichas&bc_number=eq.'+meObj().bc_number);
   return r}).then(function(r){
   var row=(r&&r.ok&&r.d&&r.d[0])||{};
   serverFichas=row.fichas||[];serverBanners=row.banners||[];serverMolduras=row.molduras||[];
+  Object.keys(KITS).forEach(function(id){var kit=KITS[id];
+   if(row.banner_equip===kit.bannerId){try{localStorage.setItem('bc_banner_equip',kit.bannerId);localStorage.setItem('bc_banner_equip_img',kit.banner)}catch(e){}
+    var host=document.getElementById('pfBn');if(host&&!host.querySelector('img'))host.innerHTML='<div class="bc-pf-banner"><img src="'+kit.banner+'" alt=""></div>';
+    var pv=document.getElementById('pfBnPrev');if(pv)pv.innerHTML='<div class="bc-pf-banner"><img src="'+kit.banner+'" alt=""></div>';}
+   if(row.moldura_equip===kit.molduraId){try{localStorage.setItem('bc_moldura_equip',kit.molduraId);localStorage.setItem('bc_moldura_equip_img',kit.moldura)}catch(e){}}});
+  aplicar();
   var mudou=false;
   Object.keys(KITS).forEach(function(id){
    if(serverFichas.indexOf(id)>=0){grantLocal(id);mudou=true;return}
@@ -249,7 +255,7 @@ document.addEventListener('click',function(e){
    if(rm)rm.style.display='';if(rmRow)rmRow.style.display='flex';
    eb.disabled=false;eb.textContent='Banner em uso';
    if(typeof toast==='function')toast('Banner aplicado no seu perfil!')};
-  if(typeof api==='function')api('/rest/v1/rpc/set_my_banner',{m:'POST',json:{p_path:kitB.banner}})
+  if(typeof api==='function')api('/rest/v1/rpc/set_my_cosmetico',{m:'POST',json:{p_banner:kitB.bannerId,p_moldura:null}}).then(function(){return api('/rest/v1/rpc/set_my_banner',{m:'POST',json:{p_path:kitB.banner}})})
    .then(function(r){if(r&&r.ok)aplicar();else falhou(r&&r.d&&r.d.message)}).catch(function(){falhou()});
   else falhou();return}
  var em=e.target.closest&&e.target.closest('[data-bc27-equip-moldura]');
@@ -257,6 +263,7 @@ document.addEventListener('click',function(e){
   try{localStorage.setItem('bc_moldura_equip',kitM.molduraId);
    localStorage.setItem('bc_moldura_equip_img',kitM.moldura)}catch(x){}
   aplicarMoldura();
+  if(typeof api==='function')api('/rest/v1/rpc/set_my_cosmetico',{m:'POST',json:{p_banner:null,p_moldura:kitM.molduraId}}).catch(function(){});
   document.querySelectorAll('[data-bc27-equip-moldura]').forEach(function(b){
    b.textContent=b===em?'Equipada':'Equipar moldura'});
   if(typeof toast==='function')toast('Moldura equipada no seu perfil!');
