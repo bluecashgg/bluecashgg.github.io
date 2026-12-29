@@ -80,7 +80,7 @@ function itensPremiumPagos(){
  var out={};
  ['premium'].forEach(function(m){Object.keys(cat[m]||{}).forEach(function(c){
   (cat[m][c]||[]).forEach(function(it){
-   if(it&&it.id&&precoCents(it.p)>0&&!it.evento&&!it.pass)out[it.id]=c;
+   if(it&&it.id&&precoCents(it.p)>0&&!it.evento&&!it.pass&&!/natal|ano-novo|reveillon|noite-magica/i.test(it.id))out[it.id]=c;
   });});});
  return out;
 }

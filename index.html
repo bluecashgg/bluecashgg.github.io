@@ -505,7 +505,7 @@ const FSNP=(async()=>{try{const r=await fetch(U+'/rest/v1/app_settings?key=eq.fi
 const SHOPT={};const FLAMECOL={hallow:'roxo'};
 const fichaKey=p=>{const n=Number(p.bc_number),ch=p.ficha_escolhida||'',ex=n===0?'top1':n===67?'six':null,std=p.theme==='Valkyria'?'fem':'azul';
 if(ch&&SHOPT[ch])return SHOPT[ch];if(ch==='propria'&&ex&&!FSN)return ex;if(FSN)return FSN;if(ch==='padrao')return std;return ex||std};
-async function drawFicha(p,opt={}){await Promise.race([FSNP,new Promise(r=>setTimeout(r,1500))]);const TK=opt.tpl&&FTH[opt.tpl]?opt.tpl:fichaKey(p),T=FTH[TK],L=T.L,c=document.createElement('canvas');c.width=c.height=1254;const x=c.getContext('2d',{willReadFrequently:true}),ld=s=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+async function drawFicha(p,opt={}){await Promise.race([FSNP,new Promise(r=>setTimeout(r,1500))]);const TK=opt.tpl&&FTH[opt.tpl]?opt.tpl:fichaKey(p),T=FTH[TK],L=T.L,c=document.createElement('canvas');c.width=c.height=1254;const x=c.getContext('2d',{willReadFrequently:true}),ld=s=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>{const j=new Image();j.onload=()=>r(j);j.onerror=()=>r(null);j.src=s};i.src=s});
 try{await document.fonts.load('700 30px Rajdhani')}catch{}
 const[tp,ph]=await Promise.all([ld(T.img),p.photo_url?ld(p.photo_url):null]);
 if(T.anim){}else if(tp)x.drawImage(tp,0,0,1254,1254);else{x.fillStyle='#05060F';x.fillRect(0,0,1254,1254)}
@@ -8882,7 +8882,7 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=estoque31110"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=fix28a"></script><script src="assets/conta-test-fix.js?v=fix27e"></script><script src="assets/precos-teto-fix.js?v=force3111"></script><script src="assets/perfil-eventos-fix27.js?v=fix28a"></script>
+<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=fix28c"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=fix28a"></script><script src="assets/conta-test-fix.js?v=fix27e"></script><script src="assets/precos-teto-fix.js?v=force3111"></script><script src="assets/perfil-eventos-fix27.js?v=fix28a"></script>
 
 <style id="bc-critico-3111">
 /* selo nunca sobre a foto: Uruma/Subaru foto a esquerda -> selo a direita */
