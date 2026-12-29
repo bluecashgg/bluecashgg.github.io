@@ -4479,16 +4479,17 @@ window.bcBannerWire = async (p, mine)=>{
   };
   try{const le=localStorage.getItem('bc_banner_equip_img')||'';if(oficialBanner(le))url=le}catch(e){}
   draw(url); /* imediato, sem esperar servidor */
+  const extrasP=api('/rest/v1/player_extras?select=banner_equip,moldura_equip&bc_number=eq.'+p.bc_number).catch(()=>null);
   try{ const r = await api('/rest/v1/player_banners?select=banner_url&bc_number=eq.'+p.bc_number); if(r.ok && arr(r.d)[0] && arr(r.d)[0].banner_url){const bu=String(arr(r.d)[0].banner_url);url=/^(https?:|\/|assets\/)/.test(bu)?bu:photoUrl(bu)} }catch(e){}
   if(url)draw(url);
-  try{const er=await api('/rest/v1/player_extras?select=banner_equip,moldura_equip&bc_number=eq.'+p.bc_number);
+  try{const er=await extrasP;
    const eqr=er&&er.ok&&arr(er.d)[0];
    const KITB={'banner-natalino-noite-magica':'assets/eventos/banner-natalino-noite-magica.webp','banner-ano-novo-reveillon':'assets/eventos/banner-ano-novo-reveillon.webp'};
    const KITM={'moldura-v2-natal-noite-magica':'assets/catalogo-gfx/molduras/moldura-natal-noite-magica.webp','moldura-reveillon-2027':'assets/eventos/moldura-reveillon-2027.webp'};
    if(eqr&&KITB[eqr.banner_equip]){draw(KITB[eqr.banner_equip]);try{localStorage.setItem('bc_banner_equip',eqr.banner_equip);localStorage.setItem('bc_banner_equip_img',KITB[eqr.banner_equip])}catch(e){}
     document.querySelectorAll('[data-bc27-equip-banner]').forEach(b=>{b.textContent='Banner em uso'});}
    if(eqr&&KITM[eqr.moldura_equip]){try{localStorage.setItem('bc_moldura_equip',eqr.moldura_equip);localStorage.setItem('bc_moldura_equip_img',KITM[eqr.moldura_equip])}catch(e){}
-    if(window.bcAplicarMoldura)window.bcAplicarMoldura();
+    if(window.bcAplicarMoldura){window.bcAplicarMoldura();setTimeout(window.bcAplicarMoldura,800);setTimeout(window.bcAplicarMoldura,2500);}
     document.querySelectorAll('[data-bc27-equip-moldura]').forEach(b=>{b.textContent='Equipada'});}
   }catch(e){}
   if(!mine) return;
