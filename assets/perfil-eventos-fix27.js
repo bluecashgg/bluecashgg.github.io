@@ -78,6 +78,9 @@ if(typeof api==='function'&&!window.__bc27ApiWrap){
 
 /* ---------- PERFIL ---------- */
 function limparPerfil(){
+ try{var _be=localStorage.getItem('bc_banner_equip')||'',_me=localStorage.getItem('bc_moldura_equip')||'';
+  document.querySelectorAll('[data-bc27-equip-banner]').forEach(function(b){var k=KITS[b.dataset.bc27EquipBanner];if(k)b.textContent=_be===k.bannerId?'Banner em uso':'Usar no meu perfil'});
+  document.querySelectorAll('[data-bc27-equip-moldura]').forEach(function(b){var k=KITS[b.dataset.bc27EquipMoldura];if(k)b.textContent=_me===k.molduraId?'Equipada':'Equipar moldura'});}catch(e){}
  var edit0=document.getElementById('pfEdit');var pf=(edit0&&edit0.closest('.pf'))||document.querySelector('.pf');if(!pf)return;
  var proprio=!!document.getElementById('pfEdit');
  /* blocos de baixo fora; conta só pelo botão Editar perfil */
@@ -323,7 +326,7 @@ function aplicar(){
   pf.querySelectorAll('[data-bc27-kit-banner],[data-bc27-kit-moldura],[data-bc27-equip-ficha]').length,
   document.getElementById('bc27-acoes')?1:0,
   pf.querySelector('.pf-head .bc28-frame-ov')?1:0].join('|');
- if(pf.dataset.bc28Assinatura===assinatura)return;
+ if(pf.dataset.bc28Assinatura===assinatura){try{aplicarMoldura()}catch(e){}return}
  try{limparPerfil()}catch(e){}
  try{aplicarMoldura()}catch(e){}
  pf.dataset.bc28Assinatura=assinatura;

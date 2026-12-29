@@ -514,7 +514,7 @@ if(ph&&!T.photoUnder){const[X,Y,W,H,k]=L.ph,sc=Math.max(W/ph.width,H/ph.height),
   const t=document.createElement('canvas');t.width=W;t.height=H;const tc=t.getContext('2d',{willReadFrequently:true});tc.drawImage(ph,(W-w)/2,(H-h)/2,w,h);
   try{const fp=tc.getImageData(0,0,W,H),b=x.getImageData(X,Y,W,H),ex=T.excl;
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const o=(j*W+i)*4;const mx=Math.max(b.data[o],b.data[o+1],b.data[o+2]);let q=T.wm2?(T.wm2[1]-mx)/(T.wm2[1]-T.wm2[0]):1-mx/(T.wt||48);if(q>1)q=1;if(q<0)q=0;if(ex){const dx=X+i-ex[0],dy=Y+j-ex[1];if(dx*dx+dy*dy<ex[2]*ex[2])q=0}
-    if(q>0)for(let z=0;z<3;z++)b.data[o+z]=Math.round(fp.data[o+z]*q+b.data[o+z]*(1-q))}
+    if(q>0){for(let z=0;z<3;z++)b.data[o+z]=Math.round(fp.data[o+z]*q+b.data[o+z]*(1-q));b.data[o+3]=Math.max(b.data[o+3],Math.round(255*q))}}
    x.putImageData(b,X,Y)}catch{}
  }else{const ins=16,ix=X+ins,iy=Y+ins,iw=W-ins*2,ih=H-ins*2,kk=Math.max(0,k-ins),sc2=Math.max(iw/ph.width,ih/ph.height),w2=ph.width*sc2,h2=ph.height*sc2;x.save();x.beginPath();x.moveTo(ix+kk,iy);x.lineTo(ix+iw-kk,iy);x.lineTo(ix+iw,iy+kk);x.lineTo(ix+iw,iy+ih-kk);x.lineTo(ix+iw-kk,iy+ih);x.lineTo(ix+kk,iy+ih);x.lineTo(ix,iy+ih-kk);x.lineTo(ix,iy+kk);x.closePath();x.clip();x.drawImage(ph,ix+(iw-w2)/2,iy+(ih-h2)/2,w2,h2);x.restore();if(tp){x.save();x.beginPath();x.rect(X-6,Y-6,W+12,H+12);x.rect(ix,iy,iw,ih);x.clip('evenodd');x.drawImage(tp,0,0,1254,1254);x.restore()}}}
 x.textBaseline='middle';x.textAlign='left';x.fillStyle=T.tx;x.font='700 30px Rajdhani,Segoe UI,sans-serif';x.fillText(p.nick||'—',L.nx,L.ny);x.fillText(p.age?String(p.age):'—',L.nx,L.ay);x.fillText(p.theme==='Valkyria'?'VALKYRIA':'BLUE CASH',L.fx,L.fy);
@@ -4478,6 +4478,7 @@ window.bcBannerWire = async (p, mine)=>{
     const rmB=document.getElementById('pfBnRm'),rmR=document.getElementById('pfBnRmRow');
     if(rmB)rmB.style.display=u?'':'none'; if(rmR)rmR.style.display=u?'flex':'none';
   };
+  if(!url){try{const le=localStorage.getItem('bc_banner_equip_img')||'';if(oficialBanner(le))url=le}catch(e){}}
   draw(url);
   if(!mine) return;
   const save = async path=>{ const r = await api('/rest/v1/rpc/set_my_banner',{m:'POST',json:{p_path:path}}); if(!r.ok) throw new Error('rpc'); };
