@@ -4466,7 +4466,6 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType!=
 window.bcBannerWire = async (p, mine)=>{
   const h = document.getElementById('pfBn'); if(!h) return;
   let url = '';
-  try{ const r = await api('/rest/v1/player_banners?select=banner_url&bc_number=eq.'+p.bc_number); if(r.ok && arr(r.d)[0] && arr(r.d)[0].banner_url){const bu=String(arr(r.d)[0].banner_url);url=/^(https?:|\/|assets\/)/.test(bu)?bu:photoUrl(bu)} }catch(e){}
   const oficialBanner = u=>{const x=String(u||'').split('?')[0];
     return /(^|\/)banners\/perfil\/(arquivados-futuros-passes\/)?banner-(origem|cristal-real|cofre-dourado|forja|arena-s1|ego-azul|valkyria)\.webp$/.test(x)
       ||/(^|\/)assets\/catalogo-gfx\/banners\/[a-z0-9-]+\.webp$/.test(x)
@@ -4478,8 +4477,10 @@ window.bcBannerWire = async (p, mine)=>{
     const rmB=document.getElementById('pfBnRm'),rmR=document.getElementById('pfBnRmRow');
     if(rmB)rmB.style.display=u?'':'none'; if(rmR)rmR.style.display=u?'flex':'none';
   };
-  if(!url){try{const le=localStorage.getItem('bc_banner_equip_img')||'';if(oficialBanner(le))url=le}catch(e){}}
-  draw(url);
+  try{const le=localStorage.getItem('bc_banner_equip_img')||'';if(oficialBanner(le))url=le}catch(e){}
+  draw(url); /* imediato, sem esperar servidor */
+  try{ const r = await api('/rest/v1/player_banners?select=banner_url&bc_number=eq.'+p.bc_number); if(r.ok && arr(r.d)[0] && arr(r.d)[0].banner_url){const bu=String(arr(r.d)[0].banner_url);url=/^(https?:|\/|assets\/)/.test(bu)?bu:photoUrl(bu)} }catch(e){}
+  if(url)draw(url);
   try{const er=await api('/rest/v1/player_extras?select=banner_equip,moldura_equip&bc_number=eq.'+p.bc_number);
    const eqr=er&&er.ok&&arr(er.d)[0];
    const KITB={'banner-natalino-noite-magica':'assets/eventos/banner-natalino-noite-magica.webp','banner-ano-novo-reveillon':'assets/eventos/banner-ano-novo-reveillon.webp'};
