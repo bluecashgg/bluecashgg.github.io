@@ -284,6 +284,8 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 +'.bc27-mold img{width:84px;height:84px;object-fit:contain;border-radius:12px;background:repeating-conic-gradient(#16213f 0 25%,#0b1226 0 50%) 0 0/18px 18px}'
 +'.bc27-mold-tx{flex:1;min-width:180px}.bc27-mold-tx b{font-size:17px}.bc27-ok{color:var(--ok,#7CFFB2)}'
 +'.bc27-mold .bc27-equip{width:auto;margin-top:0}'
++'#bc-cosmeticos-panel{display:none!important}'
++'.pf-pane[data-pf="banner"]:has([data-bc27-kit-banner]) #pfBnPrev .so{display:none!important}'
 +'#bc-pf-editar{display:none!important}'
 +'#bc27-edit-host #bc-pf-editar-body{display:block!important}'
 /* eventos: nada por cima de nada, texto curto */
