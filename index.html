@@ -4472,7 +4472,7 @@ window.bcBannerWire = async (p, mine)=>{
       ||/(^|\/)assets\/eventos\/banner-[a-z0-9-]+\.webp$/.test(x)};
   const draw = u0=>{
     const u = oficialBanner(u0) ? u0 : ''; /* banner custom antigo nunca exibe */
-    h.innerHTML = u ? `<div class="bc-pf-banner"><img src="${esc(u)}" alt="" loading="lazy"></div>` : '';
+    h.innerHTML = u ? `<div class="bc-pf-banner"><img src="${esc(u)}" alt="" loading="eager" fetchpriority="high"></div>` : '';
     const pv = document.getElementById('pfBnPrev'); if(pv) pv.innerHTML = u ? `<div class="bc-pf-banner"><img src="${esc(u)}" alt=""></div>` : '<div class="so">Você ainda não tem banner.</div>';
     const rmB=document.getElementById('pfBnRm'),rmR=document.getElementById('pfBnRmRow');
     if(rmB)rmB.style.display=u?'':'none'; if(rmR)rmR.style.display=u?'flex':'none';
@@ -8894,7 +8894,7 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
-<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=fix28c"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=fix28a"></script><script src="assets/conta-test-fix.js?v=fix27e"></script><script src="assets/precos-teto-fix.js?v=force3111"></script><script src="assets/perfil-eventos-fix27.js?v=fix28d"></script>
+<script src="assets/loja-fix24c.js?v=buscaincat3115"></script><script src="assets/urgente-24-12.js?v=force3111"></script><script src="assets/fix24b.js?v=force3111"></script><script src="assets/fix24e.js?v=fix28c"></script><script src="assets/moldura-foto-fix.js?v=force3111"></script><script src="assets/evento-perfil-fix.js?v=fix28a"></script><script src="assets/conta-test-fix.js?v=fix27e"></script><script src="assets/precos-teto-fix.js?v=force3111"></script><script src="assets/perfil-eventos-fix27.js?v=fix30a"></script>
 
 <style id="bc-critico-3111">
 /* selo nunca sobre a foto: Uruma/Subaru foto a esquerda -> selo a direita */

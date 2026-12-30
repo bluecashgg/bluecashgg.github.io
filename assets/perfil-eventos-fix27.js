@@ -280,7 +280,7 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 +'#bc27-acoes .btn{flex:0 1 auto;justify-content:center;padding:7px 12px;font-size:11px;letter-spacing:.04em;border-radius:999px;background:rgba(10,25,60,.88);border:1px solid rgba(56,225,255,.45);color:#dff4ff;box-shadow:none}'
 +'#bc27-acoes .btn:hover{border-color:rgba(56,225,255,.9);color:#fff}'
 +'.bc28-frame-ov{position:absolute;pointer-events:none;object-fit:contain;z-index:6}'
-+'.bc28-frame-av{left:-24%;top:-24%;width:148%;height:148%}'
++'.pf-head .plav img.bc28-frame-av{left:-24%;top:-24%;width:148%;height:148%;max-width:none}'
 +'.pf-tabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}'
 +'.pf-tabs button{flex:1 1 auto;padding:12px 10px;font-size:12.5px;letter-spacing:.05em;white-space:normal}'
 +'.pf-pane{padding:18px}.bc-pf-sec-h{font-size:22px;margin:0 0 4px}.bc-pf-sec-sub{margin:0 0 14px;font-size:13.5px;line-height:1.5}'
