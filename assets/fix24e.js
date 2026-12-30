@@ -371,7 +371,10 @@ css.textContent=[
  '@keyframes bcF24dAura{from{opacity:.55;transform:translateY(-50%) scale(.96)}to{opacity:.95;transform:translateY(-50%) scale(1.05)}}',
  '@keyframes bcF24dAuraCanvas{from{box-shadow:0 0 0 2px var(--f24d-aura,#38E1FF),0 0 26px var(--f24d-aura,#38E1FF),0 0 56px var(--f24d-aura2,#B26BFF)}to{box-shadow:0 0 0 2px var(--f24d-aura,#38E1FF),0 0 46px var(--f24d-aura,#38E1FF),0 0 96px var(--f24d-aura2,#B26BFF)}}',
  '.bc-f24d-flames{position:absolute;inset:0;z-index:8;pointer-events:none}',
- '.bc-f24d-fogo{position:absolute;pointer-events:none}',
+ '.bc-f24d-fogo{position:absolute;pointer-events:none;animation:bc30Fogo .8s ease-in-out infinite alternate!important}',
+ '@keyframes bc30Fogo{from{scale:.92;rotate:-3deg}to{scale:1.1;rotate:3deg}}',
+ '.bc-l4-media>.bc-n23-outer,.bc-l4-testwrap>.bc-n23-outer{animation:bc30Chama .9s ease-in-out infinite alternate!important;transform-origin:50% 50%}',
+ '@keyframes bc30Chama{0%{transform:scale(1) translateY(0);opacity:.88}45%{transform:scale(1.025) translateY(-.6%);opacity:1}100%{transform:scale(1.04) translateY(-1.1%);opacity:.94}}',
  /* entrada por cima das infos, selo e marca acima dela */
  '.bc-l4-media img.entrada-gif,.bc-l4-testwrap img.ov{z-index:8!important;transition:opacity .35s ease}',
  '.bc-l4-media .bc-l4-seal{position:absolute!important;top:10px!important;bottom:auto!important;z-index:12!important}',
