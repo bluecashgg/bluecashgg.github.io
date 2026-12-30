@@ -101,7 +101,7 @@ function limparPerfil(){
  if(geralOn){var tb=pf.querySelector('[data-pft="titulos"]'),tp=pf.querySelector('.pf-pane[data-pf="titulos"]');
   pf.querySelectorAll('[data-pft]').forEach(function(b){b.classList.toggle('on',b===tb)});
   pf.querySelectorAll('.pf-pane').forEach(function(pn){pn.classList.toggle('on',pn===tp)});}
- var rot={titulos:'TÍTULOS E PRÊMIOS',ficha:proprio?'MINHAS FICHAS':'FICHAS',banner:proprio?'MEUS BANNERS':'BANNERS',cosm:'ENTRADAS E MOLDURAS'};
+ var rot={titulos:'1 · TÍTULOS E PRÊMIOS',ficha:proprio?'2 · MINHAS FICHAS':'2 · FICHAS',banner:proprio?'3 · MEUS BANNERS':'3 · BANNERS',cosm:'4 · ENTRADAS E MOLDURAS'};
  pf.querySelectorAll('[data-pft]').forEach(function(b){var r=rot[b.dataset.pft];if(!r)return;
   var cnt=(b.textContent.match(/\(\d+\)/)||[''])[0];var novo=r+(cnt?' '+cnt:'');
   if(b.textContent!==novo)b.textContent=novo});
@@ -156,6 +156,10 @@ function limparPerfil(){
    paneC.appendChild(mc)});
  });
  pf.querySelectorAll('.pf-pane[data-pf="banner"] .so,.pf-pane[data-pf="banner"] .bc-panel,.pf-pane[data-pf="cosm"] .so,.pf-pane[data-pf="cosm"] .bc-panel').forEach(function(x){if(/Você ainda não tem banner|Nenhuma moldura ainda|Nenhum banner ainda|ainda não tem entradas/.test(x.textContent)&&!x.querySelector('[data-bc27-kit-banner],[data-bc27-kit-moldura]')&&x.children.length<3)x.remove()});
+ /* fichas duplicadas na colecao: fica uma por nome */
+ if(col){var vistos={};col.querySelectorAll('.ttl,.bc-fcol-item').forEach(function(c){
+  var nome=((c.querySelector('b')||{}).textContent||'').trim().toLowerCase();if(!nome)return;
+  if(vistos[nome])c.remove();else vistos[nome]=1})}
  botoes(pf,proprio);
  var head=pf.querySelector('.pf-head');
  if(head&&proprio&&!head.querySelector('.bc30-hint')){
@@ -364,7 +368,17 @@ css.textContent+=+'.bc30-hint{grid-column:1/-1;font-size:13px;color:var(--so,#9d
 document.head.appendChild(css);
 
 var _ultimaAssinatura='';
-function aplicar(){
+function nomeEquipadaEditar(){
+ var sel=document.getElementById('ep-fi');if(!sel||sel.dataset.bc30)return;
+ var eq='';try{eq=localStorage.getItem('bc_ficha_equip')||''}catch(e){}
+ var nomes={'ficha-natal-2026':'Ficha Natal — Edição Limitada','ficha-ano-novo-2027':'Ficha Ano Novo — Réveillon'};
+ if(!nomes[eq])return;sel.dataset.bc30='1';
+ var manter=sel.querySelector('option[value=""]');
+ if(manter)manter.textContent=nomes[eq]+' (equipada)';
+ if(!sel.querySelector('option[value="'+eq+'"]')){
+  var o=document.createElement('option');o.value=eq;o.textContent=nomes[eq];sel.appendChild(o)}
+}
+function aplicar(){nomeEquipadaEditar();
  var pf=document.querySelector('.pf');if(!pf)return;
  var col=document.getElementById('plcol');
  var assinatura=[pf.querySelectorAll('[data-pft]').length,
