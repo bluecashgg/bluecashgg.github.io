@@ -157,6 +157,11 @@ function limparPerfil(){
  });
  pf.querySelectorAll('.pf-pane[data-pf="banner"] .so,.pf-pane[data-pf="banner"] .bc-panel,.pf-pane[data-pf="cosm"] .so,.pf-pane[data-pf="cosm"] .bc-panel').forEach(function(x){if(/Você ainda não tem banner|Nenhuma moldura ainda|Nenhum banner ainda|ainda não tem entradas/.test(x.textContent)&&!x.querySelector('[data-bc27-kit-banner],[data-bc27-kit-moldura]')&&x.children.length<3)x.remove()});
  botoes(pf,proprio);
+ var head=pf.querySelector('.pf-head');
+ if(head&&proprio&&!head.querySelector('.bc30-hint')){
+  var hint=document.createElement('div');hint.className='bc30-hint';
+  hint.textContent='Use as abas abaixo para trocar sua ficha, banner, entrada e moldura.';
+  head.appendChild(hint)}
 }
 function botoes(pf,proprio){
  if(!proprio)return;
@@ -347,6 +352,15 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 +'.bc-nv-body{padding:14px}.bc-nv-body h3{font-size:21px}'
 +'.bc-ev-selo{font-size:9.5px;max-width:60%}'
 +'}';
+css.textContent+=+'.bc30-hint{grid-column:1/-1;font-size:13px;color:var(--so,#9db4d8);margin-top:2px}'
++'.pf-head{align-items:start}'
++'#bc27-acoes .btn{min-height:40px;padding:9px 16px;font-size:12px}'
++'#bc27-edit-perfil{background:linear-gradient(135deg,#38E1FF,#2E7BFF)!important;color:#04121f!important;border-color:transparent!important;font-weight:800}'
++'.pf-tabs{background:rgba(10,25,60,.55);border:1px solid rgba(56,225,255,.22);border-radius:999px;padding:5px;gap:5px}'
++'.pf-tabs button{border:0!important;border-radius:999px;background:transparent;color:var(--so,#9db4d8);min-height:44px}'
++'.pf-tabs button.on{background:linear-gradient(135deg,#38E1FF,#2E7BFF);color:#04121f!important;font-weight:800}'
++'.pf-st>div{border:1px solid rgba(56,225,255,.18);border-radius:14px;background:rgba(10,25,60,.45)}'
++'@media(max-width:680px){.pf-tabs{border-radius:18px}.pf-tabs button{flex:1 1 44%}.bc30-hint{text-align:center}}';
 document.head.appendChild(css);
 
 var _ultimaAssinatura='';
