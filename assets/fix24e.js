@@ -747,6 +747,8 @@ function pedidosPendentes(){return lsGet('bc_pedidos_pendentes',[])}
 function pedidoPendente(id){return pedidosPendentes().filter(function(x){return x.item_id===id&&x.status==='pendente'})[0]||null}
 function brlCents(c){return 'R$ '+(c/100).toFixed(2).replace('.',',')}
 function conceder(f,skipRpc){
+ if(ownedIds().indexOf(f.it.id)>=0&&lsGet('bc_conta_itens',[]).some(function(x){return x.id===f.it.id})){
+  equipar(f);return}
  gravarProva(f.it.id,skipRpc?'servidor':'resgate');
  var o=ownedIds();if(o.indexOf(f.it.id)<0){o.push(f.it.id);lsSet('bc_owned',o)}
  var conta=lsGet('bc_conta_itens',[]);
@@ -774,6 +776,8 @@ async function loadPixLoja(){
  pixSettingsLoja={};return pixSettingsLoja;
 }
 async function abrirPix(f,equiparAoConfirmar){
+ if(ownedIds().indexOf(f.it.id)>=0){equipar(f);
+  if(typeof toast==='function')toast('Você já tem '+f.it.n+' — nada foi comprado de novo, só equipado.');run();return}
  if(typeof modal!=='function')return;
  var cents=precoCents(f.it.p)||0;
  var v=await loadPixLoja(),code='',key='';
@@ -806,6 +810,10 @@ async function abrirPix(f,equiparAoConfirmar){
  }catch(e){var el=document.getElementById('bc-loja-qr');if(el)el.textContent='QR indisponível — use o copia e cola.'}}
 }
 async function enviarConfirmacao(f,btn,equiparAoConfirmar){
+ if(ownedIds().indexOf(f.it.id)>=0){equipar(f);
+  if(typeof closeM==='function')closeM();
+  if(typeof toast==='function')toast('Você já tem '+f.it.n+' — nenhum pedido novo foi criado.');
+  run();return}
  btn.disabled=true;btn.textContent='REGISTRANDO PEDIDO…';
  var m=meObj();
  var pend=pedidosPendentes().filter(function(x){return x.item_id!==f.it.id});
@@ -841,6 +849,8 @@ function saldoPontos(){
  return (m&&m.points!=null)?Number(m.points)||0:0;
 }
 function abrirConfirmarPontos(f){
+ if(ownedIds().indexOf(f.it.id)>=0){equipar(f);
+  if(typeof toast==='function')toast('Você já tem '+f.it.n+' — nada foi resgatado de novo, só equipado.');run();return}
  var pts=precoPontos(f.it.p)||0,saldo=saldoPontos();
  if(typeof modal!=='function')return;
  if(pts>saldo){
@@ -879,6 +889,10 @@ window.addEventListener('click',function(e){
  var cr=e.target.closest&&e.target.closest('[data-f24-confirm-resgate]');
  if(cr){e.preventDefault();e.stopImmediatePropagation();
   var f2=findItem(cr.dataset.f24ConfirmResgate);if(!f2)return;
+  if(ownedIds().indexOf(f2.it.id)>=0){equipar(f2);
+   if(typeof closeM==='function')closeM();
+   if(typeof toast==='function')toast('Você já tem '+f2.it.n+' — nada foi resgatado de novo.');
+   run();return}
   if(!jogadorOficial()){gateOficial(f2);return}
   var pts=precoPontos(f2.it.p)||0;
   if(pts>saldoPontos()){abrirConfirmarPontos(f2);return}
@@ -903,6 +917,11 @@ window.addEventListener('click',function(e){
  if(eq&&!tem){ /* equipar sem ter: nunca */
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   if(typeof toast==='function')toast(esp.name+' ainda não é sua — compre e aguarde a confirmação do Pix pra equipar.');
+  return;
+ }
+ if(conf&&tem){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(typeof toast==='function')toast('Você já tem a especialidade '+esp.name+' — nada foi comprado de novo.');
   return;
  }
  if(conf&&!tem&&(precoCents(preco)||0)>0){
