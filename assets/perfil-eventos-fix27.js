@@ -251,13 +251,6 @@ function aplicarMoldura(){
   if(getComputedStyle(av).position==='static')av.style.position='relative';
   var ov=document.createElement('img');ov.className='bc28-frame-ov bc28-frame-av';
   ov.src=img;ov.alt='';av.appendChild(ov)});
- document.querySelectorAll('#plcol .bc-flamewrap,#plficha .bc-flamewrap').forEach(function(w){
-  var natal=!!w.querySelector('img[src*="ficha-natal-animada"]');
-  var ov=document.createElement('img');ov.className='bc28-frame-ov bc28-frame-ficha';
-  ov.src=img;ov.alt='';
-  ov.style.left=natal?'57.3%':'54.3%';ov.style.top=natal?'5.3%':'5.2%';
-  ov.style.width=natal?'38.3%':'41.9%';ov.style.height=natal?'42.7%':'41.9%';
-  w.appendChild(ov)});
 }
 window.bcAplicarMoldura=aplicarMoldura;
 document.addEventListener('click',function(e){
@@ -326,6 +319,7 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 +'.bc27-mold .bc27-equip{width:auto;margin-top:0}'
 +'#bc-cosmeticos-panel{display:none!important}'
 +'#pfBnPrev{display:none!important}'
++'.bc-flamewrap .bc-frame-live,.bc-entrada-wrap .bc-frame-live{display:none!important}'
 +'.pf-pane[data-pf="banner"]:has([data-bc27-kit-banner]) #pfBnPrev .so{display:none!important}'
 +'#bc-pf-editar{display:none!important}'
 +'#bc27-edit-host #bc-pf-editar-body{display:block!important}'
