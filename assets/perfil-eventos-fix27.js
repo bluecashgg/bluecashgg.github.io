@@ -325,6 +325,7 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 +'.bc27-mold-tx{flex:1;min-width:180px}.bc27-mold-tx b{font-size:17px}.bc27-ok{color:var(--ok,#7CFFB2)}'
 +'.bc27-mold .bc27-equip{width:auto;margin-top:0}'
 +'#bc-cosmeticos-panel{display:none!important}'
++'#pfBnPrev{display:none!important}'
 +'.pf-pane[data-pf="banner"]:has([data-bc27-kit-banner]) #pfBnPrev .so{display:none!important}'
 +'#bc-pf-editar{display:none!important}'
 +'#bc27-edit-host #bc-pf-editar-body{display:block!important}'
