@@ -171,8 +171,7 @@ function botoes(pf,proprio){
  }
  var bp=document.getElementById('bc27-edit-perfil'),bs=document.getElementById('bc27-sync');
  edit.textContent='EDITAR MINHA FICHA';
- if(bp&&!bp.dataset.bc27Bound){bp.dataset.bc27Bound='1';
-  bp.onclick=function(){
+ if(bp){bp.onclick=null;if(false){
    if(typeof modal!=='function')return;
    modal('<div class="nts"><div class="nts-k">MEU PERFIL</div><h2>Editar perfil</h2>'
     +'<div id="bc27-edit-host"></div>'
@@ -187,8 +186,7 @@ function botoes(pf,proprio){
     if(typeof closeM==='function')closeM();
     if(typeof show==='function')show()};
   };}
- if(bs&&!bs.dataset.bc27Bound){bs.dataset.bc27Bound='1';
-  bs.onclick=function(){
+ if(bs){bs.onclick=null;if(false){
    bs.disabled=true;bs.textContent='SINCRONIZANDO…';
    var fim=function(msg){bs.disabled=false;bs.textContent='SINCRONIZAR CARGOS';
     if(typeof toast==='function')toast(msg)};
@@ -213,6 +211,38 @@ function botoes(pf,proprio){
   b.classList.add('bc28-act');b.classList.remove('pri','bc-edit-big');
   if(b.style.display)b.style.display='';b.style.order=bid==='bc27-edit-perfil'?'1':bid==='pfEdit'?'2':'3';});
 }
+
+/* botoes do cabecalho: delegacao (sobrevive a re-render do perfil) */
+document.addEventListener('click',function(e){
+ var bp=e.target.closest&&e.target.closest('#bc27-edit-perfil');
+ if(bp){
+  if(typeof modal!=='function')return;
+  modal('<div class="nts"><div class="nts-k">MEU PERFIL</div><h2>Editar perfil</h2>'
+   +'<div id="bc27-edit-host"></div>'
+   +'<div class="row" style="margin-top:14px"><button type="button" class="btn pri" id="bc27-edit-fechar">FECHAR</button></div></div>');
+  var host=document.getElementById('bc27-edit-host'),body=document.getElementById('bc-pf-editar-body');
+  if(host&&body){body.style.display='block';host.appendChild(body)}
+  else if(host)host.innerHTML='<div class="so">Bio, ID do Free Fire e foto ficam aqui.</div>';
+  var fechar=document.getElementById('bc27-edit-fechar');
+  if(fechar)fechar.onclick=function(){
+   var sec=document.getElementById('bc-pf-editar'),b2=document.getElementById('bc-pf-editar-body');
+   if(sec&&b2){sec.appendChild(b2);sec.style.display='none'}
+   if(typeof closeM==='function')closeM();
+   if(typeof show==='function')show()};
+  return}
+ var bs=e.target.closest&&e.target.closest('#bc27-sync');
+ if(bs&&!bs.disabled){
+  bs.disabled=true;bs.textContent='SINCRONIZANDO…';
+  var fim=function(msg){bs.disabled=false;bs.textContent='SINCRONIZAR CARGOS';
+   if(typeof toast==='function')toast(msg)};
+  if(typeof sync2!=='function'){fim('Não foi possível sincronizar agora.');return}
+  sync2().then(function(r){
+   var done=function(){fim(r&&r.ok?'Cargos sincronizados!':'Não foi possível sincronizar agora.');
+    if(r&&r.ok&&typeof show==='function')setTimeout(show,600)};
+   if(typeof loadMe==='function')loadMe().then(done).catch(done);else done();
+  }).catch(function(){fim('Não foi possível sincronizar agora.')});
+ }
+});
 function aplicarMoldura(){
  var img='';try{img=localStorage.getItem('bc_moldura_equip_img')||''}catch(e){}
  document.querySelectorAll('.bc28-frame-ov').forEach(function(n){n.remove()});
