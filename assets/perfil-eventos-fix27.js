@@ -165,7 +165,7 @@ function limparPerfil(){
  if(head&&proprio&&!head.querySelector('.bc30-hint')){
   var hint=document.createElement('div');hint.className='bc30-hint';
   hint.textContent='Use as abas abaixo para trocar sua ficha, banner, entrada e moldura.';
-  head.appendChild(hint)}
+  var tabsEl=pf.querySelector('.pf-tabs');if(tabsEl)tabsEl.parentNode.insertBefore(hint,tabsEl);else head.appendChild(hint)}
 }
 function botoes(pf,proprio){
  if(!proprio)return;
@@ -328,7 +328,7 @@ var css=document.createElement('style');css.id='bc27-css';css.textContent=
 +'.bc27-mold .bc27-equip{width:auto;margin-top:0}'
 +'#bc-cosmeticos-panel{display:none!important}'
 +'#pfBnPrev{display:none!important}'
-+'.bc-flamewrap .bc-frame-live,.bc-entrada-wrap .bc-frame-live{display:none!important}'
++'.bc-frame-live,.bc28-frame-ov,.bc28-frame-av{display:none!important}' /* MOLDURAS PAUSADAS 31/12 a pedido do Venom */
 +'.pf-pane[data-pf="banner"]:has([data-bc27-kit-banner]) #pfBnPrev .so{display:none!important}'
 +'#bc-pf-editar{display:none!important}'
 +'#bc27-edit-host #bc-pf-editar-body{display:block!important}'
@@ -372,6 +372,8 @@ function nomeEquipadaEditar(){
  var sel=document.getElementById('ep-fi');if(!sel||sel.dataset.bc30)return;
  var eq='';try{eq=localStorage.getItem('bc_ficha_equip')||''}catch(e){}
  var nomes={'ficha-natal-2026':'Ficha Natal — Edição Limitada','ficha-ano-novo-2027':'Ficha Ano Novo — Réveillon'};
+ if(!nomes[eq]){ /* equipada pelo servidor: opcao do kit presente = atual */
+  eq=Object.keys(nomes).filter(function(id){return sel.querySelector('option[value="'+id+'"]')})[0]||''}
  if(!nomes[eq])return;sel.dataset.bc30='1';
  var manter=sel.querySelector('option[value=""]');
  if(manter)manter.textContent=nomes[eq]+' (equipada)';
